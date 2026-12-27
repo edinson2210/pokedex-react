@@ -20,7 +20,9 @@ for (const id of ids) {
   const { default: recipe } = await import(`./recipes/${id}.mjs`)
   const bytes = await paint(recipe, `${SOURCE}/${recipe.file}.glb`)
   writeFileSync(`${folder}/${id}.glb`, bytes)
-  book[id] = { url: `/models/painted/${id}.glb`, bytes: bytes.length }
+  // turn: radians for the app to turn it, when its best side is not the front
+  const { turn } = recipe
+  book[id] = { url: `/models/painted/${id}.glb`, bytes: bytes.length, ...(turn && { turn }) }
   console.log(id, `${Math.round(bytes.length / 1024)} KB`)
 }
 if (keep) writeFileSync('public/data/painted-models.json', `${JSON.stringify(book)}\n`)
