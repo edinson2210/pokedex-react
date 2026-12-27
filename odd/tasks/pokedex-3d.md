@@ -32,8 +32,8 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - [x] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
 - [x] T10 (S10) The list as a Pokedex: register and device. Worker.
 - [x] T11 (S11) Pass over the eyes and poses of all the models. Worker, parallel with T10.
-- [ ] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
-- [ ] T9 (S4) Extras, each planned on its own after T8.
+- [x] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
+- [ ] T9 (S4) Extras, each planned on its own: `odd/tasks/quien-es.md` first, then comparator, team builder and AR.
 
 ## Log
 
@@ -53,3 +53,4 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **L14** Native review of 13451c0..004b5c5 (reliability): approved, three non-blocking findings for T8: reversed `smoothstep` limits in the world shaders; `prototypes/checks/evolve.mjs` asserts nothing, so the arriving rule needs a real test; `quiet.sh` measures without warning when its wait expires (goes away with the prototypes).
 - **L15** T11: 956 faces looked at, 78 species changed (eyes, tails, poses), 397 copies, 37 MB; still wrong: 329, 442, 343, 893, 758. T10: register and device checked on contact sheets. Our models are asked with `?v=<bytes>`, so corrected ones reach whoever had the old ones.
 - **L16** T8: `smoothstep` limits fixed with a test, prototypes removed, `prototypes/checks/evolve.mjs` fails by itself, and `offline.mjs` opens the list and a seen Pokemon with the server off. Built site tried in Safari on the iPhone 17e simulator: list, hologram, world, register. Left: the owner's OK to publish (merge to main publishes on Netlify).
+- **L17** (owner) "No lo pude ver en el teléfono pero si en la Mac. Publicalo y vamos con lo siguiente". Merged to main as 86d657b and pushed.

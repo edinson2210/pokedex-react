@@ -1,0 +1,17 @@
+# ¿Quién es ese Pokémon?
+
+First of the four extras of the 3D Pokedex. A guessing game with the 3D silhouette and the cry. Branch `feat/quien-es`; ask before merging to main, which publishes.
+
+## Specs
+
+- **S1** Chosen by the owner from: "¿Quién es ese Pokémon? Juego con la silueta en 3D y el grito, ideal para jugar con los chicos".
+- **S2** Proposed for the start: "Yo empezaría por ¿Quién es ese Pokémon?, porque va perfecto con las siluetas y lo pueden jugar los chicos." Answer: "Publicalo y vamos con lo siguiente".
+- **S3** Decisions of the parent, open to correction: rounds of ten, four names to choose from, Kanto at the start with any region or all to choose, the cry and the type as clues, a right answer registers the Pokemon in the Pokedex, best streak kept on the device. No timer and no punishment: small children play.
+
+## Tasks
+
+- [ ] T1 (S1-S3) The game at `/quien-es`, with the silhouette on the stage, and its door in the list. Worker.
+
+## Log
+
+- **L1** (owner) "No lo pude ver en el teléfono pero si en la Mac. Publicalo y vamos con lo siguiente"
