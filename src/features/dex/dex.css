@@ -127,6 +127,25 @@
   width: 22px;
   scale: 1.32;
 }
+/* Three of them for a photo */
+.is-team .dex-duo::before {
+  inset: 3px 0 0 -3px;
+  scale: 0.56;
+}
+.is-team .dex-duo::after {
+  inset: 3px 0 0 21px;
+  scale: 0.56;
+}
+.is-team .dex-duo i {
+  position: absolute;
+  inset: 7px 9px 3px;
+  z-index: 1;
+  background: linear-gradient(0deg, #c6f1ff, #57c6f0);
+  clip-path: path(
+    'M1 0C4 1 6 4 7 8c2.600-.7 5.400-.7 8 0 1-4 3-7 6-8 .8 5-.4 9-3 11.500 1.600 2 2.300 4.500 2 7.500-.4 4-3 7-9 7s-8.600-3-9-7c-.3-3 .4-5.500 2-7.500C1.400 9 .2 5 1 0Z'
+  );
+  scale: 0.8;
+}
 .dex-game-short {
   display: none;
 }
@@ -155,7 +174,7 @@
   }
 }
 /* Two small screens leave its room to how many are registered */
-@media (max-width: 399px) {
+@media (max-width: 439px) {
   .dex-game {
     padding: 0 5px;
   }
@@ -164,6 +183,12 @@
   }
 }
 @media (max-width: 439px) {
+  .dex-doors {
+    gap: 5px;
+  }
+  .dex-note-word {
+    display: none;
+  }
   .device:has(.dex-doors) .device-note {
     font-size: 13.5px;
   }

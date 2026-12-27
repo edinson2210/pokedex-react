@@ -29,6 +29,7 @@ const LANDED = 520
 /** The visitor is about to open it */
 const preloadGame = () => void import('../quiz/QuizPage').catch(() => {})
 const preloadCompare = () => void import('../compare/ComparePage').catch(() => {})
+const preloadTeams = () => void import('../teams/TeamsPage').catch(() => {})
 const amount = (count: number) => `${count} Pokémon`
 
 export function DexPage() {
@@ -168,7 +169,12 @@ function Dex({ entries, visit, place }: DexProps) {
     <>
       <DeviceHeader
         title={title}
-        note={`Registrados: ${registered} de ${entries.length}`}
+        note={
+          <>
+            <span className="dex-note-word">Registrados: </span>
+            {registered} de {entries.length}
+          </>
+        }
         strip={
           <>
             {byRegion ? (
@@ -221,6 +227,19 @@ function Dex({ entries, visit, place }: DexProps) {
           >
             <span className="dex-duo" aria-hidden="true" />
             <span className="dex-game-name">Comparar</span>
+          </Link>
+          <Link
+            className="control dex-game is-duo is-team"
+            to="/equipos"
+            viewTransition
+            aria-label="Equipos: armar uno de seis"
+            title="Equipos"
+            onPointerEnter={preloadTeams}
+          >
+            <span className="dex-duo" aria-hidden="true">
+              <i />
+            </span>
+            <span className="dex-game-name">Equipos</span>
           </Link>
         </div>
         <SearchField value={query.text} onChange={(text) => change({ ...query, text })} />

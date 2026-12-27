@@ -37,14 +37,15 @@ const WATCH = `window.wrong = []
     gl['create' + kind] = function (...args) { window.alive[kind]++; return create.apply(this, args) }
     gl['delete' + kind] = function (one) { if (one) window.alive[kind]--; return remove.call(this, one) }
   }`
-const NO_WEBGL = `const { getContext } = HTMLCanvasElement.prototype
+export const NO_WEBGL = `const { getContext } = HTMLCanvasElement.prototype
   HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
     return /webgl/.test(kind) ? null : getContext.call(this, kind, ...rest)
   }`
-const ALL_SEEN = `localStorage.setItem('pokedex-register', JSON.stringify({ v: 1, all: false,
+export const ALL_SEEN = `localStorage.setItem('pokedex-register', JSON.stringify({ v: 1, all: false,
   seen: Array.from({ length: ${total} }, (_, i) => i + 1) }))`
 
-function driver(page) {
+/** Also for teams.mjs */
+export function driver(page, out = OUT) {
   const { evaluate, until, wait, send } = page
   let scripts = []
   const self = {
@@ -123,7 +124,7 @@ function driver(page) {
       const buffer = Buffer.from(data, 'base64')
       return width ? sharp(buffer).resize({ width }).toBuffer() : buffer
     },
-    shot: async (name) => writeFileSync(`${OUT}/${name}.jpg`, await self.picture()),
+    shot: async (name) => writeFileSync(`${out}/${name}.jpg`, await self.picture()),
     async sheetOf(name, shots, columns) {
       const { width, height } = await sharp(shots[0]).metadata()
       const rows = Math.ceil(shots.length / columns)
@@ -137,8 +138,8 @@ function driver(page) {
           })),
         )
         .jpeg({ quality: 86 })
-        .toFile(`${OUT}/${name}.jpg`)
-      console.log(`${OUT}/${name}.jpg`)
+        .toFile(`${out}/${name}.jpg`)
+      console.log(`${out}/${name}.jpg`)
     },
     /** Every control is big enough, inside the screen, and shows all of its words */
     async fits(where) {

@@ -1,14 +1,16 @@
 import { MathUtils, Vector3 } from 'three'
 import type { Scene } from 'three'
 import { createChild } from './child'
-import { setTransparent, sunk } from './figure'
+import { setTransparent } from './figure'
 import type { Figure } from './figure'
-import { pointsOf, POSE } from './models'
+import { POSE } from './models'
 import { between, farShot, lineUp, nearShot, realScales, Travel } from './pair'
 import type { Body, Line, Place, Two, View } from './pair'
 import { PROJECTOR_LIFT } from './projector'
 import type { Rig } from './rig'
 import type { Track } from './sequence'
+import { feetOf, reachOf, shapeOf, turnedBy } from './stance'
+import type { Shape } from './stance'
 import type { Box, Sight, Subject, World } from './types'
 import { closeness, disposeTree, time } from './worlds/kit'
 
@@ -20,15 +22,13 @@ export interface Pair {
 
 /** On the projector they are as big as each other: it finds out who they are, not how tall */
 const PROJECTED = { high: 1.8, wide: 1.6 }
-const PROJECTOR: View = { x: 0, y: 1.02, distance: 0, azimuth: 0.061, elevation: 0.103 }
+export const PROJECTOR: View = { x: 0, y: 1.02, distance: 0, azimuth: 0.061, elevation: 0.103 }
 /** Half of the whole projector */
-const WHOLE = { wide: 2, high: 1.78 }
+export const WHOLE = { wide: 2, high: 1.78 }
 /** Turn of whoever is long from nose to tail: its side, with its face still in sight */
 const PROFILE = 1.05
 /** From this many times farther there is a way to go. Less would be a small step. */
 const FAR = 2
-/** Share of its height that somebody without feet hangs over the ground */
-const HANGS = 0.1
 /** The usual camera is this far. Closer, the dust of the air has to be smaller. */
 const USUAL = 6.4
 /** Height in the scene from which the lights of a world have to make room */
@@ -220,7 +220,7 @@ export class PairShow {
   /** Height of its feet */
   private baseOf(
     { x }: Place,
-    { floats, draught }: Subject,
+    subject: Subject,
     figure: Figure,
     scale: number,
     world: World | null,
@@ -228,14 +228,7 @@ export class PairShow {
     index: number,
   ): number {
     if (!world) return PROJECTOR_LIFT
-    const tall = figure.height * scale
-    const { lift, float, surface } = world
-    let base = floats ? tall * HANGS : 0
-    if (surface) base += surface(x, 0) - (floats ? 0 : sunk(-lift, tall, draught))
-    // Nobody hangs higher than its own size allows
-    else base += Math.min(lift, tall * 0.3)
-    const sway = Math.min(Math.max(float, floats ? 0.07 : 0), tall * 0.035)
-    if (!surface) base += Math.sin(time.value * 1.3 + index * 1.9) * sway
+    const base = feetOf(subject, figure.height * scale, world, x, 0, index)
     return lerp(PROJECTOR_LIFT, base, open)
   }
 
@@ -341,56 +334,19 @@ function yawOf(figure: Figure, { long }: Subject, index: number): number {
 
 function bodyOf(figure: Figure, subject: Subject, index: number): Measured {
   const { height, wide, crown } = figure
+  const shape = shapeOf(figure)
   return {
     metres: subject.height,
     long: subject.long === true,
     height,
     longest: Math.max(height, wide),
-    ...reachOf(figure, yawOf(figure, subject, index)),
+    heart: shape.heart,
+    ...reachOf(shape, yawOf(figure, subject, index)),
     top: Math.max(height, crown ? crown.y + crown.radius * 0.42 : 0),
   }
 }
 
-interface Measured extends Body {
-  /** Where the most of it is. It stands and turns there, and not in the middle of its box, or a long
-      tail would push the rest of the body towards the camera and make it look bigger. */
-  heart: { x: number; z: number }
-}
-
-/** How far it goes once it is turned: its box would count the air of its corners */
-function reachOf(
-  { root, turn, x, z }: Figure,
-  yaw: number,
-): Pick<Measured, 'left' | 'right' | 'near' | 'leftZ' | 'rightZ' | 'heart'> {
-  if (turn === null) {
-    return { left: x / 2, right: x / 2, near: z, leftZ: 0, rightZ: 0, heart: { x: 0, z: 0 } }
-  }
-  // Alone, or its scene would count
-  root.removeFromParent()
-  root.position.set(0, 0, 0)
-  root.rotation.y = 0
-  root.scale.setScalar(1)
-  const points = pointsOf(root, root.children[0], 900)
-  const heart = { x: 0, z: 0 }
-  for (let i = 0; i < points.length; i += 3) {
-    heart.x += (points[i] * 3) / points.length
-    heart.z += (points[i + 2] * 3) / points.length
-  }
-  const reach = { left: 0.01, right: 0.01, near: 0.01, leftZ: 0, rightZ: 0, heart }
-  for (let i = 0; i < points.length; i += 3) {
-    const { x: px, z: pz } = turnedBy(yaw, points[i] - heart.x, points[i + 2] - heart.z)
-    if (-px > reach.left) Object.assign(reach, { left: -px, leftZ: pz })
-    if (px > reach.right) Object.assign(reach, { right: px, rightZ: pz })
-    reach.near = Math.max(reach.near, pz)
-  }
-  return reach
-}
-
-/** Around the vertical, as three does */
-const turnedBy = (yaw: number, x: number, z: number) => ({
-  x: x * Math.cos(yaw) + z * Math.sin(yaw),
-  z: z * Math.cos(yaw) - x * Math.sin(yaw),
-})
+interface Measured extends Body, Pick<Shape, 'heart'> {}
 
 /** Fitted to its half of the projector */
 const projected = ({ height, left, right }: Body): number =>

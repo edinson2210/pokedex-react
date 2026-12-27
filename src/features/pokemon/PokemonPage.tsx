@@ -19,6 +19,7 @@ import { MissingPage } from '../../ui/MissingPage'
 import { Notice } from '../../ui/Notice'
 import { StripNav } from '../../ui/StripNav'
 import { doorTo } from '../compare/address'
+import { doorTo as doorToTeams } from '../teams/address'
 import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
@@ -270,6 +271,16 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
               >
                 <Icon name="compare" />
                 Comparar
+              </Link>
+              <Link
+                className="poke-compare is-team"
+                viewTransition
+                to={doorToTeams(view.form?.slug ?? entry.slug)}
+                aria-label="Sumar a un equipo"
+                title="Sumar a un equipo"
+              >
+                <Icon name="team" />
+                <span>Sumar a un equipo</span>
               </Link>
             </div>
             <h1 ref={heading} tabIndex={-1}>

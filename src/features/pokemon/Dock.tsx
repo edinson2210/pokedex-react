@@ -114,8 +114,8 @@ function Cry({ form, species }: { form: number; species: number }) {
   )
 }
 
-/** Of the page on screen: its address goes with it */
-export function Share({ name }: { name: string }) {
+/** Of the page on screen: its address goes with it, unless there is a better one */
+export function Share({ name, to }: { name: string; to?: string }) {
   const [said, setSaid] = useState('')
   useEffect(() => {
     if (!said) return
@@ -124,7 +124,7 @@ export function Share({ name }: { name: string }) {
   }, [said])
 
   const share = async () => {
-    const url = window.location.href
+    const url = to ? new URL(to, window.location.href).href : window.location.href
     try {
       if (typeof navigator.share === 'function') {
         await navigator.share({ title: `${name} · Pokédex`, url })

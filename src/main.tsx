@@ -48,6 +48,18 @@ const router = createBrowserRouter([
           Component: (await import('./features/compare/ComparePage.tsx')).ComparePage,
         }),
       },
+      {
+        path: '/equipos',
+        lazy: async () => ({
+          Component: (await import('./features/teams/TeamsPage.tsx')).TeamsPage,
+        }),
+      },
+      ...['/equipos/:id', '/equipo'].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import('./features/teams/TeamPage.tsx')).TeamPage,
+        }),
+      })),
       { path: '*', element: <MissingPage /> },
     ],
   },

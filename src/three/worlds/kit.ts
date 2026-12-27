@@ -63,6 +63,7 @@ import {
 } from 'three'
 import type { ColorRepresentation } from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { rnd } from '../../lib/chance'
 import type { Quality, World } from '../types'
 
 /** Seconds, shared by every shader. The stage moves it, and does not with reduced motion. */
@@ -103,11 +104,8 @@ float cracks(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;
     if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
 `
 
-/** The same number for the same input, 0 to 1. Use it instead of Math.random for layout. */
-export function rnd(x: number, y: number): number {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
-  return s - Math.floor(s)
-}
+/** Use it instead of Math.random for layout */
+export { rnd }
 
 function valueNoise(x: number, y: number): number {
   const i = Math.floor(x)

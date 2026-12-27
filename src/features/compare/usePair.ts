@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { RefObject } from 'react'
 import { loadModels } from '../../data/load'
+import type { ModelBook } from '../../data/types'
 import type { Phase, Subject } from '../../three/types'
 import { draughtOf, floats, isGiant, turned } from '../pokemon/bodies'
 import { firstPicture, modelFor, picturesOf } from '../pokemon/pictures'
@@ -10,24 +11,32 @@ import type { Contender } from './contender'
 export type Pair = readonly [Contender, Contender]
 
 /** Milliseconds on the projector after which its world is not going to open */
-const NO_WORLD = 9000
+export const NO_WORLD = 9000
 
-async function subjectOf({ id, slug, types, height, long }: Contender): Promise<Subject> {
-  const model = turned(modelFor(await loadModels().catch(() => ({})), id, false), slug)
-  const pictures = picturesOf(id)
-  // The stage leaves out the one that has nothing to show
-  const picture = model ? pictures[0] : ((await firstPicture(pictures)) ?? pictures[0])
+/** What the stage has to know of one of them, with the first of its pictures */
+export function subjectWith(
+  book: ModelBook,
+  { id, slug, types, height, long }: Contender,
+): Subject {
   return {
     id,
     types,
     height,
     long,
-    model,
-    picture,
+    model: turned(modelFor(book, id, false), slug),
+    picture: picturesOf(id)[0],
     draught: draughtOf(id),
     giant: isGiant(slug),
     floats: floats(slug),
   }
+}
+
+async function subjectOf(contender: Contender): Promise<Subject> {
+  const subject = subjectWith(await loadModels().catch(() => ({})), contender)
+  if (subject.model) return subject
+  // The stage leaves out the one that has nothing to show
+  const picture = await firstPicture(picturesOf(contender.id))
+  return picture ? { ...subject, picture } : subject
 }
 
 export interface Staged {

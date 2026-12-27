@@ -1,4 +1,12 @@
-import { Color, MathUtils, NeutralToneMapping, PMREMGenerator, Vector3, WebGLRenderer } from 'three'
+import {
+  Color,
+  Group,
+  MathUtils,
+  NeutralToneMapping,
+  PMREMGenerator,
+  Vector3,
+  WebGLRenderer,
+} from 'three'
 import type { Scene, WebGLRenderTarget } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { patiently } from '../data/patience'
@@ -6,7 +14,9 @@ import { TYPE_THEME } from '../lib/pokemonTypes'
 import { Cache } from './cache'
 import { disposeFigure, figureKey, projectorScale, setTransparent, sunk } from './figure'
 import type { Figure } from './figure'
+import { hologramUniforms } from './hologram'
 import { spreadLights } from './lights'
+import type { Focus } from './lights'
 import { createModelLoader } from './models'
 import { PairShow } from './pairShow'
 import type { Pair } from './pairShow'
@@ -17,7 +27,8 @@ import { PixelBudget, TOP_RATIO, pickQuality } from './quality'
 import { Rig, mixShots } from './rig'
 import type { Shot } from './rig'
 import { Sequence } from './sequence'
-import type { Sight, Stage, Subject, World } from './types'
+import { TeamShow } from './teamShow'
+import type { Sight, Stage, Subject, TeamSight, World } from './types'
 import { closeness, disposeTree, pixels, time } from './worlds/kit'
 import { loadWorld, worldFor } from './worlds'
 
@@ -47,6 +58,8 @@ interface Wanted {
   subject: Subject
   disguised: boolean
   beside?: Subject
+  /** World of a team. Who is in it is not here: they come and go without starting again. */
+  team?: string
 }
 interface Shown {
   /** Names in the cache of all of its figures */
@@ -59,6 +72,18 @@ interface Shown {
   draught?: number
   /** There are two of them. `figure` is then the first one that could be loaded. */
   pair?: Pair
+  /** It is a team, and `figure` is nobody */
+  team?: boolean
+}
+/** Those who are together on the stage */
+interface Together {
+  enter(scene: Scene, isWorld: boolean): void
+  feet: Vector3
+  /** How many times wider the lights have to be, and what the shadows have to cover */
+  spread: number
+  focus: Focus
+  giant: boolean
+  sweep: number
 }
 interface Place {
   key: string
@@ -86,6 +111,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const models = createModelLoader(quality)
   const duet = new PairShow(rig)
   const watchers = new Set<(sight: Sight) => void>()
+  const squad = new TeamShow(rig, {
+    load: loadFigure,
+    async compile(figure, scenes) {
+      await Promise.all(compileIn([figure], scenes))
+    },
+  })
+  const teamWatchers = new Set<(sight: TeamSight) => void>()
+  let teamWanted = false
   let environment = createEnvironment(renderer)
   projector.scene.environment = environment.texture
 
@@ -97,7 +130,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const sequence = new Sequence<Wanted, Shown, Place>({
     // With or without its disguise it is another one: that only changes on an empty projector
     same: (a, b) => a.disguised === b.disguised && nameOf(a) === nameOf(b),
-    async figure({ subject, disguised, beside }) {
+    async figure({ subject, disguised, beside, team }) {
+      if (team !== undefined) {
+        await squad.first()
+        return { ...shownAs(subject, nobody, false), keys: [], team: true }
+      }
       if (beside) return loadPair(subject, beside)
       const key = figureKey(subject)
       const figure = await figures.get(key, () => loadFigure(subject))
@@ -152,6 +189,26 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     return { ...shownAs(a, figure, false), pair, keys: [first, second] }
   }
 
+  /** In some of the scenes they are holograms too, which are different programs */
+  function compileIn(
+    bodies: Figure[],
+    scenes: readonly Scene[],
+    holograms: readonly Scene[] = scenes,
+  ): Promise<void>[] {
+    const jobs: Promise<void>[] = []
+    for (const scene of scenes) {
+      for (const hologram of holograms.includes(scene) ? [true, false] : [false]) {
+        for (const figure of bodies) {
+          setTransparent(figure, hologram)
+          scene.add(figure.root)
+        }
+        jobs.push(pipeline.compile(scene, rig.camera))
+      }
+    }
+    for (const { root } of bodies) root.removeFromParent()
+    return jobs
+  }
+
   async function prepare(shown: Shown, place: Place | null): Promise<void> {
     const keys = [...shown.keys, place?.key ?? '']
     for (const key of keys) preparing.set(key, (preparing.get(key) ?? 0) + 1)
@@ -159,23 +216,16 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       const bodies = figuresOf(shown)
       const { camera } = rig
       const scenes = place ? [projector.scene, place.world.scene] : [projector.scene]
-      const jobs: Promise<void>[] = []
-      for (const scene of scenes) {
-        for (const hologram of scene === projector.scene ? [true, false] : [false]) {
-          for (const figure of bodies) {
-            setTransparent(figure, hologram)
-            scene.add(figure.root)
-          }
-          jobs.push(pipeline.compile(scene, camera))
-        }
-      }
-      for (const { root } of bodies) root.removeFromParent()
-      await Promise.all(jobs)
+      await Promise.all(compileIn(bodies, scenes, [projector.scene]))
+      // Whoever joins later has to be ready for its world, too
+      if (shown.team) await squad.prepare(scenes)
       if (disposed) return
       for (const scene of scenes) {
+        if (shown.team) squad.enter(scene)
         for (const { root } of bodies) scene.add(root)
         pipeline.warm(scene, camera)
       }
+      if (shown.team) squad.leave()
       for (const { root } of bodies) root.removeFromParent()
     } finally {
       for (const key of keys) preparing.set(key, (preparing.get(key) ?? 1) - 1)
@@ -240,6 +290,16 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       rest(real)
       return
     }
+    if (shown?.team) {
+      squad.update({ world, track, width, height, delta, calm })
+      const { feet, focus, giant, sweep } = squad
+      const join = (scene: Scene) => squad.enter(scene)
+      const together = { enter: join, feet, spread: 1, focus, giant, sweep }
+      drawTogether(shown, together, world, open, delta, calm)
+      for (const watcher of teamWatchers) watcher(squad.sight)
+      rest(real)
+      return
+    }
 
     const { lift, float } = standing(shown, world)
     const base = lerp(PROJECTOR_LIFT, lift, open)
@@ -294,37 +354,53 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     calm: boolean,
   ): void {
     const { track } = sequence
-    const { camera } = rig
     duet.update({ pair, world, track, width, height, delta, calm })
-    if (world) spreadLights(world.scene, duet.spread, duet.focus)
+    const { feet, spread, focus } = duet
+    const together: Together = {
+      enter: (scene, isWorld) => duet.enter(scene, pair, isWorld),
+      feet,
+      spread,
+      focus,
+      giant: pair.subjects.some((one) => one.giant),
+      sweep: shown.figure.hologram.uSweep.value,
+    }
+    drawTogether(shown, together, world, open, delta, calm)
+    for (const watcher of watchers) watcher(duet.sight)
+  }
+
+  function drawTogether(
+    { color }: Shown,
+    { enter, feet, spread, focus, giant, sweep }: Together,
+    world: World | null,
+    open: number,
+    delta: number,
+    calm: boolean,
+  ): void {
+    const { track } = sequence
+    const { camera } = rig
+    if (world) spreadLights(world.scene, spread, focus)
     const scanning = track.colour > 0 && track.colour < 1
-    projector.update(
-      calm ? 0 : delta,
-      track.presence,
-      scanning ? shown.figure.hologram.uSweep.value : null,
-    )
+    projector.update(calm ? 0 : delta, track.presence, scanning ? sweep : null)
     if (world && open > 0 && !calm) world.tick?.(time.value, delta)
-    const giant = pair.subjects.some((one) => one.giant)
     const bloom = lerp(PROJECTOR_BLOOM, (world?.bloom ?? 0) * (giant ? GIANT_BLOOM : 1), open)
     if (world && open > 0 && open < 1) {
       pipeline.drawOpening(
         {
           projector: projector.scene,
           world: world.scene,
-          enter: (scene) => duet.enter(scene, pair, scene === world.scene),
+          enter: (scene) => enter(scene, scene === world.scene),
           open,
-          color: shown.color,
-          feet: duet.feet,
+          color,
+          feet,
         },
         camera,
         bloom + Math.sin(open * Math.PI) * 0.15,
       )
     } else {
       const scene = world && open === 1 ? world.scene : projector.scene
-      duet.enter(scene, pair, scene === world?.scene)
+      enter(scene, scene === world?.scene)
       pipeline.draw(scene, camera, bloom)
     }
-    for (const watcher of watchers) watcher(duet.sight)
   }
 
   function leave(): void {
@@ -332,11 +408,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       duet.leave(onScreen.pair)
       duet.reset()
     }
+    if (onScreen?.team) {
+      squad.leave()
+      if (!teamWanted) squad.clear()
+    }
     onScreen?.figure.root.removeFromParent()
   }
 
   function rest(real: number): void {
-    if (sequence.still) {
+    if (sequence.still && !(onScreen?.team && squad.moving)) {
       resting += real
       if (resting > 2) pipeline.rest()
       // Openings draw twice and loads block: only steady frames say how fast this device is
@@ -427,15 +507,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   renderer.setAnimationLoop(loop)
 
   return {
-    show: (subject, options) =>
-      disposed
-        ? Promise.resolve()
-        : sequence.show(
-            { subject, disguised: options?.disguised === true, beside: options?.beside },
-            options?.stopAt,
-            options?.lead,
-            options?.disguised,
-          ),
+    show(subject, { stopAt, lead, disguised = false, beside, team: mates } = {}) {
+      if (disposed) return Promise.resolve()
+      teamWanted = mates !== undefined
+      if (mates) squad.set(mates)
+      // Those on screen go when they have left it
+      else if (!onScreen?.team) squad.clear()
+      const team = mates && worldFor(subject.types[0] ?? 'normal')
+      return sequence.show({ subject, disguised, beside, team }, stopAt, lead, disguised)
+    },
     async preload(subject) {
       if (disposed) return
       const key = figureKey(subject)
@@ -465,6 +545,10 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       watchers.add(listener)
       return () => watchers.delete(listener)
     },
+    onTeam(listener) {
+      teamWatchers.add(listener)
+      return () => teamWatchers.delete(listener)
+    },
     dispose() {
       if (disposed) return
       disposed = true
@@ -474,7 +558,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       sequence.dispose()
       leave()
       watchers.clear()
+      teamWatchers.clear()
       duet.dispose()
+      squad.clear()
       // It is shared with whoever comes next
       closeness.value = 1
       figures.clear()
@@ -491,6 +577,17 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   }
 }
 
+/** What a team has in the place of its only figure */
+const nobody: Figure = {
+  root: new Group(),
+  height: 1,
+  wide: 1,
+  x: 1,
+  z: 1,
+  turn: 0,
+  hologram: hologramUniforms(),
+  materials: [],
+}
 const breathing = new Vector3()
 const edge = new Vector3()
 
@@ -560,11 +657,12 @@ function standing(shown: Shown | null, world: World | null): Pick<World, 'lift' 
   return { lift: Math.max(0, lift) + hover, float: Math.max(float, HOVER.float) }
 }
 
-const figuresOf = ({ figure, pair }: Shown): Figure[] =>
-  pair ? pair.figures.filter((one) => one !== null) : [figure]
+const figuresOf = ({ figure, pair, team }: Shown): Figure[] =>
+  pair ? pair.figures.filter((one) => one !== null) : team ? [] : [figure]
 
 /** Who is wanted. In pairs their measure counts too: it is what they are seen for. */
-function nameOf({ subject, beside }: Wanted): string {
+function nameOf({ subject, beside, team }: Wanted): string {
+  if (team !== undefined) return `team ${team}`
   if (!beside) return figureKey(subject)
   const name = (one: Subject) => `${figureKey(one)} ${one.height} ${one.long === true}`
   return `${name(subject)} & ${name(beside)}`

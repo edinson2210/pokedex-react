@@ -37,6 +37,17 @@ export interface ShowOptions {
    * cannot be loaded the other is shown anyway.
    */
   beside?: Subject
+  /**
+   * A whole team in one photo, with softened sizes, in the world of the subject of `show`. Null for
+   * an empty place. Each one comes when it is ready. Showing another team of the same world changes
+   * only those that are different.
+   */
+  team?: readonly (TeamMate | null)[]
+}
+
+export interface TeamMate extends Subject {
+  /** Another picture, for when the first one does not come either */
+  spare?: string
 }
 
 /** Pixels of the canvas, from its upper left corner */
@@ -59,6 +70,19 @@ export interface Sight {
   /** Of that way: 0 beside the small one, 1 with both */
   at: number
   /** Its world is open: they are at their real scale */
+  real: boolean
+}
+
+/** Where one of a team is. coming: only its place is there. lost: nothing of it could be loaded. */
+export interface TeamSpot extends Box {
+  state: 'coming' | 'there' | 'lost'
+  /** From the one behind, 0 */
+  row: number
+}
+export interface TeamSight {
+  /** One for each place */
+  spots: readonly (TeamSpot | null)[]
+  /** Its world is open */
   real: boolean
 }
 
@@ -85,6 +109,8 @@ export interface Stage {
   child(shown: boolean): void
   /** With two of them, after each drawing. The same object every time. */
   onSight(listener: (sight: Sight) => void): () => void
+  /** With a team, after each drawing */
+  onTeam(listener: (sight: TeamSight) => void): () => void
   dispose(): void
 }
 
