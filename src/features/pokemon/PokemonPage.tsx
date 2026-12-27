@@ -114,6 +114,12 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
 
   const view = useMemo(() => viewOf(entry, detail, asked), [entry, detail, asked])
   const shiny = shinyOf === view.id
+  // Only the first one comes flying from the list. Any other, whatever the way to it (its evolution,
+  // a form, shiny, the dock), finds somebody on the projector, who has to leave first.
+  const shows = `${view.id} ${shiny}`
+  const [landed] = useState(shows)
+  const [arriving, setArriving] = useState(true)
+  if (arriving && shows !== landed) setArriving(false)
   const { phase, still, picture, missing } = useStage(
     {
       species: id,
@@ -121,7 +127,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       types: view.types,
       height: view.height,
       shiny,
-      arriving: !stay,
+      arriving,
     },
     mode,
   )
@@ -209,7 +215,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       data-still={still || undefined}
     >
       <div className="poke-backdrop" aria-hidden="true" />
-      <Projection key={`${view.id} ${shiny}`} id={view.id} shiny={shiny} swap={stay} />
+      <Projection key={shows} id={view.id} shiny={shiny} swap={!arriving} />
       <header className="lid">
         <Link viewTransition {...back} aria-label="Pokédex, volver a la lista">
           <Icon name="left" />

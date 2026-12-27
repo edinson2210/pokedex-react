@@ -14,6 +14,9 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **S8** Defects to fix: Deoxys and Wormadam fail from the evolution chain, search stops at 60 without saying so, going back loses the place, a failed type request leaves skeletons for ever, primary type order lost.
 - **S9** Models belong to Nintendo, Creatures and GAME FREAK: "Pondría los créditos visibles y nada de publicidad ni cobros."
 
+- **S10** The list becomes a Pokedex, chosen by the owner ("Vamos con la 1 y 2") over this proposal: "Registro de descubiertos. Los Pokémon que todavía no abriste aparecen como siluetas, con su número. Al entrar a la ficha y escanearlo, queda registrado a color. Arriba dirías "Registrados: 23 de 1025". [...] Tendría un botón para mostrar todos a color." and "El aparato. La lista se ve dentro de la pantalla de una Pokédex roja, con su marco y su bisagra. La primera vez que entrás se abre la tapa. En el celular el marco sería muy fino, para no quitarle lugar a los Pokémon." At the start all are silhouettes. "Tampoco quiero cargarla mucho".
+- **S11** Eyes and poses that look wrong in the models are corrected in our copies: "Los ojos de Charmander siguen igual"; Wartortle's tail hangs under its feet and it floats.
+
 ## Contract
 
 `src/data/types.ts` (generated data) and `src/three/types.ts` (stage and worlds). Data comes from the PokeAPI CSV files at build time, never from the API at runtime. UI text in Spanish (rioplatense, voseo); code and docs in English; commits in Spanish without co-author, as in the existing history.
@@ -24,9 +27,11 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - [x] T2 (S7, S8) Data generator: `scripts/data/`, `public/data/`. Worker.
 - [x] T3 (S2, S5) Stage engine: projector, hologram, scan, world opening, picture fallback, quality levels, and the four prototype worlds ported. `src/three/`. Worker, parallel with T2.
 - [x] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
-- [ ] T5 (S5) The other fourteen worlds, one per type. After T3.
+- [x] T5 (S5) The other fourteen worlds, one per type. After T3.
 - [x] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
 - [x] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
+- [ ] T10 (S10) The list as a Pokedex: register and device. Worker.
+- [ ] T11 (S11) Pass over the eyes and poses of all the models. Worker, parallel with T10.
 - [ ] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
 - [ ] T9 (S4) Extras, each planned on its own after T8.
 
@@ -43,3 +48,5 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **L9** T7 checked on contact sheets (first screen, sections, morph, phone). Previous and next replace the history entry, so back goes to the list. Not tried: Safari, a real phone. GPU programs grew from 35 to 76 over 40 different Pokemon: look at it in T8.
 - **L10** T8, first part: old API client, hooks, components and framer-motion deleted; offline caches split (data, models, pictures, fonts) and pictures asked with CORS, because the hologram reads the same address as a texture; README rewritten. Left: worlds review, prototype removal, whole pass on the production build with the service worker, owner's phone.
 - **L11** (owner) "El modelado 3D de Charmeleon no se ve bien, dus ojos específicamente" and "Hay un salto en el detalle, que entra con la forma de afuera, el holograma, luego salta y aparece el modelado 3D. Todo lo demás está bien la verdad. Alguna idea de como podemos mejorarlo más parecido a una PokeDex? Sobre todo en la lista no se. Tampoco quiero cargarla mucho pero el detalle, fuera de lo que te dije, está espectacular". Fixed: bigger iris in our copy (`iris` decision), and the picture of the list now arrives in colour and goes into the projector as light before the model comes out. The look of the list waits for the owner's choice.
+- **L12** (owner) "Los ojos de Charmander siguen igual pero es cosa del modelado que usamos.. Modelar los 1025 pokemons sería imposible.. Algo mal que vi es cuando selecciono una evolución dentro del detalle de un pokemon porque lo pone arriba mientras el holograma desaparece. La 3 parecía interesante pero es verdad que para la idea de una Pokedex no queda tan bien.. Vamos con la 1 y 2". The evolution is fixed: the picture only flies in from the list (`prototypes/checks/evolve.mjs`).
+- **L13** T5: the fourteen worlds checked on contact sheets. For T8: several shaders use `smoothstep` with its limits reversed, undefined in the GLSL spec.
