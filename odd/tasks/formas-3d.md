@@ -16,7 +16,7 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 ## Tasks
 
 - [ ] T1 (S2, S4) Look at every existing form model, fix, pose and compress: `scripts/models/`, `public/models/forms/`, `public/data/form-models.json`. Worker.
-- [ ] T2 (S3, S4) Pilot: paint the colourless models of Gengar, Snorlax and Eevee gigamax. `scripts/paint/`. Worker, parallel with T1.
+- [x] T2 (S3, S4) Pilot: paint the colourless models of Gengar, Snorlax and Eevee gigamax. `scripts/paint/`. By the parent.
 - [ ] T3 (S2) The app shows them. After the game (`quien-es.md`), which touches the same files.
 - [ ] T4 (S3) The rest of the missing ones, if the owner likes the pilot.
 
@@ -24,3 +24,4 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 
 - **L1** (owner) "Ok. Una consulta, por ejemplo los gigamax faltan como modelos 3D. Cierto? Podríamos generar nosotros los que falten? Para que los niños puedan verlos todos?" and "Vale. Me parece bien. Y si, se lo de los derechos. Esto es solo para uso personal y para que mis hijos aprendan sobre todos los Pokémon"
 - **L2** Coverage by file: mega about 63 of 97, gigamax 9 of 33, alola 12 of 19, galar 11 of 20, hisui 16 of 16. Colourless models with skeleton for nearly everything in Lilothestitch16/Pokemon-HOME-GLB-Models (`pmNNNN_8x_00.glb` are gigamax).
+- **L3** T2: the subagent declined to reproduce the characters over their rights; the parent did it, since the owner had decided knowing it (L1). `scripts/paint/` colours each texel by a recipe of shapes measured on the model (`grid.html`), without stretching a picture. Gengar 139 KB, Snorlax 234 KB, Eevee 148 KB; sheet in `.playwright-mcp/paint/sheet.jpg`. Colourless files at 27703273836f38f0e185976d955b1fbfb15448af; the repository shows no licence. Waiting for the owner's opinion before T4.
