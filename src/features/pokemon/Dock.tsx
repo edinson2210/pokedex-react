@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { DexEntry } from '../../data/types'
 import { Icon } from '../../ui/Icon'
+import { voice } from '../quiz/voice'
+import { cry, hush } from './announcer'
 import { canPlayCries } from './cries'
-import { cryOf } from './pictures'
 import type { Mode } from './useStage'
 
 interface DockProps {
@@ -75,27 +76,18 @@ function Turn({ to, direction }: { to: DexEntry; direction: 'left' | 'right' }) 
 function Cry({ form, species }: { form: number; species: number }) {
   const [able] = useState(canPlayCries)
   const [state, setState] = useState<'quiet' | 'playing' | 'failed'>('quiet')
-  const audio = useRef<HTMLAudioElement | null>(null)
-  useEffect(() => () => audio.current?.pause(), [])
   if (!able) return null
 
   const play = async () => {
-    audio.current?.pause()
+    hush()
+    voice.wake()
     setState('playing')
-    // Some forms have no cry of their own: the games use the one of the species
-    for (const id of new Set([form, species])) {
-      const sound = new Audio(cryOf(id))
-      sound.volume = 0.5
-      sound.onended = () => setState('quiet')
-      audio.current = sound
-      try {
-        await sound.play()
-        return
-      } catch {
-        if (audio.current !== sound) return
-      }
+    try {
+      await cry(form, species)
+      setState('quiet')
+    } catch {
+      setState('failed')
     }
-    setState('failed')
   }
   return (
     <>

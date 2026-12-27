@@ -26,6 +26,7 @@ import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
 import { register, useRegister } from '../register/useRegister'
+import { sound, spoken, useAnnouncer, useSound } from './announcer'
 import { draughtOf, floats, isGiant, isLong, turned } from './bodies'
 import { CornerLid } from './CornerLid'
 import { Dock } from './Dock'
@@ -239,6 +240,8 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
         : null
   const arrived = open || (mode === 'hologram' && phase === 'hologram')
   const where = open ? (still ? 'a color' : 'en su mundo') : 'en holograma'
+  useAnnouncer({ form: view.id, species: id, words: spoken(full, detail?.genus), arrived })
+  const audible = useSound()
   const status = note ?? (arrived ? `${full}${shiny ? ' shiny' : ''}, ${where}` : '')
 
   const sections = [
@@ -277,6 +280,17 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       ) : (
         <CornerLid {...back} title="Pokédex" label="Pokédex, volver a la lista" />
       )}
+
+      <button
+        type="button"
+        className="round poke-sound"
+        aria-pressed={audible}
+        aria-label="Sonido automático"
+        title={audible ? 'Silenciar' : 'Activar el sonido'}
+        onClick={() => sound.set(!audible)}
+      >
+        <Icon name={audible ? 'sound' : 'muted'} />
+      </button>
 
       <main id="contenido">
         <section className="poke-hero" aria-label="Presentación">

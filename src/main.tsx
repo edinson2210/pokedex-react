@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { DexPage } from './features/dex/DexPage.tsx'
+import { listenForPresses } from './features/pokemon/announcer.ts'
 import { Lid } from './ui/Lid.tsx'
 import { MissingPage } from './ui/MissingPage.tsx'
 import { opensLid } from './ui/opening.ts'
@@ -21,6 +22,8 @@ if (!window.history.state?.key) {
 if ('caches' in window) {
   for (const old of ['pokemon-sprites', 'pokeapi-data']) void caches.delete(old).catch(() => {})
 }
+
+listenForPresses()
 
 // A data router, because the plain one ignores viewTransition
 const router = createBrowserRouter([

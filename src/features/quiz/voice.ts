@@ -8,6 +8,8 @@ const HUSH = 0.06
 
 let context: AudioContext | null = null
 let sounding: { source: AudioBufferSourceNode; gain: GainNode } | null = null
+/** Who waits for the browser to let sounds be heard */
+let waiting: (() => void)[] = []
 /** Changes with each order: a cry that arrives late is not wanted any more */
 let turn = 0
 const cries = new Map<number, Promise<AudioBuffer>>()
@@ -29,6 +31,13 @@ function load(id: number): Promise<AudioBuffer> {
   return coming
 }
 
+function tell() {
+  if (context?.state !== 'running') return
+  const heard = waiting
+  waiting = []
+  for (const one of heard) one()
+}
+
 export const voice = {
   preload(id: number) {
     load(id).catch(() => {})
@@ -36,8 +45,18 @@ export const voice = {
 
   /** Call it in a press, even if the sound comes later */
   wake() {
-    context ??= new AudioContext()
-    if (context.state !== 'running') void context.resume().catch(() => {})
+    if (!context) {
+      context = new AudioContext()
+      context.addEventListener('statechange', tell)
+    }
+    if (context.state === 'running') tell()
+    else void context.resume().catch(() => {})
+  },
+
+  /** Resolves when sounds can be heard: at once, or with the first press that calls `wake` */
+  awake(): Promise<void> {
+    if (context?.state === 'running') return Promise.resolve()
+    return new Promise((resolve) => void waiting.push(resolve))
   },
 
   hush() {

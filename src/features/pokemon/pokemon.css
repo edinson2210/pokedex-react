@@ -561,6 +561,17 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   background: #ffd83d;
   color: #0a0d16;
 }
+.poke .poke-sound {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+}
+/* Being on is the usual: it does not call for attention */
+.poke .poke-sound[aria-pressed='true'] {
+  background: #0a0e18;
+  color: #fff;
+}
 .round[data-playing] .icon {
   animation: cry 0.5s var(--ease) infinite alternate;
 }
