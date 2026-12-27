@@ -238,9 +238,10 @@ class Forge:
             body.to_mesh(o.data)
             body.free()
 
-    def repaint(self, change):
+    def repaint(self, change, size=None):
         """`change(material, colours, places)` gives the new colours of the points of a picture, both
-        as rows of three. Its places are of the world; NaN for the points that no face uses."""
+        as rows of three. Its places are of the world; NaN for the points that no face uses.
+        `size`: pixels of a side from now on."""
         graph = bpy.context.evaluated_depsgraph_get()
         for material in {m for o in self.meshes for m in o.data.materials}:
             image = next(
@@ -248,6 +249,9 @@ class Forge:
             )
             if not image:
                 continue
+            if size:
+                # Room for new drawings
+                image.scale(size, size)
             wide, tall = image.size
             places = np.full((tall, wide, 3), np.nan, dtype=np.float32)
             for o in self.meshes:
