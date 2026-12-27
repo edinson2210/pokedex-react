@@ -18,10 +18,11 @@ The Pokemon in the living room, at its real size. Fourth of the extras. Branch `
 ## Tasks
 
 - [x] T1 (S1-S3) Android and iPhone from the page of a Pokemon. Worker, after T2 of `equipos.md`.
-- [ ] T2 (S4) Draft on Netlify, tried by the owner on both phones. By the parent.
+- [x] T2 (S4) Draft on Netlify, tried by the owner on both phones. By the parent.
 
 ## Log
 
 - **L1** (owner) "Si. Puedes publicarlo. Mis hijos usan Android todos.. Pero consideras mucho trabajo hacerlo también para iPhone? Para hacerlo para ambos en tal caso"
 - **L2** (owner) "Si. Mi esposa tieje iPhone. Y si, puedes subirlo", about who can try it and about the draft on Netlify with its own address.
 - **L3** T1 took 55 minutes. By the worker: 18 USDZ pass `usdchecker --arkit` and were drawn with RealityKit; a simulated WebXR session; checks `ar`, `forms`, `compare`, `teams` and `quiz`. By the parent: sheets, tsc, lint, 579 tests, reading of the session, and that WebKit accepts a link with a picture and one more child. NOT tried on any phone: that is T2. On iPhone there is no animation, cry nor clouds, and floating ones rest on the floor.
+- **L4** (owner) "Si. Funciona bien. Eso fue en iPhone.. Publicalo.." with a picture of Pikachu standing on a bed, with its colours. Android was not mentioned: not confirmed on the Samsung.
