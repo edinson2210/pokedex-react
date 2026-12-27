@@ -24,9 +24,9 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <DexPage /> },
       {
-        path: '/pokemon/*',
+        path: '/pokemon/:slug',
         lazy: async () => ({
-          Component: (await import('./features/dex/OldDetail.tsx')).OldDetail,
+          Component: (await import('./features/pokemon/PokemonPage.tsx')).PokemonPage,
         }),
       },
       { path: '*', element: <MissingPage /> },

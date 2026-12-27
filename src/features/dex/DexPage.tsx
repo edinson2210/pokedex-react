@@ -117,6 +117,15 @@ function Dex({ entries, visit, place }: DexProps) {
     }
   }, [query])
 
+  // The code of the detail page arrives while the list is being looked at
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => void import('../pokemon/PokemonPage').catch(() => {}),
+      2500,
+    )
+    return () => window.clearTimeout(timer)
+  }, [])
+
   const announcement = useDelayed(found.length ? amount(found.length) : 'Ningún resultado', 600)
   const count = filters.length
 

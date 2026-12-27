@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { RefObject } from 'react'
+import { loadDetail } from '../../data/load'
 import type { DexEntry } from '../../data/types'
 import { regionName } from '../../lib/regions'
 import { DexCell } from './DexCell'
@@ -27,6 +28,15 @@ export function DexGrid({ frame, entries, sort, headings, layout, range, wait }:
     setSubject(id)
   }, [])
 
+  // Between pressing and letting go there is time to ask for the page, its data and the 3D
+  const near = useCallback((id: number) => {
+    loadDetail(id).catch(() => {})
+    import('../pokemon/stageHost').then(
+      ({ preloadStage }) => preloadStage(),
+      () => {},
+    )
+  }, [])
+
   const cell = (index: number) => {
     const entry = entries[index]
     const { top, column } = positionOf(layout, index)
@@ -43,6 +53,7 @@ export function DexGrid({ frame, entries, sort, headings, layout, range, wait }:
         wait={wait}
         subject={entry.id === subject}
         onOpen={open}
+        onNear={near}
       />
     )
   }

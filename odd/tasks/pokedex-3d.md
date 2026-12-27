@@ -26,7 +26,7 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - [x] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
 - [ ] T5 (S5) The other fourteen worlds, one per type. After T3.
 - [x] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
-- [ ] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
+- [x] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
 - [ ] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
 - [ ] T9 (S4) Extras, each planned on its own after T8.
 
@@ -40,3 +40,4 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **L6** T3 opening sequence 3.9 s, checked on contact sheets. One stage for the whole life of the app (each dispose leaves 11 small programs); canvas sized with CSS, 100lvh on phones. `frame`: x to the right, y down. `show()` never rejects.
 - **L7** T4: 956 of 1025 species with a usable model, 111 with an idle clip, 141 posed, 130 shiny, 344 own copies (33 MB). About 90 still stand in T pose (no usable skeleton). Reasons in `scripts/models/decisions.json`.
 - **L8** T6 checked on contact sheets. Left for T7: receive `dex-subject`, delete `OldDetail.tsx`. Left for T8: README, theme_color and Draco precache in vite.config.ts.
+- **L9** T7 checked on contact sheets (first screen, sections, morph, phone). Previous and next replace the history entry, so back goes to the list. Not tried: Safari, a real phone. GPU programs grew from 35 to 76 over 40 different Pokemon: look at it in T8.

@@ -8,8 +8,14 @@ function App() {
       </a>
       <Outlet />
       <footer className="credits">
-        Pokémon es una marca de Nintendo, Creatures y GAME FREAK. Este sitio es de fans, sin fines
-        de lucro. Datos e imágenes de <a href="https://pokeapi.co/">PokéAPI</a>.
+        <p>
+          Pokémon y sus personajes pertenecen a Nintendo, Creatures y GAME FREAK. Este sitio lo hizo
+          un fan, sin fines de lucro.
+        </p>
+        <p>
+          Datos e imágenes de <a href="https://pokeapi.co/">PokéAPI</a>. Modelos 3D del proyecto{' '}
+          <a href="https://github.com/Pokemon-3D-api/assets">Pokémon 3D API</a>.
+        </p>
       </footer>
     </>
   )

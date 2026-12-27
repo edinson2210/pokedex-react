@@ -124,19 +124,24 @@ export function useGridWindow({ counts, headings, visit, fallback }: GridWindow)
 
   /** Puts a section right under the part of the header that stays. */
   const goTo = useCallback(
-    (section: number, focus: boolean) => {
+    (section: number, byKeyboard: boolean) => {
       const header = document.querySelector<HTMLElement>('.device')
       const panel = document.querySelector<HTMLElement>('.dex-panel')?.offsetHeight ?? 0
       const covered =
         panel + (header ? header.offsetHeight + parseFloat(getComputedStyle(header).top) : 0)
       jump(section ? box.top + layout.sections[section].top - covered : 0)
-      if (!focus) return
-      // By keyboard, the next stop is the first of the section and not the rows kept above it
-      const first = `[aria-posinset="${layout.sections[section].first + 1}"] a`
-      window.setTimeout(
-        () => frame.current?.querySelector<HTMLElement>(first)?.focus({ preventScroll: true }),
-        SETTLED_AFTER,
-      )
+      // The next stop of the Tab key is the first of the section, not the rows kept above it
+      const first = `[aria-posinset="${layout.sections[section].first + 1}"]`
+      window.setTimeout(() => {
+        const item = frame.current?.querySelector<HTMLElement>(first)
+        if (byKeyboard) item?.querySelector('a')?.focus({ preventScroll: true })
+        else if (item) {
+          // With the mouse nothing gets marked: the item only holds the place for Tab
+          item.tabIndex = -1
+          item.addEventListener('blur', () => item.removeAttribute('tabindex'), { once: true })
+          item.focus({ preventScroll: true })
+        }
+      }, SETTLED_AFTER)
     },
     [box.top, layout],
   )

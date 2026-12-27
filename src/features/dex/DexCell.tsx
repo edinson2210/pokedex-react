@@ -25,10 +25,12 @@ interface DexCellProps {
   wait: boolean
   subject: boolean
   onOpen: (id: number) => void
+  /** The visitor is about to open it */
+  onNear: (id: number) => void
 }
 
 export const DexCell = memo(function DexCell(props: DexCellProps) {
-  const { entry, position, total, top, left, width, value, wait, subject, onOpen } = props
+  const { entry, position, total, top, left, width, value, wait, subject, onOpen, onNear } = props
   const [first, second = first] = entry.types
   const style = {
     top,
@@ -45,7 +47,13 @@ export const DexCell = memo(function DexCell(props: DexCellProps) {
 
   return (
     <li className="dex-cell" style={style} aria-setsize={total} aria-posinset={position}>
-      <Link className="dex-link" to={`/pokemon/${entry.slug}`} viewTransition onClick={open}>
+      <Link
+        className="dex-link"
+        to={`/pokemon/${entry.slug}`}
+        viewTransition
+        onClick={open}
+        onPointerDown={() => onNear(entry.id)}
+      >
         <span className="dex-stand">
           <span className="dex-beam" />
           <span className="dex-disc" data-rare={entry.rarity ?? undefined} />
