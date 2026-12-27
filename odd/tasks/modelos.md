@@ -17,3 +17,4 @@ The forms that are still a picture: 32 megas of Legends: Z-A and 64 others. Bran
 - **L1** (owner) "Ok pero si Blender ya lo hace e igual lo seguiremos usando Bob no tiene sentido."
 - **L2** (owner) "Si. Arranca.elige tu"
 - **L3** T1: both seen in the app next to their pictures, from the front, a side and behind. 109 and 276 KB, with the animation of their base. Mega Dragonite stands like our Dragonite, not running; its tail comes round so that its orb is seen.
+- **L4** (owner) "Publicalas y luego sigue cob el resto. Gracias" The rest goes in batches, each one shown before it is published: caps and changes of colour, megas with new pieces, and last those with nearly a new body.
