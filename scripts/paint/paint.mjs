@@ -109,6 +109,23 @@ export function droop(p, n, { from, level, radius, back = 0 }) {
   n.y = ny * Math.cos(angle) - nx * Math.sin(angle)
 }
 
+/**
+ * Rolls up a tail that comes out straight to the back. From `from` on it goes along an arc of this
+ * radius, up to `turn` radians, and straight after that. `level` is the height of its middle.
+ */
+export function roll(p, n, { from, level, radius, turn = Math.PI }) {
+  const along = from - p.z
+  if (along <= 0) return
+  const a = Math.min(turn, along / radius)
+  const rest = along - a * radius
+  const [sin, cos, off] = [Math.sin(a), Math.cos(a), p.y - level]
+  p.z = from - radius * sin - rest * cos + off * sin
+  p.y = level + radius * (1 - cos) + rest * sin + off * cos
+  const { y, z } = n
+  n.y = y * cos - z * sin
+  n.z = z * cos + y * sin
+}
+
 /** The parts as they stand, without skeleton: { node, material, at, normal, uv, index } */
 export function partsOf(document) {
   const parts = []
