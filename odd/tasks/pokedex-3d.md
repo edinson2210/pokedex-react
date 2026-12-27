@@ -22,7 +22,7 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 
 - [x] T1 (S1) Interactive prototype of both styles in `prototypes/look/`. Commit c1083f9.
 - [x] T2 (S7, S8) Data generator: `scripts/data/`, `public/data/`. Worker.
-- [ ] T3 (S2, S5) Stage engine: projector, hologram, scan, world opening, picture fallback, quality levels, and the four prototype worlds ported. `src/three/`. Worker, parallel with T2.
+- [x] T3 (S2, S5) Stage engine: projector, hologram, scan, world opening, picture fallback, quality levels, and the four prototype worlds ported. `src/three/`. Worker, parallel with T2.
 - [ ] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
 - [ ] T5 (S5) The other fourteen worlds, one per type. After T3.
 - [ ] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
