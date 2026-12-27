@@ -1,12 +1,16 @@
 import { Document } from '@gltf-transform/core'
 import { describe, expect, it } from 'vitest'
 import {
+  bend,
   clean,
+  colourParts,
+  contrastParts,
   cut,
   dropPieces,
   findClip,
   freeze,
   keepClip,
+  liftParts,
   makeOpaque,
   removeParts,
   resizeIris,
@@ -93,6 +97,41 @@ describe('parts', () => {
     expect(() => dropPieces(document, nowhere)).toThrow('no loose piece')
   })
 
+  it('takes a layer away from what it covers, along its normals', () => {
+    const document = newDocument()
+    const layer = addPart(document, 'Pupil', [0, 1.5])
+    const normals = new Float32Array(Array.from({ length: 6 }, () => [0, 0, 1]).flat())
+    layer.setAttribute('NORMAL', document.createAccessor().setType('VEC3').setArray(normals))
+    liftParts(document, { 'Pupil#0': 0.1 })
+    const place = layer.getAttribute('POSITION')
+    expect(place.getMin([])[2]).toBeCloseTo(0.2)
+    expect(place.getMax([])).toEqual([1, 2, place.getMin([])[2]])
+    expect(() => liftParts(document, { 'Hat#0': 0.1 })).toThrow('no part Hat')
+  })
+
+  it('gives a colour to one part, and leaves the others that share its material', () => {
+    const document = newDocument()
+    const grey = document.createMaterial('grey').setBaseColorFactor([0.5, 0.5, 0.5, 1])
+    const eye = addPart(document, 'Eye', [0], grey)
+    addPart(document, 'Hat', [2], grey)
+    colourParts(document, { 'Eye#0': '#ffffff' })
+    expect(eye.getMaterial().getBaseColorFactor()).toEqual([1, 1, 1, 1])
+    expect(grey.getBaseColorFactor()).toEqual([0.5, 0.5, 0.5, 1])
+    expect(() => colourParts(document, { 'Nose#0': '#000' })).toThrow('no part Nose')
+  })
+
+  it('darkens the dark colours of the points, and keeps their white', () => {
+    const document = newDocument()
+    const eye = addPart(document, 'Eye', [0])
+    const colours = new Float32Array([0.5, 0.5, 0.5, 1, 1, 1, 0, 0, 0])
+    eye.setAttribute('COLOR_0', document.createAccessor().setType('VEC3').setArray(colours))
+    contrastParts(document, { 'Eye#0': 2 })
+    expect([...eye.getAttribute('COLOR_0').getArray()]).toEqual([
+      0.25, 0.25, 0.25, 1, 1, 1, 0, 0, 0,
+    ])
+    expect(() => contrastParts(document, { 'Nose#0': 2 })).toThrow('no part Nose')
+  })
+
   it('makes only the asked materials solid', () => {
     const document = newDocument()
     const [body, glass] = ['body', 'glass'].map((name) =>
@@ -100,6 +139,42 @@ describe('parts', () => {
     )
     makeOpaque(document, ['body'])
     expect([body.getAlphaMode(), glass.getAlphaMode()]).toEqual(['OPAQUE', 'BLEND'])
+  })
+})
+
+describe('bend', () => {
+  const points = (primitive) =>
+    Array.from({ length: primitive.getAttribute('POSITION').getCount() }, (_, n) =>
+      primitive.getAttribute('POSITION').getElement(n, []),
+    )
+
+  it('lays backwards what hangs under a height, and keeps what is above', () => {
+    const document = newDocument()
+    const tail = addPart(document, 'Body', [2, -10])
+    bend(document, { under: 0, radius: 1 })
+    const [above, , , below] = points(tail)
+    expect(above).toEqual([0, 2, 0])
+    expect(below[1]).toBeCloseTo(-1)
+    expect(below[2]).toBeCloseTo(-1 - (10 - Math.PI / 2))
+  })
+
+  it('leaves alone what is wider than the tail, such as the feet', () => {
+    const document = newDocument()
+    const feet = addPart(document, 'Feet', [-10])
+    bend(document, { under: 0, radius: 1, wide: 0.5 })
+    expect(points(feet)[0][1]).toBeCloseTo(-1)
+    expect(points(feet)[1]).toEqual([1, -10, 0])
+    const ribbon = newDocument()
+    const behind = addPart(ribbon, 'Ribbon', [-10])
+    behind.getAttribute('POSITION').setElement(1, [0, -10, -3])
+    bend(ribbon, { under: 0, radius: 1, wide: 0.5 })
+    expect(points(behind)[1]).toEqual([0, -10, -3])
+  })
+
+  it('says when nothing hangs there', () => {
+    const document = newDocument()
+    addPart(document, 'Body', [2])
+    expect(() => bend(document, { under: 0, radius: 1 })).toThrow('nothing under 0')
   })
 })
 

@@ -31,7 +31,7 @@ export function createModelLoader(): ModelLoader {
   const loader = new GLTFLoader().setDRACOLoader(draco)
   return {
     async load(subject, entry) {
-      const file = await loader.loadAsync(entry.url)
+      const file = await loader.loadAsync(versioned(entry))
       const body = file.scene
       const mixer = new AnimationMixer(body)
       const clip = file.animations.find((a) => a.name === entry.clip)
@@ -71,6 +71,13 @@ export function createModelLoader(): ModelLoader {
     },
   }
 }
+
+/**
+ * Our own copies keep their address when they are corrected, and browsers keep them for weeks: the
+ * size makes a corrected one a different file. Those of the CDN are pinned to a commit.
+ */
+const versioned = ({ url, bytes }: ModelEntry) =>
+  url.startsWith('/') && bytes ? `${url}?v=${bytes}` : url
 
 /** Every material becomes a standard one, so that all the subjects take the light of their world */
 function convertMaterials(

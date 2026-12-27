@@ -1,17 +1,22 @@
 // Turns the reviewed decisions into the entries of the book and, when they ask for it, our copies.
 import { statSync } from 'node:fs'
 import {
+  bend,
   clean,
+  colourParts,
+  contrastParts,
   cut,
   dropColours,
   dropPieces,
   findClip,
   freeze,
   keepClip,
+  liftParts,
   makeOpaque,
   removeParts,
   resizeIris,
 } from './edit.mjs'
+import { clipIris, paint } from './eyes.mjs'
 import { compress, readGlb, writeGlb } from './glb.mjs'
 import { lowerArms, moveNamed, turnNamed, turnWhole } from './pose.mjs'
 import { CDN } from './source.mjs'
@@ -21,21 +26,31 @@ export const HEAVY = 1_000_000
 export const LIMIT = 1_500_000
 
 const EDITS =
-  'remove clean pieces cut opaque uncolour move freeze loop arms bones whole as copy iris'.split(' ')
+  'remove clean pieces cut opaque uncolour move freeze loop arms bones whole as copy iris paint lift colour contrast bend'.split(
+    ' ',
+  )
 
 /** Whether a file can be used as it comes from the collection */
 export const needsCopy = (decision, bytes) =>
   bytes > HEAVY || EDITS.some((edit) => decision[edit] !== undefined)
 
 /** Everything a decision asks for, in the only order that makes sense */
-export function applyDecision(document, decision) {
+export async function applyDecision(document, decision) {
   const { arms } = decision
   if (decision.remove) removeParts(document, decision.remove)
   if (decision.clean) clean(document)
   if (decision.pieces) dropPieces(document, decision.pieces)
   if (decision.cut) cut(document, decision.cut)
+  if (decision.bend) bend(document, decision.bend)
   if (decision.opaque) makeOpaque(document, decision.opaque)
-  if (decision.iris) resizeIris(document, decision.iris)
+  for (const iris of [decision.iris ?? []].flat()) {
+    if (iris.from) resizeIris(document, iris)
+    if (iris.clip) await clipIris(document, iris)
+  }
+  if (decision.paint) await paint(document, decision.paint)
+  if (decision.lift) liftParts(document, decision.lift)
+  if (decision.colour) colourParts(document, decision.colour)
+  if (decision.contrast) contrastParts(document, decision.contrast)
   if (decision.uncolour) dropColours(document)
   if (decision.freeze) freeze(document, decision.freeze)
   keepClip(document, decision.clip, decision.loop, decision.as)
@@ -58,7 +73,7 @@ async function makeFile({ path, size }, name, file, decision, save) {
   const { clip } = decision
   const renamed = clip && findClip(document, clip).getName() !== clip
   if (!needsCopy(decision, size) && !renamed) return { url: CDN + path, bytes: size }
-  applyDecision(document, decision)
+  await applyDecision(document, decision)
   await compress(document, decision)
   const bytes = await writeGlb(document)
   save(name, bytes)

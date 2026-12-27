@@ -1,5 +1,5 @@
 // What our own copies change in a model, always over a document of glTF Transform.
-import { Matrix4, Quaternion, Vector3 } from 'three'
+import { Color, Matrix4, Quaternion, Vector3 } from 'three'
 import { trianglesOf } from './glb.mjs'
 
 const primitivesOf = (document) =>
@@ -13,6 +13,13 @@ const primitivesOf = (document) =>
         name: `${node.getName()}#${at}`,
       })),
     )
+
+/** The primitive with a name such as "Body#2" */
+export function partNamed(document, part) {
+  const found = primitivesOf(document).find(({ name }) => name === part)
+  if (!found) throw new Error(`It has no part ${part}`)
+  return found.primitive
+}
 
 function drop(document, found) {
   for (const { node, primitive } of found) {
@@ -99,18 +106,60 @@ export function makeOpaque(document, materials) {
  * from: where its middle is in the picture, to: where on the eye it goes, both as u and v.
  */
 export function resizeIris(document, { part, from, to = from, size = 1 }) {
-  const found = primitivesOf(document).filter(({ name }) => name === part)
-  if (found.length === 0) throw new Error(`It has no part ${part}`)
-  for (const { primitive } of found) {
-    const old = primitive.getAttribute('TEXCOORD_0')
-    const values = Float32Array.from({ length: old.getCount() * 2 }, (_, n) => {
-      const axis = n % 2
-      return from[axis] + (old.getElement(Math.floor(n / 2), [])[axis] - to[axis]) / size
-    })
-    primitive.setAttribute(
-      'TEXCOORD_0',
-      document.createAccessor().setBuffer(old.getBuffer()).setType('VEC2').setArray(values),
-    )
+  const primitive = partNamed(document, part)
+  const old = primitive.getAttribute('TEXCOORD_0')
+  const values = Float32Array.from({ length: old.getCount() * 2 }, (_, n) => {
+    const axis = n % 2
+    return from[axis] + (old.getElement(Math.floor(n / 2), [])[axis] - to[axis]) / size
+  })
+  primitive.setAttribute(
+    'TEXCOORD_0',
+    document.createAccessor().setBuffer(old.getBuffer()).setType('VEC2').setArray(values),
+  )
+}
+
+/**
+ * Takes a layer a little away from what it covers. So close, the compression puts both in the same
+ * place and they fight to be seen. parts: { name: share of its own size }
+ */
+export function liftParts(document, parts) {
+  for (const [part, share] of Object.entries(parts)) {
+    const primitive = partNamed(document, part)
+    const [at, normal] = ['POSITION', 'NORMAL'].map((name) => primitive.getAttribute(name))
+    const [low, high] = [at.getMin([]), at.getMax([])]
+    const by = share * Math.max(...high.map((one, axis) => one - low[axis]))
+    const lifted = at.clone()
+    for (let n = 0; n < at.getCount(); n++) {
+      const out = normal.getElement(n, [])
+      const place = at.getElement(n, []).map((one, axis) => one + out[axis] * by)
+      lifted.setElement(n, place)
+    }
+    primitive.setAttribute('POSITION', lifted)
+  }
+}
+
+/** parts: { name: '#rrggbb' }, for those that lost their colour. It multiplies their picture. */
+export function colourParts(document, parts) {
+  for (const [part, colour] of Object.entries(parts)) {
+    const primitive = partNamed(document, part)
+    // Others can share the material
+    const material = primitive.getMaterial().clone()
+    material.setBaseColorFactor([...new Color(colour).toArray(), material.getAlpha()])
+    primitive.setMaterial(material)
+  }
+}
+
+/** parts: { name: power }, for colours of the points that are too grey: white stays, dark is darker */
+export function contrastParts(document, parts) {
+  for (const [part, power] of Object.entries(parts)) {
+    const primitive = partNamed(document, part)
+    const colours = primitive.getAttribute('COLOR_0').clone()
+    for (let n = 0; n < colours.getCount(); n++)
+      colours.setElement(
+        n,
+        colours.getElement(n, []).map((one, at) => (at < 3 ? one ** power : one)),
+      )
+    primitive.setAttribute('COLOR_0', colours)
   }
 }
 
@@ -147,6 +196,40 @@ export function cut(document, range) {
     if (kept.length < corners.length) setTriangles(document, primitive, kept)
   }
   removeEmpty(document)
+}
+
+/**
+ * Lays on the floor a tail that hangs straight under the feet, in files without bones: what is under
+ * a height of the still model turns backwards along an arc, and goes on flat. wide: how far from the
+ * middle it can be, to leave the legs alone.
+ */
+export function bend(document, { under, radius, z = 0, wide = Infinity }) {
+  const arc = (radius * Math.PI) / 2
+  const point = new Vector3()
+  let bent = 0
+  for (const { node, primitive } of primitivesOf(document)) {
+    const place = new Matrix4().fromArray(node.getWorldMatrix())
+    const back = place.clone().invert()
+    const [at, normal] = ['POSITION', 'NORMAL'].map((name) => primitive.getAttribute(name)?.clone())
+    for (let n = 0; n < at.getCount(); n++) {
+      point.fromArray(at.getElement(n, [])).applyMatrix4(place)
+      const depth = under - point.y
+      if (depth <= 0 || Math.max(Math.abs(point.x), Math.abs(point.z - z)) > wide) continue
+      bent++
+      const angle = Math.min(1, depth / arc) * (Math.PI / 2)
+      const [sin, cos] = [Math.sin(angle), Math.cos(angle)]
+      const front = point.z - z
+      point.y = under - radius * sin - front * sin
+      point.z = z - radius * (1 - cos) + front * cos - Math.max(0, depth - arc)
+      at.setElement(n, point.applyMatrix4(back).toArray())
+      if (!normal) continue
+      point.fromArray(normal.getElement(n, [])).transformDirection(place)
+      point.set(point.x, point.y * cos - point.z * sin, point.y * sin + point.z * cos)
+      normal.setElement(n, point.transformDirection(back).toArray())
+    }
+    primitive.setAttribute('POSITION', at).setAttribute('NORMAL', normal ?? null)
+  }
+  if (bent === 0) throw new Error(`It has nothing under ${under}`)
 }
 
 /** Throws away the loose pieces that fit whole inside a box, [[x, y, z], [x, y, z]] of the still model */

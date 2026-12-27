@@ -5,7 +5,13 @@
     "shiny": false,
     "why": "idle clip closed so that it does not jump; its shiny file is another model, badly placed: left out"
   },
-  "4": { "arms": 45, "why": "stood with its arms spread" },
+  "4": {
+    "arms": 45,
+    "paint": {
+      "Charmander#0": "<path d='M5.7 21.6C5.1 13.5 7.4 7 12 7C16.9 7 19.1 14.3 18.9 21.6C17 23.1 14.6 23.7 12.2 23.7C9.6 23.7 7.3 23.2 5.7 21.6Z' fill='#0b0d10'/><path d='M7.3 21.3C6.9 18.6 7.2 16.6 8 15L17.3 15C18 17 18.2 19 18 21C16.4 22.2 14.4 22.7 12.2 22.7C10.2 22.7 8.6 22.4 7.3 21.3Z' fill='#10798c'/><ellipse cx='12.7' cy='16.2' rx='2.9' ry='4.7' fill='#0b0d10'/><ellipse cx='13.4' cy='11.8' rx='2.8' ry='3.8' fill='#fff'/><path d='M5.9 19.6L6.9 22.5L6 21.7Z' fill='#fff'/><g transform='translate(50 0) scale(-1 1)'><path d='M5.7 21.6C5.1 13.5 7.4 7 12 7C16.9 7 19.1 14.3 18.9 21.6C17 23.1 14.6 23.7 12.2 23.7C9.6 23.7 7.3 23.2 5.7 21.6Z' fill='#0b0d10'/><path d='M7.3 21.3C6.9 18.6 7.2 16.6 8 15L17.3 15C18 17 18.2 19 18 21C16.4 22.2 14.4 22.7 12.2 22.7C10.2 22.7 8.6 22.4 7.3 21.3Z' fill='#10798c'/><ellipse cx='12.7' cy='16.2' rx='2.9' ry='4.7' fill='#0b0d10'/><ellipse cx='13.4' cy='11.8' rx='2.8' ry='3.8' fill='#fff'/><path d='M5.9 19.6L6.9 22.5L6 21.7Z' fill='#fff'/></g>"
+    },
+    "why": "stood with its arms spread; its eyes were a blur, dark grey instead of black"
+  },
   "5": {
     "iris": { "part": "Charmeleon#4", "from": [0.575, -1.487], "to": [0.6, -1.47], "size": 1.35 },
     "why": "its iris was small and seemed to float inside of the eye"
@@ -15,10 +21,23 @@
     "shiny": { "clip": "pm0006_00_00_00000_defaultwait01_loop" },
     "why": "calm clip that ends as it starts"
   },
+  "8": { "bones": { "Tail1": [80, 0, 0] }, "why": "its tail hung under its feet, so it floated" },
+  "9": {
+    "iris": { "part": "Blastoise#3", "clip": "Blastoise#0" },
+    "why": "its iris covered the eyelids"
+  },
+  "13": {
+    "bones": { "009 Tail1": [30, 0, 0], "014 Tail2": [45, 0, 0], "019 Tail3": [25, 0, 0] },
+    "why": "it stood on the tip of its tail"
+  },
   "15": {
     "clip": "ArmatureAction.001",
     "loop": [2.75, 4.166],
     "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "19": {
+    "iris": { "part": "Rattata_F#2", "clip": "Rattata_F#1" },
+    "why": "its iris covered the eyelids"
   },
   "23": {
     "bones": {
@@ -70,8 +89,18 @@
     "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
   },
   "28": { "arms": 40, "why": "stood with its arms spread" },
+  "30": {
+    "iris": { "part": "Nidorina#2", "clip": "Nidorina#0", "shadow": 0.14 },
+    "why": "its iris covered the eyelids"
+  },
   "31": { "arms": 45, "why": "stood with its arms spread" },
   "34": { "arms": 45, "why": "stood with its arms spread" },
+  "35": {
+    "paint": {
+      "Object_3#0": "<ellipse cx='13.3' cy='78' rx='2.1' ry='9.5' fill='#1c1216'/><ellipse cx='13.3' cy='82.5' rx='1.1' ry='3' fill='#fff'/><path d='M16.8 67.5q3.4 9.5 .3 20' fill='none' stroke='#6b3f35' stroke-width='.7'/>"
+    },
+    "why": "its eyes were a blur"
+  },
   "36": { "arms": 40, "why": "stood with its arms spread" },
   "40": {
     "arms": 40,
@@ -83,6 +112,27 @@
     "loop": [0, 1.96],
     "why": "flight clip closed so that it does not jump"
   },
+  "44": { "arms": 40, "why": "stood with its arms spread" },
+  "46": {
+    "paint": {
+      "Paras#1": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#a9c4d8'/><circle cx='54' cy='50' r='21' fill='#0c0b0e'/><circle cx='44' cy='39' r='7' fill='#fff'/>"
+      }
+    },
+    "lift": { "Paras#1": 0.03 },
+    "why": "its eyes had no pupils"
+  },
+  "49": {
+    "paint": {
+      "Venomoth#2": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#a9c4d8'/><circle cx='42' cy='44' r='17' fill='#0c0b0e'/><circle cx='36' cy='36' r='5' fill='#fff'/>"
+      }
+    },
+    "lift": { "Venomoth#2": 0.02 },
+    "why": "its eyes had no pupils"
+  },
   "52": {
     "arms": 60,
     "shiny": false,
@@ -92,11 +142,24 @@
   "55": { "arms": 60, "why": "stood with its arms spread" },
   "56": { "arms": 50, "why": "stood with its arms spread" },
   "57": { "arms": 50, "why": "stood with its arms spread" },
+  "59": {
+    "iris": { "part": "Arcanine#3", "clip": "Arcanine#1" },
+    "why": "its iris covered the eyelids"
+  },
   "61": { "arms": 45, "why": "stood with its arms spread" },
   "62": { "arms": 45, "why": "stood with its arms spread" },
   "66": { "arms": 60, "why": "stood with its arms spread" },
   "67": { "arms": 55, "why": "stood with its arms spread" },
   "68": { "arms": 35, "why": "stood with its arms spread" },
+  "71": {
+    "bones": {
+      "029 Tail01": [35, 0, 0],
+      "031 Tail03": [-45, 0, 0],
+      "033 Tail05": [-50, 0, 0],
+      "035 Tail07": [-45, 0, 0]
+    },
+    "why": "its vine was a straight stick"
+  },
   "74": { "arms": 40, "why": "stood with its arms spread" },
   "75": { "arms": 35, "why": "stood with its arms spread" },
   "76": { "arms": 40, "why": "stood with its arms spread" },
@@ -106,7 +169,11 @@
     "shiny": { "clip": null, "loop": null },
     "why": "calm clip that ends as it starts"
   },
-  "83": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "83": {
+    "opaque": ["Body", "material"],
+    "paint": { "Object_7#0": { "under": "#c0a89c" } },
+    "why": "saved as transparent without being so; its face was a hole"
+  },
   "88": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
   "89": { "clip": "Armature.001Action", "why": "calm clip that ends as it starts" },
   "92": { "turn": 3.14, "why": "the file looks to another side" },
@@ -122,11 +189,22 @@
   "104": { "arms": 45, "why": "stood with its arms spread" },
   "105": { "arms": 45, "why": "stood with its arms spread" },
   "107": { "arms": 60, "why": "stood with its arms spread" },
-  "112": { "arms": 45, "why": "stood with its arms spread" },
+  "112": {
+    "arms": 45,
+    "bones": { "Tail2": [6, 0, 0], "Tail4": [5, 0, 0] },
+    "why": "stood with its arms spread; its tail hung under its feet, so it floated"
+  },
   "115": { "arms": 45, "why": "stood with its arms spread" },
   "122": { "arms": 60, "why": "stood with its arms spread" },
-  "123": { "arms": 55, "why": "stood with its arms spread" },
-  "127": { "arms": 45, "why": "stood with its arms spread" },
+  "123": {
+    "arms": 55,
+    "iris": { "part": "Scyther#2", "clip": "Scyther#1" },
+    "why": "stood with its arms spread; its iris covered the eyelids"
+  },
+  "127": {
+    "arms": 32,
+    "why": "stood with its arms spread; its claws hung under its feet, so it floated"
+  },
   "129": {
     "shiny": { "opaque": ["Body"] },
     "why": "its shiny file was saved as transparent without being so"
@@ -192,10 +270,27 @@
   },
   "149": { "clip": "pm0149_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
   "150": { "clip": "pm0150_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
-  "151": { "arms": 45, "shiny": { "arms": null }, "why": "stood with its arms spread" },
+  "151": {
+    "arms": 45,
+    "shiny": { "arms": null, "iris": null, "bones": null },
+    "iris": { "part": "Mew#3", "clip": "Mew#1" },
+    "bones": {
+      "Tail2": [20, 0, 0],
+      "Tail3": [22, 0, 0],
+      "Tail4": [25, 0, 0],
+      "Tail5": [25, 0, 0],
+      "Tail6": [20, 0, 0]
+    },
+    "why": "stood with its arms spread; its iris covered the eyelids; its tail was straight and so long that it looked tiny"
+  },
   "152": {
     "remove": ["Chikorita_LVine", "Chikorita_RVine"],
     "why": "without the vines, stretched like poles"
+  },
+  "156": {
+    "iris": { "part": "Quilava#4", "clip": "Quilava#1" },
+    "whole": [-20, 0, 0],
+    "why": "its iris covered the eyelids; its hind feet were in the air"
   },
   "158": { "arms": 40, "why": "stood with its arms spread" },
   "159": { "arms": 45, "why": "stood with its arms spread" },
@@ -203,10 +298,32 @@
   "161": { "shiny": false, "why": "its shiny file is a scene or is broken: left out" },
   "168": { "clip": "boppin", "why": "calm clip that ends as it starts" },
   "172": { "arms": 35, "why": "stood with its arms spread" },
+  "180": {
+    "paint": {
+      "pm0180_00_00_eye_mesh_shape_l_eye#0": "<rect width='100' height='100' fill='#17151a'/><circle cx='50' cy='28' r='13' fill='#fff'/>"
+    },
+    "why": "the picture of its eyes was lost"
+  },
   "181": { "arms": 55, "why": "stood with its arms spread" },
-  "182": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "182": {
+    "shiny": false,
+    "arms": 40,
+    "why": "its shiny file is another model, badly placed: left out; stood with its arms spread"
+  },
   "183": { "clip": "pm0183_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
-  "184": { "arms": 40, "why": "stood with its arms spread" },
+  "184": {
+    "arms": 40,
+    "remove": ["Azumarill_TailGlow"],
+    "why": "stood with its arms spread; the glow of an attack covered the ball of its tail"
+  },
+  "192": {
+    "paint": {
+      "Object_4#0": "<path d='M3.6 59C4.6 63.5 6 65.3 7.4 65.2C8.800 65.1 9.6 62.5 10 60' fill='none' stroke='#33270c' stroke-width='1'/>",
+      "Object_5#0": "<path d='M25 30C29 30 32.500 36 34.6 43.500C31 44.5 28 41.500 25 41.500Z' fill='#f0808c' stroke='#33270c' stroke-width='.6'/>"
+    },
+    "iris": { "part": "Object_5#0", "from": [0.25, 0], "to": [0, 0.5] },
+    "why": "its eyes were almost invisible, and its mouth shut"
+  },
   "194": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
   "196": {
     "clip": "Armature|ArmatureAction",
@@ -223,7 +340,12 @@
     "copy": true,
     "why": "calm clip that ends as it starts; without the lights, the glass or the repeated drawing that the stage does not support"
   },
-  "201": { "shiny": false, "why": "its shiny file has no proper textures: left out" },
+  "201": {
+    "shiny": false,
+    "colour": { "pCylinder1_lambert1_0#0": "#ffffff", "polySurface1_lambert2_0#0": "#ffffff" },
+    "contrast": { "pCylinder1_lambert1_0#0": 1.8, "polySurface1_lambert2_0#0": 1.8 },
+    "why": "its shiny file has no proper textures: left out; the white of its eye was grey"
+  },
   "210": {
     "clip": "ArmatureAction",
     "shiny": { "clip": null, "copy": true },
@@ -235,13 +357,20 @@
     "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
   },
   "214": { "arms": 40, "why": "stood with its arms spread" },
-  "215": { "arms": 60, "why": "stood with its arms spread" },
+  "215": {
+    "arms": { "down": 50, "elbow": 70 },
+    "why": "stood with its arms spread; its claws hung under its feet, so it floated"
+  },
   "225": { "arms": 40, "why": "stood with its arms spread" },
   "235": { "arms": 55, "why": "stood with its arms spread" },
   "236": { "arms": 60, "why": "stood with its arms spread" },
   "241": { "arms": 40, "why": "stood with its arms spread" },
   "244": { "turn": -0.5, "why": "the file looks to another side" },
-  "246": { "arms": 45, "why": "stood with its arms spread" },
+  "246": {
+    "arms": 45,
+    "iris": { "part": "Larvitar#3", "clip": "Larvitar#0", "shadow": 0.23 },
+    "why": "stood with its arms spread; its iris covered the eyelids"
+  },
   "249": { "clip": "pm0249_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
   "251": { "arms": 50, "why": "stood with its arms spread" },
   "253": {
@@ -257,9 +386,23 @@
   "257": { "arms": 55, "why": "stood with its arms spread" },
   "259": { "arms": 50, "why": "stood with its arms spread" },
   "260": { "arms": 40, "why": "stood with its arms spread" },
+  "263": { "whole": [-10, 0, 0], "why": "its hind feet were in the air" },
+  "264": {
+    "bones": { "LArm": [-55, 0, 0], "RArm": [-55, 0, 0] },
+    "why": "its hind feet were in the air: now it runs, as in the picture"
+  },
+  "270": { "shiny": false, "why": "its shiny file has torn eyes: left out" },
   "271": { "opaque": ["body", "eye", "mouth"], "why": "saved as transparent without being so" },
-  "274": { "arms": 55, "why": "stood with its arms spread" },
-  "275": { "arms": 50, "why": "stood with its arms spread" },
+  "274": {
+    "arms": 55,
+    "iris": { "part": "NuzleafF#3", "clip": "NuzleafF#2" },
+    "why": "stood with its arms spread; its iris covered the eyelids"
+  },
+  "275": {
+    "arms": 50,
+    "bones": { "Feeler3": [35, 0, 0], "Feeler4": [35, 0, 0] },
+    "why": "stood with its arms spread; its hair hung under its feet, so it floated"
+  },
   "280": { "arms": 60, "why": "stood with its arms spread" },
   "281": { "arms": 60, "why": "stood with its arms spread" },
   "282": { "arms": 60, "why": "stood with its arms spread" },
@@ -272,8 +415,16 @@
     "loop": [1.25, 3.333],
     "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
   },
-  "303": { "arms": 60, "why": "stood with its arms spread" },
-  "306": { "arms": 45, "why": "stood with its arms spread" },
+  "303": {
+    "arms": 60,
+    "iris": { "part": "Mawile#2", "clip": "Mawile#1" },
+    "why": "stood with its arms spread; its iris covered the eyelids"
+  },
+  "306": {
+    "arms": 45,
+    "bones": { "Tail1": [9, 0, 0], "Tail2": [7, 0, 0] },
+    "why": "stood with its arms spread; its tail hung under its feet, so it floated"
+  },
   "311": { "arms": 45, "why": "stood with its arms spread" },
   "312": { "arms": 45, "why": "stood with its arms spread" },
   "315": { "arms": 45, "why": "stood with its arms spread" },
@@ -310,6 +461,15 @@
   "341": {
     "clip": "pm0341_00_00|pm0341_00_00_00000_defaultwait01_loop",
     "why": "waiting loop of the game"
+  },
+  "347": {
+    "paint": {
+      "Object_3#0": {
+        "alone": true,
+        "draw": "<ellipse cx='12.5' cy='75' rx='11.5' ry='23' fill='#e9ecee'/><ellipse cx='12.5' cy='75' rx='7' ry='15' fill='#121214'/><ellipse cx='12.5' cy='84' rx='2.4' ry='4.5' fill='#fff'/>"
+      }
+    },
+    "why": "its eyes were inside white squares"
   },
   "348": {
     "clip": "ArmatureAction",
@@ -372,11 +532,24 @@
     "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
   },
   "404": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
-  "407": { "arms": 45, "why": "stood with its arms spread" },
+  "407": {
+    "arms": 45,
+    "iris": { "part": "RoseradeF#4", "clip": "RoseradeF#2", "shadow": 0.14 },
+    "why": "stood with its arms spread; its iris covered the eyelids"
+  },
   "412": { "cut": { "y": [null, 2.6] }, "why": "without its long thread" },
   "416": { "arms": 50, "why": "stood with its arms spread" },
-  "418": { "arms": 55, "why": "stood with its arms spread" },
-  "419": { "arms": 55, "why": "stood with its arms spread" },
+  "417": { "bones": { "Tail1": [75, 0, 0] }, "why": "its tail hung under its feet, so it floated" },
+  "418": {
+    "arms": 55,
+    "bones": { "Tail1": [30, 0, 0] },
+    "why": "stood with its arms spread; its tail hung under its feet, so it floated"
+  },
+  "419": {
+    "arms": 55,
+    "bones": { "Tail": [35, 0, 0] },
+    "why": "stood with its arms spread; its tail hung under its feet, so it floated"
+  },
   "427": {
     "arms": 55,
     "remove": ["Buneary_LEarCurl", "Buneary_REarCurl"],
@@ -394,6 +567,10 @@
   },
   "443": { "arms": 35, "why": "stood with its arms spread" },
   "444": { "arms": 55, "why": "stood with its arms spread" },
+  "445": {
+    "bones": { "Tail1": [18, 0, 0], "Tail3": [12, 0, 0] },
+    "why": "its tail hung under its feet, so it floated"
+  },
   "446": { "exclude": "one eye is black and the other a hole", "why": "" },
   "447": { "arms": 60, "why": "stood with its arms spread" },
   "448": {
@@ -428,6 +605,14 @@
   },
   "481": { "arms": 50, "why": "stood with its arms spread" },
   "482": { "arms": 50, "why": "stood with its arms spread" },
+  "484": {
+    "bones": { "Tail2": [14, 0, 0], "Tail4": [12, 0, 0] },
+    "why": "its tail hung under its feet, so it floated"
+  },
+  "485": {
+    "paint": { "Object_8#0": "<rect width='100' height='100' fill='#5a7dc0' fill-opacity='.12'/>" },
+    "why": "the app paints the grey parts of fire types as flames: a drop of blue keeps its face of steel"
+  },
   "486": { "arms": 45, "why": "stood with its arms spread" },
   "494": {
     "clip": "ArmatureAction.001",
@@ -436,12 +621,14 @@
   },
   "495": {
     "remove": ["Snivy_LVine", "Snivy_RVine"],
-    "why": "without the vines, stretched like poles"
+    "iris": { "part": "Snivy#3", "clip": "Snivy#0" },
+    "why": "without the vines, stretched like poles; its iris covered the eyelids"
   },
   "496": {
     "arms": 50,
     "remove": ["Servine_LVine", "Servine_RVine"],
-    "why": "stood with its arms spread; without the vines, stretched like poles"
+    "iris": { "part": "Servine#3", "clip": "Servine#1" },
+    "why": "stood with its arms spread; without the vines, stretched like poles; its iris covered the eyelids"
   },
   "497": {
     "remove": ["Serperior_LVine", "Serperior_RVine"],
@@ -490,7 +677,11 @@
     "loop": [3.5, 4.75],
     "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
   },
-  "571": { "arms": 55, "why": "stood with its arms spread" },
+  "571": {
+    "arms": 55,
+    "iris": { "part": "Zoroark#3", "clip": "Zoroark#0" },
+    "why": "stood with its arms spread; its iris covered the eyelids"
+  },
   "572": { "arms": 45, "why": "stood with its arms spread" },
   "579": {
     "copy": true,
@@ -509,6 +700,16 @@
     "loop": [4.416, 6.916],
     "turn": 0.8,
     "why": "only the calm end of its clip, the rest is a performance that jumps or turns; the file looks to another side"
+  },
+  "606": { "arms": 45, "why": "stood with its arms spread" },
+  "608": {
+    "paint": {
+      "Object_3#0": {
+        "alone": true,
+        "draw": "<ellipse cx='25' cy='87.5' rx='18' ry='10' fill='#2c2a35'/><ellipse cx='25' cy='87.5' rx='15.5' ry='8.6' fill='#ffe14a'/>"
+      }
+    },
+    "why": "its eyes were white inside black squares"
   },
   "610": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
   "619": { "arms": 50, "why": "stood with its arms spread" },
@@ -532,7 +733,10 @@
       "Genesect_DriveBurn",
       "Genesect_DriveChill"
     ],
-    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+    "paint": {
+      "Genesect#2": { "alone": true, "draw": "<rect width='100' height='100' fill='#ee4a52'/>" }
+    },
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first; its eyes were grey, painted with a reflection"
   },
   "650": { "arms": 45, "why": "stood with its arms spread" },
   "651": { "arms": 40, "why": "stood with its arms spread" },
@@ -576,6 +780,10 @@
   "664": { "exclude": "it has no eyes", "why": "" },
   "665": { "remove": ["Spewpa_Particles*"], "why": "without its dust" },
   "666": { "remove": ["VivillonParticles"], "why": "without its dust" },
+  "667": {
+    "iris": { "part": "Litleo#4", "clip": "Litleo#1" },
+    "why": "its iris is grey, and the app paints the grey layers of fire types as flames: on the eye it stays black"
+  },
   "669": { "move": { "WaistB_027": [0, 0.2, 0] }, "why": "its flower was apart from it" },
   "670": {
     "remove": ["Floette_Petals"],
@@ -589,7 +797,8 @@
   "678": {
     "arms": 50,
     "remove": ["MeowsticFB", "MeowsticFC"],
-    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+    "iris": { "part": "MeowsticFA#4", "clip": "MeowsticFA#2", "white": [235, 208, 105] },
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first; its iris covered the eyelids"
   },
   "679": {
     "remove": ["HonedgeSword", "HonedgeSheath"],
@@ -617,16 +826,29 @@
   "695": {
     "arms": 50,
     "remove": ["Heliolisk_FrillOpen"],
-    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+    "bones": { "Tail2": [14, 0, 0], "Tail4": [12, 0, 0] },
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first; its tail hung under its feet, so it floated"
+  },
+  "698": {
+    "iris": { "part": "Amaura#5", "clip": "Amaura#3" },
+    "why": "its iris covered the eyelids"
   },
   "701": { "arms": 45, "why": "stood with its arms spread" },
+  "702": {
+    "bones": { "Tail1": [50, 0, 0] },
+    "why": "its tail was straight and so long that it looked tiny"
+  },
   "706": { "arms": 45, "why": "stood with its arms spread" },
   "707": {
     "remove": ["KlefkiB"],
     "why": "without the second version of some parts, drawn over the first"
   },
   "709": { "arms": 40, "why": "stood with its arms spread" },
-  "713": { "opaque": ["BodyA"], "why": "saved as transparent without being so" },
+  "713": {
+    "opaque": ["BodyA"],
+    "lift": { "Avalugg#1": 0.03 },
+    "why": "saved as transparent without being so; its eyes were under its skin"
+  },
   "716": {
     "remove": ["XerneasInactive", "Xerneas_Effect*"],
     "why": "without the second version of some parts, drawn over the first"
@@ -646,11 +868,19 @@
     "remove": ["Volcanion_ClampsB"],
     "why": "without the second version of some parts, drawn over the first"
   },
-  "724": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "723": { "arms": 55, "why": "stood with its arms spread" },
+  "724": {
+    "opaque": ["Body"],
+    "arms": 60,
+    "why": "saved as transparent without being so; stood with its arms spread"
+  },
   "726": {
     "clip": "pm0845_00_00_00000_defaultwait01_loop",
     "opaque": ["body_a_01"],
-    "why": "waiting loop of the game; saved as transparent without being so"
+    "paint": {
+      "Object_12#0": "<rect width='100' height='100' fill='#ffe21c'/><ellipse cx='62' cy='46' rx='7.5' ry='24' fill='#1d1a1c'/><path d='M54.5 46A7.5 24 0 0 1 69.5 46Z' fill='#e2401d'/>"
+    },
+    "why": "waiting loop of the game; saved as transparent without being so; its eyes were pale instead of yellow"
   },
   "727": { "arms": 55, "why": "stood with its arms spread" },
   "728": { "turn": -1.57, "why": "the file looks to another side" },
@@ -666,11 +896,31 @@
   },
   "731": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
   "732": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "735": { "arms": 50, "why": "stood with its arms spread" },
+  "743": {
+    "colour": { "Object_14#0": "#0b0b0d", "Object_15#0": "#0b0b0d" },
+    "why": "its eyes had lost their black"
+  },
   "744": { "opaque": ["Body"], "why": "saved as transparent without being so" },
   "745": { "shiny": false, "why": "its shiny file is another form: left out" },
   "746": { "turn": 0.4, "why": "it is flat, so it shows better from its side" },
   "747": { "clip": "Mareanie_ArmatureAction", "why": "calm clip that ends as it starts" },
   "752": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "757": {
+    "paint": {
+      "Object_5#0": "<rect width='100' height='100' fill='#b9a4ec'/><path d='M0 28C20 48 80 48 100 28L100 36C80 54 20 54 0 36Z' fill='#7d68b8'/><ellipse cx='50' cy='54' rx='4' ry='11' fill='#2b2140'/>"
+    },
+    "remove": ["Object_4"],
+    "why": "the picture of its eyes was lost; its flames were torn paper"
+  },
+  "758": {
+    "paint": {
+      "Object_5#0": "<rect width='100' height='100' fill='#b9a4ec'/><ellipse cx='50' cy='47' rx='5' ry='17' fill='#2b2140'/>"
+    },
+    "bend": { "under": 0.13, "radius": 0.09, "wide": 0.08 },
+    "remove": ["Object_3", "Object_4"],
+    "why": "the picture of its eyes was lost; its tail hung straight under its feet"
+  },
   "760": { "arms": 45, "why": "stood with its arms spread" },
   "761": {
     "copy": true,
@@ -684,7 +934,10 @@
       [-0.43, -0.2, 0.13],
       [0, 0.25, 0.57]
     ],
-    "why": "without its berry, that was under the floor"
+    "paint": {
+      "pm0815_00_00_eye_mesh_shape_l_eye#0": "<rect width='100' height='100' fill='#ffd91f'/><circle cx='50' cy='48' r='15' fill='#f08a1c'/><circle cx='50' cy='48' r='8' fill='#1a1614'/>"
+    },
+    "why": "without its berry, that was under the floor; the picture of its eyes was lost"
   },
   "770": {
     "copy": true,
@@ -710,6 +963,7 @@
     "opaque": true,
     "why": "without the pebbles of the floor"
   },
+  "775": { "move": { "FeelerA1_032": [0, 0.085, -0.04] }, "why": "its log was under its feet" },
   "776": { "remove": ["Object_3", "Object_4"], "why": "without the rocks of the floor" },
   "778": { "clip": "Take 01", "why": "calm clip that ends as it starts" },
   "780": { "opaque": ["BodyA", "BodyB"], "why": "saved as transparent without being so" },
@@ -723,8 +977,10 @@
   "784": {
     "arms": 50,
     "opaque": ["Body"],
-    "why": "stood with its arms spread; saved as transparent without being so"
+    "bones": { "Tail1_097": [22, 0, 0], "Tail3_099": [16, 0, 0], "Tail5_0101": [16, 0, 0] },
+    "why": "stood with its arms spread; saved as transparent without being so; its tail hung under its feet, so it floated"
   },
+  "786": { "arms": 40, "why": "stood with its arms spread" },
   "789": { "clip": "Idle", "why": "calm clip that ends as it starts" },
   "790": { "clip": "Animation", "why": "calm clip that ends as it starts" },
   "796": { "clip": "Idol", "why": "calm clip that ends as it starts" },
@@ -762,7 +1018,11 @@
   "812": {
     "arms": 50,
     "remove": ["Object_15"],
-    "why": "stood with its arms spread; without its drumsticks, that float"
+    "paint": {
+      "Object_7#0": "<ellipse cx='15' cy='92' rx='4.6' ry='4.4' fill='#fff'/><circle cx='16.4' cy='91.6' r='2.3' fill='#f0672c'/><circle cx='16.4' cy='91.6' r='1.1' fill='#151214'/>",
+      "Object_8#0": "<ellipse cx='35' cy='92' rx='4.6' ry='4.4' fill='#fff'/><circle cx='33.6' cy='91.6' r='2.3' fill='#f0672c'/><circle cx='33.6' cy='91.6' r='1.1' fill='#151214'/>"
+    },
+    "why": "stood with its arms spread; without its drumsticks, that float; its eyes had no colour"
   },
   "814": {
     "clip": "pm0955_00_00_00000_defaultwait01_loop",
@@ -774,15 +1034,35 @@
     "arms": 55,
     "remove": ["pm0952_00_00_TongueLongSkin", "pm0952_00_00_BombSkin"],
     "opaque": true,
-    "why": "stood with its arms spread; without the tongue and the bomb of an attack"
+    "paint": {
+      "pm0952_00_00_BodySkin#1": "<path d='M8.9 11.6L17.9 13.5C17.2 16.3 15.6 17.6 13.5 17.5C10.9 17.3 9.4 15.2 8.9 11.6Z' fill='#fff'/><path d='M10.6 11.9L13.4 12.5C13.3 13.6 12.7 14.2 11.9 14.1C11 13.9 10.5 13 10.6 11.9Z' fill='#111418'/><g transform='translate(50 0) scale(-1 1)'><path d='M8.9 11.6L17.9 13.5C17.2 16.3 15.6 17.6 13.5 17.5C10.9 17.3 9.4 15.2 8.9 11.6Z' fill='#fff'/><path d='M10.6 11.9L13.4 12.5C13.3 13.6 12.7 14.2 11.9 14.1C11 13.9 10.5 13 10.6 11.9Z' fill='#111418'/></g>"
+    },
+    "why": "stood with its arms spread; without the tongue and the bomb of an attack; the white of its eyes was dark"
   },
-  "818": { "arms": 60, "why": "stood with its arms spread" },
-  "819": { "opaque": true, "why": "its body was saved as transparent" },
+  "818": {
+    "arms": 60,
+    "bones": {
+      "Tail1_0112": [-15, 0, 0],
+      "Tail4_0115": [25, 0, 0],
+      "Tail6_0117": [25, 0, 0],
+      "Tail8_0119": [30, 0, 0],
+      "Tail10_0121": [30, 0, 0],
+      "Tail12_0123": [30, 0, 0],
+      "Tail14_0125": [30, 0, 0]
+    },
+    "why": "stood with its arms spread; its tail hung under its feet, so it floated"
+  },
+  "819": {
+    "opaque": true,
+    "bones": { "Tail1": [35, 0, 0], "Tail2": [45, 0, 0] },
+    "why": "its body was saved as transparent; its tail hung under its feet, so it floated"
+  },
   "820": {
     "arms": 40,
     "remove": ["pm0910_00_00_Chigo*", "pm0910_00_00_Himeri*", "pm0910_00_00_Nana*"],
     "opaque": true,
-    "why": "stood with its arms spread; without loose berries"
+    "bones": { "Tail1": [40, 0, 0], "Tail2": [45, 0, 0] },
+    "why": "stood with its arms spread; without loose berries; its tail hung under its feet, so it floated"
   },
   "821": {
     "remove": ["pm0918_00_00_LWingCloseSkin", "pm0918_00_00_RWingCloseSkin"],
@@ -804,7 +1084,11 @@
     "opaque": true,
     "why": "its shiny file has no proper textures: left out; its body was saved as transparent"
   },
-  "829": { "opaque": ["Body00", "Eye", "Mouth"], "why": "saved as transparent without being so" },
+  "829": {
+    "opaque": ["Body00", "Eye", "Mouth"],
+    "arms": 45,
+    "why": "saved as transparent without being so; stood with its arms spread"
+  },
   "830": {
     "remove": [
       "Object_19",
@@ -841,6 +1125,7 @@
     "why": "without loose coal"
   },
   "839": { "clip": "pm0935_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "840": { "turn": 3.14, "why": "it stood with its back to the camera" },
   "842": { "uncolour": true, "why": "the file painted it with data of an effect" },
   "843": {
     "bones": {
@@ -1017,7 +1302,8 @@
   "921": {
     "arms": 70,
     "opaque": ["Body"],
-    "why": "stood with its arms spread; saved as transparent without being so"
+    "whole": [-8, 0, 0],
+    "why": "stood with its arms spread; saved as transparent without being so; its hind feet were in the air"
   },
   "922": {
     "arms": 45,
@@ -1029,6 +1315,7 @@
     "opaque": ["Body"],
     "why": "stood with its arms spread; saved as transparent without being so"
   },
+  "929": { "arms": 50, "why": "stood with its arms spread" },
   "932": { "clip": "pm1067_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
   "933": {
     "clip": "pm1068_00_00|pm1068_00_00_00000_defaultwait01_loop",
@@ -1073,7 +1360,18 @@
     "opaque": ["Body"],
     "why": "stands as at the end of a jump; saved as transparent without being so"
   },
+  "966": {
+    "paint": {
+      "pm1047_00_00_face_mesh_shape#0": "<rect width='100' height='100' fill='#1b1820'/><circle cx='50' cy='52' r='37' fill='#ffe11a'/><circle cx='50' cy='52' r='12' fill='#1b1820'/><circle cx='50' cy='52' r='5' fill='#ffe11a'/>"
+    },
+    "why": "the picture of its eye was lost"
+  },
   "967": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "974": {
+    "lift": { "Object_899#0": 0.12, "Object_900#0": 0.12 },
+    "why": "its pupils were turned out of sight"
+  },
+  "975": { "arms": 40, "why": "stood with its arms spread" },
   "979": {
     "clip": "pm1114_00_00|pm1114_00_00_00000_defaultwait01_loop",
     "why": "waiting loop of the game"
@@ -1135,10 +1433,19 @@
     "why": "waiting loop of the game"
   },
   "1004": { "clip": "pm1101_00_00_20000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "1006": {
+    "paint": {
+      "pm1097_00_00_eye_mesh_shape#0": "<rect width='100' height='100' fill='#19171c'/><circle cx='26' cy='12' r='6' fill='none' stroke='#ff3a92' stroke-width='2.4'/><circle cx='26' cy='12' r='2' fill='#ff3a92'/>"
+    },
+    "why": "the picture of its eyes was lost"
+  },
   "1007": {
     "clip": "Animation",
     "turn": 1.1,
-    "why": "calm clip that ends as it starts; the file looks to another side"
+    "paint": {
+      "Object_15#0": "<rect width='100' height='100' fill='#fbe43c'/><ellipse cx='68' cy='26' rx='5.5' ry='7' fill='#f28a1e'/><ellipse cx='68' cy='26' rx='1.8' ry='6' fill='#17120f'/>"
+    },
+    "why": "calm clip that ends as it starts; the file looks to another side; its eyes looked at the sky"
   },
   "1008": {
     "clip": "Animation",
@@ -1158,7 +1465,8 @@
   "1016": {
     "remove": ["CusAnimVis_pm1016_00_00_ChainASkin", "CusAnimVis_pm1016_00_00_ChainBSkin"],
     "opaque": true,
-    "why": "without the chain of the floor"
+    "bones": { "tail_02": [45, 0, 0], "tail_04": [18, 0, 0] },
+    "why": "without the chain of the floor; its tail hung under its feet, so it floated"
   },
   "1018": { "clip": "pm1132_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
   "1020": {

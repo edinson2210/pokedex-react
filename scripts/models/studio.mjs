@@ -10,8 +10,11 @@ const here = (path) => fileURLToPath(new URL(path, import.meta.url))
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' }
 
-/** `folders` maps the first part of an address to the folder with its files */
-export async function openStudio(folders) {
+/**
+ * `folders` maps the first part of an address to the folder with its files. `app` is the address of
+ * a running app: then its own code draws, as in faces.page.js.
+ */
+export async function openStudio(folders, app) {
   const roots = {
     three: here('../../node_modules/three'),
     draco: here('../../public/draco'),
@@ -23,6 +26,8 @@ export async function openStudio(folders) {
     const file = rest.length ? join(roots[first] ?? '', ...rest) : here(first)
     if ((rest.length && !roots[first]) || !existsSync(file)) return response.writeHead(404).end()
     response.setHeader('content-type', TYPES[extname(file)] ?? 'application/octet-stream')
+    // The page of the app is of another origin
+    if (app) response.setHeader('access-control-allow-origin', new URL(app).origin)
     createReadStream(file).pipe(response)
   })
   await new Promise((done) => server.listen(0, '127.0.0.1', done))
@@ -54,7 +59,13 @@ export async function openStudio(folders) {
         throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
       return result.value
     }
-    await page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/studio.html` })
+    const own = `http://127.0.0.1:${server.address().port}`
+    await page('Page.navigate', { url: app ?? `${own}/studio.html` })
+    if (app) {
+      while (!(await run('location.href')).startsWith(app))
+        await new Promise((done) => setTimeout(done, 100))
+      await run(`import('${own}/faces.page.js').then(() => true)`)
+    }
     while (!(await run('window.ready === true'))) await new Promise((done) => setTimeout(done, 100))
     return {
       close,
