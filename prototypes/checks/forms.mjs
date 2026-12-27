@@ -13,6 +13,7 @@ const book = {
   ...read('models.json'),
   ...read('form-models.json'),
   ...read('painted-models.json'),
+  ...read('forged-models.json'),
 }
 const dex = read('index.json')
 const speciesOf = (slug) => dex.find((entry) => entry.slug === slug)
@@ -402,7 +403,7 @@ const PARTS = {
   /** Without the books of the forms, species go on and forms are pictures */
   async books(app) {
     await app.inject(`{ const ask = window.fetch
-      window.fetch = (...args) => /(form|painted)-models/.test(String(args[0]))
+      window.fetch = (...args) => /(form|painted|forged)-models/.test(String(args[0]))
         ? Promise.reject(new TypeError('offline')) : ask(...args) }`)
     await app.open('/pokemon/charizard')
     await app.world()

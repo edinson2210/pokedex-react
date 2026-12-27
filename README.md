@@ -26,7 +26,7 @@ pnpm lint
 pnpm build
 ```
 
-Los modelos que pintamos nosotros (`painted-models.json` y `public/models/painted`) los escribe `scripts/paint`. La app junta los tres libros en uno solo, por número de PokéAPI (`src/data/load.ts`).
+Los modelos que pintamos nosotros (`painted-models.json` y `public/models/painted`) los escribe `scripts/paint`. Las formas que modelamos nosotros con Blender (`forged-models.json` y `public/models/forged`) las hace `scripts/forge`. La app junta los cuatro libros en uno solo, por número de PokéAPI (`src/data/load.ts`).
 
 Los datos y los modelos ya están en `public/`. Solo hace falta generarlos de nuevo para actualizarlos:
 

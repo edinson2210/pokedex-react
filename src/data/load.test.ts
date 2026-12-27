@@ -64,17 +64,18 @@ describe('loaders', () => {
       return files[name]?.() ?? new Response('', { status: 404 })
     })
 
-  it('gives the species, the forms and the painted ones in one book', async () => {
+  it('gives the species, the forms, the painted ones and the modelled ones in one book', async () => {
     books({
       'models.json': () => answer({ 6: { url: 'six', bytes: 1 } }),
       'form-models.json': () => answer({ 10034: { url: 'mega', bytes: 2 } }),
       'painted-models.json': () => answer({ 10202: { url: 'giant', bytes: 3 } }),
+      'forged-models.json': () => answer({ 10281: { url: 'made', bytes: 4 } }),
     })
     const book = await load.loadModels()
-    expect(Object.keys(book)).toEqual(['6', '10034', '10202'])
+    expect(Object.keys(book)).toEqual(['6', '10034', '10202', '10281'])
     expect(book[10202].url).toBe('giant')
     await load.loadModels()
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
   it('goes on without the forms when their books fail, and asks for them again', async () => {

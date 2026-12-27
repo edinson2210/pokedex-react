@@ -30,3 +30,4 @@ dist-ssr
 
 # Tooling cache
 .atl/
+__pycache__/

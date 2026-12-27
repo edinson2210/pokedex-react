@@ -90,8 +90,8 @@ export type MoveBook = Record<
 export type AbilityBook = Record<number, { name: string; text: string }>
 
 /**
- * public/data/models.json (species), form-models.json (forms) and painted-models.json (either),
- * keyed by PokeAPI id. A missing key means there is no usable model.
+ * public/data/models.json (species), form-models.json (forms), painted-models.json (either) and
+ * forged-models.json (forms that we have modelled), keyed by PokeAPI id. A missing key means there is no usable model.
  */
 export type ModelBook = Record<number, ModelEntry>
 

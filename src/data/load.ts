@@ -66,15 +66,16 @@ const book = (name: string) =>
 const spare = (name: string) => book(name).catch((): ModelBook => ({}))
 
 /**
- * One book for the three files: species, forms and the ones we have painted. They never repeat a
- * number: species go up to 1025 and forms start at 10001, so its keys are not only species. Whoever
- * is not in it falls back to a picture.
+ * One book for the four files: species, forms, the ones we have painted and those we have modelled.
+ * They never repeat a number: species go up to 1025 and forms start at 10001, so its keys are not
+ * only species. Whoever is not in it falls back to a picture.
  */
 export async function loadModels(): Promise<ModelBook> {
-  const [species, forms, painted] = await Promise.all([
+  const [species, forms, painted, forged] = await Promise.all([
     book('models.json'),
     spare('form-models.json'),
     spare('painted-models.json'),
+    spare('forged-models.json'),
   ])
-  return { ...species, ...forms, ...painted }
+  return { ...species, ...forms, ...painted, ...forged }
 }

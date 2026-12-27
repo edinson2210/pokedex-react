@@ -19,6 +19,7 @@ const book = {
   ...read('models.json'),
   ...read('form-models.json'),
   ...read('painted-models.json'),
+  ...read('forged-models.json'),
 }
 const dex = read('index.json')
 const everybody = dex.flatMap((entry) => [

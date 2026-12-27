@@ -19,10 +19,11 @@ import index from '../../../public/data/index.json'
 import species from '../../../public/data/models.json'
 import forms from '../../../public/data/form-models.json'
 import painted from '../../../public/data/painted-models.json'
+import forged from '../../../public/data/forged-models.json'
 
 const entries = index as unknown as DexEntry[]
 // As the app gets it: with forms among its keys
-const models = { ...species, ...forms, ...painted } as unknown as ModelBook
+const models = { ...species, ...forms, ...painted, ...forged } as unknown as ModelBook
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 
 /** mulberry32: the same numbers for the same seed */
