@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { DexEntry } from '../../data/types'
 import { Icon } from '../../ui/Icon'
+import { canPlayCries } from './cries'
 import { cryOf } from './pictures'
 import type { Mode } from './useStage'
 
@@ -71,11 +72,8 @@ function Turn({ to, direction }: { to: DexEntry; direction: 'left' | 'right' }) 
   )
 }
 
-// Older versions of Safari cannot play these files
-const canPlay = () => new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== ''
-
 function Cry({ form, species }: { form: number; species: number }) {
-  const [able] = useState(canPlay)
+  const [able] = useState(canPlayCries)
   const [state, setState] = useState<'quiet' | 'playing' | 'failed'>('quiet')
   const audio = useRef<HTMLAudioElement | null>(null)
   useEffect(() => () => audio.current?.pause(), [])

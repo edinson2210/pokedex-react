@@ -7,7 +7,7 @@ import { disposeFigure, figureKey, projectorScale, setTransparent } from './figu
 import type { Figure } from './figure'
 import { createModelLoader } from './models'
 import { loadPicture } from './picture'
-import { Pipeline } from './pipeline'
+import { MASKED, Pipeline } from './pipeline'
 import { PROJECTOR_BLOOM, PROJECTOR_LIFT, createProjector } from './projector'
 import { PixelBudget, TOP_RATIO, pickQuality } from './quality'
 import { Rig, mixShots } from './rig'
@@ -24,13 +24,22 @@ export class StageUnavailable extends Error {
 
 const MODELS_KEPT = 4
 const WORLDS_KEPT = 2
+/** The one in disguise turns to one side and the other, never so far that it hides its shape */
+const TURNS = 0.75
+/** Seconds that it takes to go and come back */
+const TURNS_IN = 13
 const { lerp } = MathUtils
 const ease = (t: number) => t * t * (3 - 2 * t)
 
+interface Wanted {
+  subject: Subject
+  disguised: boolean
+}
 interface Shown {
   key: string
   figure: Figure
   color: Color
+  disguised: boolean
 }
 interface Place {
   key: string
@@ -64,20 +73,24 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   /** Being compiled: must not be disposed even if nobody wants them any more */
   const preparing = new Map<string, number>()
 
-  const sequence = new Sequence<Subject, Shown, Place>({
-    same: (a, b) => figureKey(a) === figureKey(b),
-    async figure(subject) {
+  const sequence = new Sequence<Wanted, Shown, Place>({
+    // With or without its disguise it is another one: that only changes on an empty projector
+    same: (a, b) => a.disguised === b.disguised && figureKey(a.subject) === figureKey(b.subject),
+    async figure({ subject, disguised }) {
       const key = figureKey(subject)
       const figure = await figures.get(key, () => loadFigure(subject))
-      return { key, figure, color: glow(subject) }
+      return { key, figure, color: glow(subject), disguised }
     },
-    async world(subject) {
+    async world({ subject }) {
       const key = worldFor(subject.types[0] ?? 'normal')
       const world = await worlds.get(key, async () => (await loadWorld(key))(quality))
       world.scene.environment = environment.texture
       return { key, world }
     },
     prepare,
+  })
+  projector.scene.traverse((o) => {
+    if ('isLight' in o) o.layers.enable(MASKED)
   })
 
   async function loadFigure(subject: Subject): Promise<Figure> {
@@ -142,6 +155,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   }
 
   let onScreen: Shown | null = null
+  /** Seconds that the one in disguise has been turning */
+  let turning = 0
   const feet = new Vector3()
 
   function loop(now: number): void {
@@ -162,6 +177,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     if (shown !== onScreen) {
       onScreen?.figure.root.removeFromParent()
       onScreen = shown
+      turning = 0
       if (!shown) {
         rig.reset()
         trim()
@@ -169,8 +185,16 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     }
 
     const base = lerp(PROJECTOR_LIFT, world?.lift ?? 0, open)
-    rig.update(shotFor(shown?.figure ?? null, world, open), width, height, delta, calm)
-    if (shown) pose(shown.figure, base, world, open, delta, calm)
+    // The camera comes closer while a secret is told, and its light swells
+    const drama = shown?.disguised && !calm ? track.colour : 0
+    rig.update(
+      shotFor(shown?.figure ?? null, world, open, ease(drama) * 0.15),
+      width,
+      height,
+      delta,
+      calm,
+    )
+    if (shown) pose(shown, base, world, open, delta, calm)
 
     const scanning = shown !== null && track.colour > 0 && track.colour < 1
     projector.update(
@@ -181,7 +205,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     if (world && open > 0 && !calm) world.tick?.(time.value, delta)
 
     const { camera } = rig
-    const bloom = lerp(PROJECTOR_BLOOM, world?.bloom ?? 0, open)
+    if (shown?.disguised && track.colour < 1) disguise(shown.figure)
+    const bloom =
+      lerp(PROJECTOR_BLOOM, world?.bloom ?? 0, open) + Math.sin(Math.PI * drama ** 2) * 0.8
     if (shown && world && open > 0 && open < 1) {
       feet.set(0, base, 0)
       pipeline.drawOpening(
@@ -210,8 +236,26 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     } else resting = 0
   }
 
+  /** Draws its shape first, so that its shader can find the outline */
+  function disguise(figure: Figure): void {
+    const { camera } = rig
+    const { hologram, root } = figure
+    enter(projector.scene, figure)
+    const pixel = (y: number) => ((edge.set(0, y, 0).project(camera).y + 1) / 2) * canvas.height
+    hologram.uSpan.value.set(
+      pixel(root.position.y),
+      pixel(root.position.y + figure.height * root.scale.y),
+    )
+    hologram.uScreen.value.set(canvas.width, canvas.height)
+    hologram.uVeil.value = 2
+    hologram.uMask.value = null
+    root.traverse((o) => o.layers.enable(MASKED))
+    hologram.uMask.value = pipeline.drawMask(projector.scene, camera)
+    hologram.uVeil.value = 1
+  }
+
   function pose(
-    figure: Figure,
+    { figure, disguised }: Shown,
     base: number,
     world: World | null,
     open: number,
@@ -224,7 +268,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const scale = lerp(projectorScale(figure), 1, open)
     root.position.y = base + (calm ? 0 : Math.sin(t * 1.3) * lerp(0.05, world?.float ?? 0, open))
     root.rotation.y = turn === null ? rig.azimuth : turn
-    if (turn !== null && !calm) root.rotation.y += Math.sin(t * 0.35) * 0.3 * (1 - open)
+    if (disguised) {
+      if (track.colour === 0 && !calm) turning += delta
+      // First by its front, which says more than its side
+      const around = -Math.sin((turning / TURNS_IN) * Math.PI * 2)
+      // A picture is thin: it turns less. Both face the visitor as they get their colours.
+      root.rotation.y += around * (turn === null ? 0.45 : TURNS) * (1 - ease(track.colour))
+    } else if (turn !== null && !calm) {
+      root.rotation.y += Math.sin(t * 0.35) * 0.3 * (1 - open)
+    }
     root.scale.setScalar(scale)
     if (!calm) {
       if (mixer) mixer.update(delta)
@@ -238,10 +290,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const hologramOn = track.colour < 1
     hologram.uOn.value = hologramOn ? 1 : 0
     hologram.uShow.value = track.presence
+    hologram.uVeil.value = disguised ? 1 : 0
     // Starts and ends just out of the subject, whatever its height
     const reach = tall * scale + 0.3
     hologram.uSweep.value = root.position.y - 0.12 + ease(track.colour) * reach
     setTransparent(figure, hologramOn)
+    // All after the light of the cone, or it would fall on some of its parts and not on others
+    const order = disguised && hologramOn ? 1 : 0
+    if (root.renderOrder !== order) root.traverse((o) => (o.renderOrder = order))
   }
 
   function trim(): void {
@@ -261,7 +317,23 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
   return {
     show: (subject, options) =>
-      disposed ? Promise.resolve() : sequence.show(subject, options?.stopAt, options?.lead),
+      disposed
+        ? Promise.resolve()
+        : sequence.show(
+            { subject, disguised: options?.disguised === true },
+            options?.stopAt,
+            options?.lead,
+            options?.disguised,
+          ),
+    async preload(subject) {
+      if (disposed) return
+      const key = figureKey(subject)
+      // The code of its world comes along. The world itself is only built when it is needed.
+      void loadWorld(worldFor(subject.types[0] ?? 'normal')).catch(() => {})
+      const figure = await figures.get(key, () => loadFigure(subject))
+      if (disposed) return
+      await prepare({ key, figure, color: glow(subject), disguised: false }, null)
+    },
     go: (phase) => sequence.go(phase),
     scroll: (progress) => {
       rig.scroll = progress
@@ -297,19 +369,21 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 }
 
 const breathing = new Vector3()
+const edge = new Vector3()
 
 function enter(scene: Scene, { root }: Figure): void {
   if (root.parent !== scene) scene.add(root)
 }
 
-function shotFor(figure: Figure | null, world: World | null, open: number): Shot {
+/** closer: how much of the distance to the projector the camera leaves out */
+function shotFor(figure: Figure | null, world: World | null, open: number, closer: number): Shot {
   // It has to fit the projector (radius 1.8), not only the subject
   const projected: Shot = {
     y: 0.95,
-    distance: 8.25,
+    distance: 8.25 * (1 - closer),
     elevation: 0.103,
     azimuth: 0.061,
-    wide: 3.5,
+    wide: 3.5 * (1 - closer),
     high: 0,
   }
   if (!figure || !world || open === 0) return projected

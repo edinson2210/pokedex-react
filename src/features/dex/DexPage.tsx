@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { DexEntry } from '../../data/types'
 import { REGIONS } from '../../lib/regions'
 import { DeviceHeader } from '../../ui/DeviceHeader'
@@ -26,6 +26,8 @@ const title = <h1 className="device-title">Pokédex</h1>
 const NOBODY: ReadonlySet<number> = new Set()
 /** The page transition brings back the last one as it left: its colours come after */
 const LANDED = 520
+/** The visitor is about to open it */
+const preloadGame = () => void import('../quiz/QuizPage').catch(() => {})
 const amount = (count: number) => `${count} Pokémon`
 
 export function DexPage() {
@@ -196,6 +198,17 @@ function Dex({ entries, visit, place }: DexProps) {
           </>
         }
       >
+        <Link
+          className="control dex-game"
+          to="/quien-es"
+          viewTransition
+          aria-label="Jugar a ¿Quién es ese Pokémon?"
+          onPointerEnter={preloadGame}
+        >
+          <span className="dex-secret" aria-hidden="true" />
+          <span className="dex-game-name">¿Quién es ese Pokémon?</span>
+          <span className="dex-game-short">Jugar</span>
+        </Link>
         <SearchField value={query.text} onChange={(text) => change({ ...query, text })} />
         <button
           type="button"

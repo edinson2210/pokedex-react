@@ -36,6 +36,12 @@ const router = createBrowserRouter([
           Component: (await import('./features/pokemon/PokemonPage.tsx')).PokemonPage,
         }),
       },
+      {
+        path: '/quien-es',
+        lazy: async () => ({
+          Component: (await import('./features/quiz/QuizPage.tsx')).QuizPage,
+        }),
+      },
       { path: '*', element: <MissingPage /> },
     ],
   },
