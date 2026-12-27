@@ -9,6 +9,7 @@ Sitio: https://pokedexedi.netlify.app
 - **Lista**: los 1025 a la vez, con búsqueda por nombre o número, filtros que se combinan, orden por cualquier estadística y saltos por región. El estado queda en la dirección.
 - **Registro**: los que todavía no escaneaste son siluetas. Al ver su mundo quedan registrados, a color.
 - **Ficha 3D**: holograma, escaneo y mundo propio del tipo. Estadísticas, defensas, habilidades, evoluciones con sus condiciones, formas, movimientos, crianza, lugares y textos, en español.
+- **Comparador**: dos Pokémon lado a lado en 3D, a escala real, en el mundo del primero. La cámara va del más chico al gigante, y abajo están los números y quién tiene ventaja por tipo.
 - **Formas**: megas, Gigamax, regionales y demás, a mano en la primera pantalla. La mayoría en 3D. Los Gigamax crecen al abrirse su mundo, con sus nubes rojas girando encima.
 - **Sin modelo 3D**: las especies y formas que no tienen se proyectan con su imagen, y la ficha lo dice.
 - **Sin conexión**: lo que ya viste queda guardado.
@@ -38,12 +39,13 @@ pnpm models   # models.json, form-models.json y public/models (ver scripts/model
 | --- | --- |
 | `src/features/dex` | La lista |
 | `src/features/pokemon` | La ficha |
+| `src/features/compare` | El comparador |
 | `src/three` | El escenario 3D: proyector, holograma, apertura y calidad |
 | `src/three/worlds` | Un archivo por mundo. `kit.ts` explica cómo hacer uno |
 | `src/data` | Tipos y carga de los datos generados |
 | `scripts` | Generadores de datos y modelos |
 
-`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome; `forms.mjs` y `quiz.mjs` fallan solos si algo anda mal. Quién flota y quién es gigante está en `src/features/pokemon/bodies.ts`.
+`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome; `forms.mjs`, `quiz.mjs` y `compare.mjs` fallan solos si algo anda mal. Quién flota, quién es gigante y a quién se lo mide de largo está en `src/features/pokemon/bodies.ts`.
 
 ## Créditos
 

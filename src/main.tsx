@@ -42,6 +42,12 @@ const router = createBrowserRouter([
           Component: (await import('./features/quiz/QuizPage.tsx')).QuizPage,
         }),
       },
+      {
+        path: '/comparar',
+        lazy: async () => ({
+          Component: (await import('./features/compare/ComparePage.tsx')).ComparePage,
+        }),
+      },
       { path: '*', element: <MissingPage /> },
     ],
   },

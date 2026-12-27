@@ -17,7 +17,20 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { CreateWorld, Quality } from '../types'
-import { NOISE, base, fbm, finish, particles, pick, rnd, rocks, smooth, time } from './kit'
+import {
+  NOISE,
+  PARTING,
+  base,
+  closeness,
+  fbm,
+  finish,
+  particles,
+  pick,
+  rnd,
+  rocks,
+  smooth,
+  time,
+} from './kit'
 import type { Height, Triple } from './kit'
 
 const SUN = new Vector3(0.75, 0.42, -0.8).normalize()
@@ -245,15 +258,15 @@ function meadow(quality: Quality): Mesh {
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { time },
-      vertexShader: `attribute vec4 off;uniform float time;varying float y,k,sh,gust,near;varying vec2 at;${NOISE}
+      uniforms: { time, closeness },
+      vertexShader: `attribute vec4 off;uniform float time;varying float y,k,sh,gust,near;varying vec2 at;${NOISE}${PARTING}
       void main(){y=position.y/.25;k=off.w;at=off.xz;float a=off.w*40.;float away=length(off.xz);
         vec3 p=position;p.y*=(.45+off.w*.8)*mix(.5,1.,smoothstep(.7,2.,away));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
         gust=smoothstep(.45,.85,noise(vec2(dot(off.xz,vec2(.8,.6))*.42-time*1.25,dot(off.xz,vec2(-.6,.8))*.22+time*.1)));
         p.xz+=vec2(.8,.6)*y*y*(gust*.20+.03+.03*sin(time*5.+off.w*30.)*gust);p.y*=1.-gust*.28;
         sh=smoothstep(.5,1.7,length(off.xz-vec2(-.3,-.2)));
         near=smoothstep(1.5,7.5,length(cameraPosition.xz-off.xz));
-        gl_Position=projectionMatrix*viewMatrix*vec4(p+off.xyz,1.);}`,
+        gl_Position=projectionMatrix*viewMatrix*vec4(p*parting(off.xz)+off.xyz,1.);}`,
       fragmentShader: `varying float y,k,sh,gust,near;varying vec2 at;${NOISE}void main(){
         vec3 tip=mix(vec3(.16,.42,.06),vec3(.42,.58,.10),k);
         vec3 c=mix(vec3(.03,.11,.015),tip,y);c+=vec3(.12,.17,.07)*gust*y;

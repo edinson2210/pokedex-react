@@ -67,6 +67,21 @@ import type { Quality, World } from '../types'
 
 /** Seconds, shared by every shader. The stage moves it, and does not with reduced motion. */
 export const time = { value: 8 }
+/**
+ * How near the camera is, 1 at the usual distance and less when somebody tiny is looked at. What
+ * hangs in the air gets smaller with it, or a mote of dust would cover the picture.
+ */
+export const closeness = { value: 1 }
+/**
+ * GLSL for whatever covers the ground, with the uniform `closeness`: multiply the blade by
+ * `parting(place)` before moving it there. It opens the grass around somebody tiny and in front of
+ * the lens that comes to look, and at the usual distance it is exactly 1.
+ */
+export const PARTING = /* glsl */ `uniform float closeness;
+float parting(vec2 at){float d=closeness*6.4;
+  float open=smoothstep(d*.45,d*.9,length(cameraPosition.xz-at))*smoothstep(d*.3,d*.7,length(at));
+  return mix(open,1.,smoothstep(.5,1.,closeness));}
+`
 /** Device pixels per CSS pixel right now, for the size of points */
 export const pixels = { value: 1 }
 
@@ -218,17 +233,18 @@ export function particles(quality: Quality, o: ParticleOptions): Points {
       uniforms: {
         time,
         pixels,
+        closeness,
         c1: { value: new Color(o.color) },
         c2: { value: new Color(o.color2 ?? o.color) },
         k: { value: new Vector4(o.spread, o.height, o.speed, o.sway ?? 0.4) },
         s: { value: new Vector2(o.size, o.inner ?? 0) },
       },
-      vertexShader: `attribute vec4 seed;uniform float time,pixels;uniform vec4 k;uniform vec2 s;varying float a;varying float m;
+      vertexShader: `attribute vec4 seed;uniform float time,pixels,closeness;uniform vec4 k;uniform vec2 s;varying float a;varying float m;
       void main(){float t=fract(seed.x+time*k.z*(.5+seed.w)/k.y);float r=s.y+sqrt(seed.y)*(k.x-s.y);float an=seed.z*6.2832+time*.05;
         vec3 p=vec3(cos(an)*r,t*k.y,sin(an)*r);
         p.x+=sin(time*(.6+seed.w)+seed.x*40.)*k.w;p.z+=cos(time*(.5+seed.y)+seed.z*40.)*k.w;
         a=smoothstep(0.,.12,t)*(1.-smoothstep(.55,1.,t))*(.55+.45*sin(time*(2.+seed.w*4.)+seed.y*30.));m=seed.w;
-        vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=s.x*pixels*(.4+seed.w)*9./-v.z;gl_Position=projectionMatrix*v;}`,
+        vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=s.x*pixels*closeness*(.4+seed.w)*9./-v.z;gl_Position=projectionMatrix*v;}`,
       fragmentShader: `uniform vec3 c1,c2;varying float a;varying float m;void main(){float d=length(gl_PointCoord-.5);float g=1.-smoothstep(.0,.5,d);gl_FragColor=vec4(mix(c1,c2,m)*2.,g*g*a);}`,
     }),
   )
@@ -364,7 +380,7 @@ export function base(quality: Quality, o: BaseOptions): Scene {
   return scene
 }
 
-export type FinishOptions = Pick<World, 'lift' | 'float' | 'bloom' | 'tick'> & {
+export type FinishOptions = Pick<World, 'lift' | 'float' | 'bloom' | 'tick' | 'surface'> & {
   dispose?: () => void
 }
 

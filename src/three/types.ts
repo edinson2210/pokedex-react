@@ -14,6 +14,8 @@ export interface Subject {
   giant?: boolean
   /** It has no feet, or it flies: it stays over the ground */
   floats?: boolean
+  /** Its number of metres is its length, from end to end. Only counts beside another. */
+  long?: boolean
   /** Share of its height under the water of its world, when it is not the usual one */
   draught?: number
 }
@@ -30,6 +32,34 @@ export interface ShowOptions {
    * faces the visitor as it gets its colours.
    */
   disguised?: boolean
+  /**
+   * Somebody else at its right, both at their real scale, in the world of the first. If one of them
+   * cannot be loaded the other is shown anyway.
+   */
+  beside?: Subject
+}
+
+/** Pixels of the canvas, from its upper left corner */
+export interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+/** Where everybody is on screen right now, for the page to write over it */
+export interface Sight {
+  /** The first and the one beside it. Null for the one that could not be loaded. */
+  boxes: readonly [Box | null, Box | null]
+  child: Box | null
+  /** Which one is the small one */
+  small: 0 | 1
+  /** They are so different that the camera has a way to go between the small one and both */
+  far: boolean
+  /** Of that way: 0 beside the small one, 1 with both */
+  at: number
+  /** Its world is open: they are at their real scale */
+  real: boolean
 }
 
 export interface Stage {
@@ -49,6 +79,12 @@ export interface Stage {
   /** Stops drawing while hidden */
   pause(paused: boolean): void
   onPhase(listener: (phase: Phase) => void): () => void
+  /** With two of them: brings the camera to the small one, or takes it back until both are seen */
+  look(at: 'small' | 'both'): void
+  /** With two of them: the shape of a child of 1.20 m, at the same scale */
+  child(shown: boolean): void
+  /** With two of them, after each drawing. The same object every time. */
+  onSight(listener: (sight: Sight) => void): () => void
   dispose(): void
 }
 
@@ -60,6 +96,8 @@ export interface World {
   float: number
   bloom: number
   tick?(seconds: number, delta: number): void
+  /** Height of the water, for somebody too small not to ride its waves */
+  surface?(x: number, z: number): number
   dispose(): void
 }
 

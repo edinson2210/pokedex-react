@@ -71,6 +71,8 @@ export async function loadPicture(subject: Subject, quality: Quality = 'high'): 
     root,
     height: h * unit,
     wide: w * unit,
+    x: w * unit,
+    z: RELIEF * longest,
     turn: null,
     hologram,
     materials: [material],

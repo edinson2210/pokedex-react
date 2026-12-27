@@ -28,6 +28,7 @@ const NOBODY: ReadonlySet<number> = new Set()
 const LANDED = 520
 /** The visitor is about to open it */
 const preloadGame = () => void import('../quiz/QuizPage').catch(() => {})
+const preloadCompare = () => void import('../compare/ComparePage').catch(() => {})
 const amount = (count: number) => `${count} Pokémon`
 
 export function DexPage() {
@@ -198,17 +199,30 @@ function Dex({ entries, visit, place }: DexProps) {
           </>
         }
       >
-        <Link
-          className="control dex-game"
-          to="/quien-es"
-          viewTransition
-          aria-label="Jugar a ¿Quién es ese Pokémon?"
-          onPointerEnter={preloadGame}
-        >
-          <span className="dex-secret" aria-hidden="true" />
-          <span className="dex-game-name">¿Quién es ese Pokémon?</span>
-          <span className="dex-game-short">Jugar</span>
-        </Link>
+        <div className="dex-doors">
+          <Link
+            className="control dex-game"
+            to="/quien-es"
+            viewTransition
+            aria-label="Jugar a ¿Quién es ese Pokémon?"
+            onPointerEnter={preloadGame}
+          >
+            <span className="dex-secret" aria-hidden="true" />
+            <span className="dex-game-name">¿Quién es ese Pokémon?</span>
+            <span className="dex-game-short">Jugar</span>
+          </Link>
+          <Link
+            className="control dex-game is-duo"
+            to="/comparar"
+            viewTransition
+            aria-label="Comparar dos Pokémon a escala real"
+            title="Comparar dos"
+            onPointerEnter={preloadCompare}
+          >
+            <span className="dex-duo" aria-hidden="true" />
+            <span className="dex-game-name">Comparar</span>
+          </Link>
+        </div>
         <SearchField value={query.text} onChange={(text) => change({ ...query, text })} />
         <button
           type="button"

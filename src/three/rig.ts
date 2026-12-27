@@ -1,4 +1,6 @@
 import { MathUtils, PerspectiveCamera } from 'three'
+import { firstDepth, standOn } from './pair'
+import type { Free, View } from './pair'
 
 /** Where the camera looks from, before the visitor or the page move it */
 export interface Shot {
@@ -22,6 +24,7 @@ export interface Shot {
 }
 
 const TURN_LIMIT = 1.1
+const NEAR = 0.1
 /** The lowest that the camera gets, over the ground of every world */
 const EYE = 0.55
 /**
@@ -70,7 +73,7 @@ export function standUnder(
 
 /** The camera: a shot, plus dragging, scrolling and the layout of the page */
 export class Rig {
-  readonly camera = new PerspectiveCamera(32, 1, 0.1, 200)
+  readonly camera = new PerspectiveCamera(32, 1, NEAR, 200)
   /** Around the subject right now, for pictures that look at the camera */
   azimuth = 0
   private readonly canvas: HTMLCanvasElement
@@ -82,6 +85,8 @@ export class Rig {
   private readonly place = { x: 0, y: 0, zoom: 1 }
   private placeGoal: { x: number; y: number; zoom: number; room?: number } = { x: 0, y: 0, zoom: 1 }
   private fresh = true
+  /** With two of them dragging turns their bodies, all around, and not the camera */
+  private loose = false
   private readonly touchAction: string
 
   constructor(canvas: HTMLCanvasElement) {
@@ -110,17 +115,9 @@ export class Rig {
   }
 
   update(shot: Shot, width: number, height: number, delta: number, calm: boolean): void {
-    const { camera, drag, dragGoal, place, placeGoal } = this
-    const cut = calm || this.fresh
-    const ease = (from: number, to: number, speed: number) =>
-      cut ? to : damp(from, to, speed, delta)
-    drag.turn = ease(drag.turn, dragGoal.turn, 9)
-    drag.tilt = ease(drag.tilt, dragGoal.tilt, 9)
-    place.x = ease(place.x, placeGoal.x, 5)
-    place.y = ease(place.y, placeGoal.y, 5)
-    place.zoom = ease(place.zoom, placeGoal.zoom, 5)
-    this.scrolled = calm ? 0 : ease(this.scrolled, this.scrollGoal, 6)
-    this.fresh = false
+    const { camera, drag, place, placeGoal } = this
+    this.loose = false
+    this.settle(delta, calm)
 
     const aspect = width / height
     // Narrow screens get a wider lens, as in the approved look
@@ -158,8 +155,64 @@ export class Rig {
       Math.cos(this.azimuth) * Math.cos(elevation) * distance,
     )
     camera.lookAt(0, y, 0)
-    camera.aspect = aspect
+    camera.near = NEAR
     camera.zoom = place.zoom
+    this.frameIn(width, height)
+  }
+
+  /** Before `stand`: moves what is moving, and says how much of the picture is free. */
+  open(width: number, height: number, delta: number, calm: boolean): Free {
+    const { camera, place, placeGoal } = this
+    this.loose = true
+    this.settle(delta, calm)
+    const aspect = width / height
+    camera.fov = lerp(46, 36, smoothstep(aspect, 0.75, 1.25))
+    const high = Math.tan(MathUtils.degToRad(camera.fov / 2)) * place.zoom
+    return { high, wide: high * (placeGoal.room ?? aspect / place.zoom) }
+  }
+
+  /** How much the visitor has turned the bodies */
+  get turned(): number {
+    return -this.drag.turn
+  }
+
+  /** For two: anywhere in the scene, as close as the smallest needs, or the waves of a `floor` that moves. */
+  stand(view: View, width: number, height: number, floor: number | null): void {
+    const { camera } = this
+    const { x, y, distance, azimuth, elevation } = standOn(
+      { ...view, elevation: Math.min(0.6, view.elevation + this.drag.tilt) },
+      floor ?? 0,
+    )
+    this.azimuth = azimuth
+    camera.position.set(
+      x + Math.sin(azimuth) * Math.cos(elevation) * distance,
+      y + Math.sin(elevation) * distance,
+      Math.cos(azimuth) * Math.cos(elevation) * distance,
+    )
+    camera.lookAt(x, y, 0)
+    const down = Math.tan(MathUtils.degToRad(camera.fov / 2)) * (1 - 2 * this.place.y)
+    camera.near = firstDepth(camera.position.y, distance, elevation, down, floor !== null)
+    camera.zoom = 1
+    this.frameIn(width, height)
+  }
+
+  private settle(delta: number, calm: boolean): void {
+    const { drag, dragGoal, place, placeGoal } = this
+    const cut = calm || this.fresh
+    const ease = (from: number, to: number, speed: number) =>
+      cut ? to : damp(from, to, speed, delta)
+    drag.turn = ease(drag.turn, dragGoal.turn, 9)
+    drag.tilt = ease(drag.tilt, dragGoal.tilt, 9)
+    place.x = ease(place.x, placeGoal.x, 5)
+    place.y = ease(place.y, placeGoal.y, 5)
+    place.zoom = ease(place.zoom, placeGoal.zoom, 5)
+    this.scrolled = calm ? 0 : ease(this.scrolled, this.scrollGoal, 6)
+    this.fresh = false
+  }
+
+  private frameIn(width: number, height: number): void {
+    const { camera, place } = this
+    camera.aspect = width / height
     camera.setViewOffset(width, height, -place.x * width, -place.y * height, width, height)
     camera.updateMatrixWorld()
   }
@@ -184,7 +237,7 @@ export class Rig {
     if (pointer?.id !== event.pointerId) return
     const side = Math.min(this.canvas.clientWidth, 900) || 1
     const turn = dragGoal.turn - ((event.clientX - pointer.x) / side) * 2.6
-    dragGoal.turn = clamp(turn, -TURN_LIMIT, TURN_LIMIT)
+    dragGoal.turn = this.loose ? turn : clamp(turn, -TURN_LIMIT, TURN_LIMIT)
     pointer.sideways += Math.abs(event.clientX - pointer.x)
     if (event.pointerType !== 'touch' || pointer.sideways > SIDEWAYS) {
       const tilt = dragGoal.tilt + ((event.clientY - pointer.y) / side) * 1.6

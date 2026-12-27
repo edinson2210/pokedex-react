@@ -22,8 +22,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { CreateWorld, Quality } from '../types'
 import {
   NOISE,
+  PARTING,
   base,
   camera,
+  closeness,
   fbm,
   finish,
   particles,
@@ -153,14 +155,14 @@ function wheat(quality: Quality): Mesh {
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { time },
-      vertexShader: `attribute vec4 off;attribute float tall;uniform float time;varying float y,k,wave,sh,grown;varying vec3 wp;${NOISE}
+      uniforms: { time, closeness },
+      vertexShader: `attribute vec4 off;attribute float tall;uniform float time;varying float y,k,wave,sh,grown;varying vec3 wp;${NOISE}${PARTING}
       void main(){y=position.y/.88;k=off.w;grown=smoothstep(.2,.42,tall);float a=(off.w-.5)*2.4;vec3 p=position*vec3(1.,tall*(.8+off.w*.4),1.);
         p.x*=mix(1.,mix(.4,1.,grown),step(.6,y))*mix(.42,1.,smoothstep(2.5,8.,length(off.xz)))*(1.+smoothstep(7.,20.,length(off.xz))*1.5);p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
         // Gusts that cross the whole field
         float gust=noise(off.xz*vec2(.2,.32)-time*vec2(.62,.2));wave=smoothstep(.3,.85,gust);
         float b=y*y*tall;p.x+=b*(.05+wave*.34+sin(time*2.6+off.w*20.)*.025);p.y-=b*wave*.1;p.z+=b*(off.w-.5)*.16;
-        sh=smoothstep(.6,1.9,length(off.xz-vec2(.4,-.3)));wp=p+off.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
+        sh=smoothstep(.6,1.9,length(off.xz-vec2(.4,-.3)));wp=p*parting(off.xz)+off.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
       fragmentShader: `uniform float time;varying float y,k,wave,sh,grown;varying vec3 wp;${NOISE}${AIR}void main(){vec3 e=wp-cameraPosition;float d=length(e);vec3 v=e/d;
         vec3 straw=mix(vec3(.55,.3,.06),vec3(.78,.5,.13),k);vec3 c=mix(vec3(.1,.085,.018),straw,smoothstep(.05,.75,y));
         // What has not grown into wheat is dry grass

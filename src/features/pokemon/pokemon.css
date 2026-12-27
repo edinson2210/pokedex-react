@@ -151,6 +151,29 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* The door of the comparator, in a line that is always half empty */
+.poke-line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.poke-compare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -9px 0;
+  padding: 0 16px 0 12px;
+  border-radius: calc(var(--corner) + 2px);
+  background: #0a0e18;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: none;
+}
+.poke-compare:hover {
+  background: #232a3c;
+}
 .poke h1 {
   --size: min(clamp(52px, 5.9vw, 100px), calc(36vw / var(--letters) * 1.55));
   display: flex;
@@ -1390,6 +1413,14 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   .poke-info {
     width: 100%;
   }
+  .poke-line {
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  /* A long name takes the whole width under it */
+  .poke-compare {
+    margin: -24px 0 5px;
+  }
   .poke h1 {
     --size: min(50px, calc((100vw - 40px) / var(--letters) * 1.55));
     height: 54px;
@@ -1719,6 +1750,15 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   }
   .poke-info {
     width: calc(40vw - 28px);
+  }
+  .poke-line {
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .poke-compare {
+    min-height: 44px;
+    margin: -11px 0;
+    font-size: 15px;
   }
   .poke h1 {
     --size: min(38px, calc((40vw - 28px) / var(--letters) * 1.55));

@@ -24,7 +24,20 @@ import {
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { CreateWorld, Quality } from '../types'
-import { NOISE, base, finish, hills, particles, pick, rnd, smooth, terrain, time } from './kit'
+import {
+  NOISE,
+  PARTING,
+  base,
+  closeness,
+  finish,
+  hills,
+  particles,
+  pick,
+  rnd,
+  smooth,
+  terrain,
+  time,
+} from './kit'
 import type { Height, Triple } from './kit'
 
 /** The pond: centre, radius and level of its water */
@@ -468,13 +481,13 @@ function grass(quality: Quality): Mesh {
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { time },
-      vertexShader: `attribute vec4 off;uniform float time;varying float y;varying float k;varying float ds;varying float sh;varying vec2 g;${NOISE}
+      uniforms: { time, closeness },
+      vertexShader: `attribute vec4 off;uniform float time;varying float y;varying float k;varying float ds;varying float sh;varying vec2 g;${NOISE}${PARTING}
       void main(){y=position.y/.24;k=off.w;float a=off.w*40.;float near=smoothstep(.3,1.9,length(off.xz));
         vec3 p=position;p.y*=(.5+off.w*.8)*mix(.28,1.,near)*mix(1.,.55,smoothstep(1.8,4.5,off.z));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
         float w=noise(off.xz*.5+time*vec2(.4,.2));p.xz+=vec2(.8,.35)*y*y*(w-.35)*.16;g=off.xz;
         sh=smoothstep(.1,1.7,length(off.xz-vec2(-.35,-.25)));
-        vec4 v=viewMatrix*vec4(p+off.xyz,1.);ds=-v.z;gl_Position=projectionMatrix*v;}`,
+        vec4 v=viewMatrix*vec4(p*parting(off.xz)+off.xyz,1.);ds=-v.z;gl_Position=projectionMatrix*v;}`,
       fragmentShader: `varying float y,k,ds,sh;varying vec2 g;${NOISE}void main(){
         float patchy=smoothstep(.3,.7,noise(g*.7));
         vec3 c=mix(vec3(.012,.06,.075),mix(vec3(.05,.27,.23),vec3(.2,.2,.42),patchy),y);

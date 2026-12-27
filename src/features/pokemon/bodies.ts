@@ -62,6 +62,26 @@ export const DRAUGHTS: Readonly<Record<number, number>> = {
   964: 0.04,
 }
 
+/**
+ * Whoever is measured from end to end. The Pokedex gives one number, and it calls it height: that is
+ * what a standing body measures, and also a bird with its wings open. But these swim, crawl or fly
+ * stretched out, or are a row of several, and standing that high they would be monsters: Wailord
+ * would be 35 m long. Chosen by looking at every model more than twice as wide as it is high, and at
+ * the serpents. Those that rear up, such as Milotic, are not here: their model is as high as long.
+ */
+export const LONG: ReadonlySet<string> = new Set(
+  `anorith arrokuda barboach barraskewda basculegion basculin basculin-blue-striped
+  basculin-white-striped beldum centiskorch centiskorch-gmax clodsire dewgong dondozo dudunsparce
+  dudunsparce-three-segment dunsparce eelektrik eelektross-mega eternatus falinks finizen furret
+  goldeen gorebyss gumshoos gyarados gyarados-mega huntail kyogre kyogre-primal latias latias-mega
+  latios latios-mega mantine mantyke naganadel onix palafin rayquaza rayquaza-mega relicanth
+  salandit sandaconda sizzlipede skorupi slakoth slowpoke slowpoke-galar steelix steelix-mega
+  stunfisk stunfisk-galar tatsugiri tirtouga tynamo veluza vikavolt wailord whiscash wimpod wingull
+  wishiwashi wishiwashi-school yanma yanmega yungoos`.split(/\s+/),
+)
+
+export const isLong = (slug: string) => LONG.has(slug)
+
 export const draughtOf = (id: number): number | undefined => DRAUGHTS[id]
 
 /** Radians for the models whose best side is not the front. A positive one goes against the clock, seen from above. */

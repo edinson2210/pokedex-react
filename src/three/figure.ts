@@ -11,6 +11,9 @@ export interface Figure {
   /** Scene metres */
   height: number
   wide: number
+  /** The same, from side to side and from front to back, as its file is */
+  x: number
+  z: number
   /** Turn that shows it best, in radians. null: it always looks at the camera. */
   turn: number | null
   hologram: HologramUniforms

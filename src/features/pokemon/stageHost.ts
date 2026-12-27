@@ -1,7 +1,7 @@
 // The one 3D stage of the app and its canvas, which outlive the page that uses them. React only
 // reads its state: the canvas lives behind the page, out of the tree.
 import { patiently } from '../../data/patience'
-import type { Phase, ShowOptions, Stage, Subject } from '../../three/types'
+import type { Phase, ShowOptions, Sight, Stage, Subject } from '../../three/types'
 import type { Placement } from './placement'
 
 export interface HostState {
@@ -46,6 +46,8 @@ let revealTimer = 0
 let last: ({ name: string; subject: Subject } & Shown) | null = null
 let placement: Placement = { x: 0, y: 0, zoom: 1 }
 let progress = 0
+let childShown = false
+const watchers = new Set<(sight: Sight) => void>()
 
 /** The phase only reaches the page if the stage goes on drawing until it gets there */
 const arrived = () => state.phase === 'error' || (last !== null && state.phase === last.stopAt)
@@ -68,6 +70,10 @@ async function start() {
       update({ phase })
       if (covered) refreshPause()
     })
+    stage.onSight((sight) => {
+      for (const watcher of watchers) watcher(sight)
+    })
+    stage.child(childShown)
     document.addEventListener('visibilitychange', refreshPause)
     stage.frame(placement)
     stage.scroll(progress)
@@ -155,6 +161,17 @@ export const stageHost = {
     progress = scrolled
     stage?.frame(next)
     stage?.scroll(scrolled)
+  },
+
+  /** With two of them. See the same names in Stage. */
+  look: (at: 'small' | 'both') => stage?.look(at),
+  child(shown: boolean) {
+    childShown = shown
+    stage?.child(shown)
+  },
+  onSight(watcher: (sight: Sight) => void) {
+    watchers.add(watcher)
+    return () => void watchers.delete(watcher)
   },
 
   /** Nothing of the canvas can be seen */

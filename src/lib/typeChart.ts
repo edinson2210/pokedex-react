@@ -62,7 +62,8 @@ export interface DefenceGroup {
   types: PokemonTypeName[]
 }
 
-const factorOf = (attack: PokemonTypeName, types: PokemonTypeName[]) =>
+/** Times the usual damage that an attack of a type does to somebody of those types: 0 to 4 */
+export const factorOf = (attack: PokemonTypeName, types: PokemonTypeName[]) =>
   types.reduce((factor, type) => {
     const { double, half, none } = CHART[type]
     if (none?.includes(attack)) return 0

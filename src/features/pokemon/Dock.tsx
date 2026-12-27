@@ -114,7 +114,8 @@ function Cry({ form, species }: { form: number; species: number }) {
   )
 }
 
-function Share({ name }: { name: string }) {
+/** Of the page on screen: its address goes with it */
+export function Share({ name }: { name: string }) {
   const [said, setSaid] = useState('')
   useEffect(() => {
     if (!said) return

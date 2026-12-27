@@ -10,7 +10,7 @@ import {
   Texture,
   Vector3,
 } from 'three'
-import type { BufferGeometry } from 'three'
+import type { BufferGeometry, Object3D } from 'three'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { patiently } from '../data/patience'
@@ -22,7 +22,7 @@ import { addHologram, hologramUniforms } from './hologram'
 import type { Quality, Subject } from './types'
 
 /** Three quarters view: how the subject stands when its file faces the camera */
-const POSE = 0.35
+export const POSE = 0.35
 /** From here on, the numbers of PokeAPI are of forms */
 const LAST_SPECIES = 10_000
 const isPainted = ({ model }: Pick<Subject, 'model'>) =>
@@ -78,6 +78,8 @@ export function createModelLoader(quality: Quality = 'high'): ModelLoader {
         root,
         height: size.y * scale,
         wide: wide * scale,
+        x: size.x * scale,
+        z: size.z * scale,
         turn: POSE + (entry.turn ?? 0),
         hologram,
         materials,
@@ -99,15 +101,15 @@ export function createModelLoader(quality: Quality = 'high'): ModelLoader {
 const versioned = ({ url, bytes }: ModelEntry) =>
   url.startsWith('/') && bytes ? `${url}?v=${bytes}` : url
 
-/** Places of its vertices in the root, in its pose. Some are enough to know its shape. */
-function pointsOf(root: Group, body: Group): number[] {
+/** Places of its vertices in the scene, in its pose. Some are enough to know its shape. */
+export function pointsOf(root: Object3D, body: Object3D, some = 3000): number[] {
   root.updateMatrixWorld(true)
   const points: number[] = []
   const at = new Vector3()
   body.traverse((o) => {
     if (!isMesh(o)) return
     const { count } = o.geometry.attributes.position
-    const step = Math.max(1, Math.floor(count / 3000))
+    const step = Math.max(1, Math.floor(count / some))
     for (let i = 0; i < count; i += step) {
       points.push(...o.getVertexPosition(i, at).applyMatrix4(o.matrixWorld).toArray())
     }

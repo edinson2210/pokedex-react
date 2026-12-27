@@ -23,7 +23,20 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { CreateWorld, Quality } from '../types'
-import { NOISE, base, finish, hills, particles, pick, rnd, rocks, terrain, time } from './kit'
+import {
+  NOISE,
+  PARTING,
+  base,
+  closeness,
+  finish,
+  hills,
+  particles,
+  pick,
+  rnd,
+  rocks,
+  terrain,
+  time,
+} from './kit'
 import type { Triple } from './kit'
 
 const height = hills(2.6, 0.09, 0.3, 3, 20)
@@ -101,8 +114,8 @@ function reeds(quality: Quality): Mesh {
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { time },
-      vertexShader: `attribute vec4 off;uniform float time;varying float y,k,ds,sh,charge;${NOISE}
+      uniforms: { time, closeness },
+      vertexShader: `attribute vec4 off;uniform float time;varying float y,k,ds,sh,charge;${NOISE}${PARTING}
       void main(){y=position.y/.42;k=off.w;float a=off.w*40.;float away=length(off.xz);float near=smoothstep(.7,2.3,away);
         float patchy=noise(off.xz*.38+5.);
         vec3 p=position;p.y*=(.4+off.w*.9)*mix(.35,1.,near)*(.55+patchy*.9);p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
@@ -111,7 +124,7 @@ function reeds(quality: Quality): Mesh {
         float d=length(off.xz-vec2(${COIL.x},${COIL.z}.));
         float wave=fract(d*.052-time*.075);charge=smoothstep(.72,.93,wave)*(1.-smoothstep(.93,1.,wave))*(.35+.9*noise(off.xz*1.3+time*.4));
         sh=smoothstep(.5,1.7,length(off.xz-vec2(-.35,-.2)));
-        vec4 v=viewMatrix*vec4(p+off.xyz,1.);ds=-v.z;gl_Position=projectionMatrix*v;}`,
+        vec4 v=viewMatrix*vec4(p*parting(off.xz)+off.xyz,1.);ds=-v.z;gl_Position=projectionMatrix*v;}`,
       fragmentShader: `varying float y,k,ds,sh,charge;void main(){
         vec3 c=mix(vec3(.018,.030,.027),mix(vec3(.055,.15,.13),vec3(.24,.25,.13),k*k),y*(.4+.6*y));c*=mix(.4,1.1,sh);
         c+=vec3(.16,.62,1.)*charge*y*y*.95;

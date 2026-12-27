@@ -8,6 +8,18 @@ const SUN: Triple = [0.5, 0.17, -1]
 /** The swell, the same in both shaders */
 const SWELL = `sin(p.x*.7+time*1.1)*.10+sin(p.y*.9-time*.9+p.x*.3)*.08+sin(dot(p,vec2(1.7,1.3))+time*1.7)*.035+sin(r*5.-time*3.6)*.05*exp(-r*.75)`
 
+/** The same, for whoever floats on it */
+function surface(x: number, z: number): number {
+  const t = time.value
+  const r = Math.hypot(x, z)
+  return (
+    Math.sin(x * 0.7 + t * 1.1) * 0.1 +
+    Math.sin(z * 0.9 - t * 0.9 + x * 0.3) * 0.08 +
+    Math.sin(x * 1.7 + z * 1.3 + t * 1.7) * 0.035 +
+    Math.sin(r * 5 - t * 3.6) * 0.05 * Math.exp(-r * 0.75)
+  )
+}
+
 function sea(quality: Quality): Mesh {
   const segments = pick(quality, 160, 240)
   const geometry = new PlaneGeometry(150, 150, segments, segments).rotateX(-Math.PI / 2)
@@ -78,7 +90,7 @@ const create: CreateWorld = (quality) => {
       inner: 0.7,
     }),
   )
-  return finish(scene, { lift: -0.36, float: 0.07, bloom: 0.3 })
+  return finish(scene, { lift: -0.36, float: 0.07, bloom: 0.3, surface })
 }
 
 export default create

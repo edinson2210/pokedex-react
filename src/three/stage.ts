@@ -1,13 +1,4 @@
-import {
-  Color,
-  DirectionalLight,
-  MathUtils,
-  NeutralToneMapping,
-  PMREMGenerator,
-  PointLight,
-  Vector3,
-  WebGLRenderer,
-} from 'three'
+import { Color, MathUtils, NeutralToneMapping, PMREMGenerator, Vector3, WebGLRenderer } from 'three'
 import type { Scene, WebGLRenderTarget } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { patiently } from '../data/patience'
@@ -15,7 +6,10 @@ import { TYPE_THEME } from '../lib/pokemonTypes'
 import { Cache } from './cache'
 import { disposeFigure, figureKey, projectorScale, setTransparent, sunk } from './figure'
 import type { Figure } from './figure'
+import { spreadLights } from './lights'
 import { createModelLoader } from './models'
+import { PairShow } from './pairShow'
+import type { Pair } from './pairShow'
 import { loadPicture } from './picture'
 import { MASKED, Pipeline } from './pipeline'
 import { PROJECTOR_BLOOM, PROJECTOR_LIFT, createProjector } from './projector'
@@ -23,8 +17,8 @@ import { PixelBudget, TOP_RATIO, pickQuality } from './quality'
 import { Rig, mixShots } from './rig'
 import type { Shot } from './rig'
 import { Sequence } from './sequence'
-import type { Stage, Subject, World } from './types'
-import { disposeTree, pixels, time } from './worlds/kit'
+import type { Sight, Stage, Subject, World } from './types'
+import { closeness, disposeTree, pixels, time } from './worlds/kit'
 import { loadWorld, worldFor } from './worlds'
 
 /** There is no WebGL here. The page has to show the subject some other way. */
@@ -52,15 +46,19 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 interface Wanted {
   subject: Subject
   disguised: boolean
+  beside?: Subject
 }
 interface Shown {
-  key: string
+  /** Names in the cache of all of its figures */
+  keys: string[]
   figure: Figure
   color: Color
   disguised: boolean
   giant: boolean
   floats: boolean
   draught?: number
+  /** There are two of them. `figure` is then the first one that could be loaded. */
+  pair?: Pair
 }
 interface Place {
   key: string
@@ -86,6 +84,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const rig = new Rig(canvas)
   const projector = createProjector(quality)
   const models = createModelLoader(quality)
+  const duet = new PairShow(rig)
+  const watchers = new Set<(sight: Sight) => void>()
   let environment = createEnvironment(renderer)
   projector.scene.environment = environment.texture
 
@@ -96,8 +96,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
   const sequence = new Sequence<Wanted, Shown, Place>({
     // With or without its disguise it is another one: that only changes on an empty projector
-    same: (a, b) => a.disguised === b.disguised && figureKey(a.subject) === figureKey(b.subject),
-    async figure({ subject, disguised }) {
+    same: (a, b) => a.disguised === b.disguised && nameOf(a) === nameOf(b),
+    async figure({ subject, disguised, beside }) {
+      if (beside) return loadPair(subject, beside)
       const key = figureKey(subject)
       const figure = await figures.get(key, () => loadFigure(subject))
       return shownAs(subject, figure, disguised)
@@ -127,29 +128,55 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     }
   }
 
+  /** One of them alone is better than nobody */
+  async function loadPair(a: Subject, b: Subject): Promise<Shown> {
+    const first = figureKey(a)
+    // The same one twice needs two bodies
+    const second = figureKey(b) === first ? `${first} twin` : figureKey(b)
+    const [one, other] = await Promise.allSettled([
+      figures.get(first, () => loadFigure(a)),
+      figures.get(second, () => loadFigure(b)),
+    ])
+    for (const { reason } of [one, other].filter((result) => result.status === 'rejected')) {
+      console.warn('One of the two could not be loaded', reason)
+    }
+    const pair: Pair = {
+      subjects: [a, b],
+      figures: [
+        one.status === 'fulfilled' ? one.value : null,
+        other.status === 'fulfilled' ? other.value : null,
+      ],
+    }
+    const figure = pair.figures[0] ?? pair.figures[1]
+    if (!figure) throw new Error('None of the two could be loaded')
+    return { ...shownAs(a, figure, false), pair, keys: [first, second] }
+  }
+
   async function prepare(shown: Shown, place: Place | null): Promise<void> {
-    const keys = [shown.key, place?.key ?? '']
+    const keys = [...shown.keys, place?.key ?? '']
     for (const key of keys) preparing.set(key, (preparing.get(key) ?? 0) + 1)
     try {
-      const { figure } = shown
+      const bodies = figuresOf(shown)
       const { camera } = rig
       const scenes = place ? [projector.scene, place.world.scene] : [projector.scene]
       const jobs: Promise<void>[] = []
       for (const scene of scenes) {
         for (const hologram of scene === projector.scene ? [true, false] : [false]) {
-          setTransparent(figure, hologram)
-          scene.add(figure.root)
+          for (const figure of bodies) {
+            setTransparent(figure, hologram)
+            scene.add(figure.root)
+          }
           jobs.push(pipeline.compile(scene, camera))
         }
       }
-      figure.root.removeFromParent()
+      for (const { root } of bodies) root.removeFromParent()
       await Promise.all(jobs)
       if (disposed) return
       for (const scene of scenes) {
-        scene.add(figure.root)
+        for (const { root } of bodies) scene.add(root)
         pipeline.warm(scene, camera)
       }
-      figure.root.removeFromParent()
+      for (const { root } of bodies) root.removeFromParent()
     } finally {
       for (const key of keys) preparing.set(key, (preparing.get(key) ?? 1) - 1)
     }
@@ -199,13 +226,19 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const { track } = sequence
     const open = world ? ease(track.open) : 0
     if (shown !== onScreen) {
-      onScreen?.figure.root.removeFromParent()
+      leave()
       onScreen = shown
       turning = 0
       if (!shown) {
         rig.reset()
         trim()
       }
+    }
+
+    if (shown?.pair) {
+      drawPair(shown, shown.pair, world, open, delta, calm)
+      rest(real)
+      return
     }
 
     const { lift, float } = standing(shown, world)
@@ -248,7 +281,61 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       if (shown) enter(scene, shown.figure)
       pipeline.draw(scene, camera, bloom)
     }
+    rest(real)
+  }
 
+  /** The same steps for two of them, each at its own size and with a camera that travels */
+  function drawPair(
+    shown: Shown,
+    pair: Pair,
+    world: World | null,
+    open: number,
+    delta: number,
+    calm: boolean,
+  ): void {
+    const { track } = sequence
+    const { camera } = rig
+    duet.update({ pair, world, track, width, height, delta, calm })
+    if (world) spreadLights(world.scene, duet.spread, duet.focus)
+    const scanning = track.colour > 0 && track.colour < 1
+    projector.update(
+      calm ? 0 : delta,
+      track.presence,
+      scanning ? shown.figure.hologram.uSweep.value : null,
+    )
+    if (world && open > 0 && !calm) world.tick?.(time.value, delta)
+    const giant = pair.subjects.some((one) => one.giant)
+    const bloom = lerp(PROJECTOR_BLOOM, (world?.bloom ?? 0) * (giant ? GIANT_BLOOM : 1), open)
+    if (world && open > 0 && open < 1) {
+      pipeline.drawOpening(
+        {
+          projector: projector.scene,
+          world: world.scene,
+          enter: (scene) => duet.enter(scene, pair, scene === world.scene),
+          open,
+          color: shown.color,
+          feet: duet.feet,
+        },
+        camera,
+        bloom + Math.sin(open * Math.PI) * 0.15,
+      )
+    } else {
+      const scene = world && open === 1 ? world.scene : projector.scene
+      duet.enter(scene, pair, scene === world?.scene)
+      pipeline.draw(scene, camera, bloom)
+    }
+    for (const watcher of watchers) watcher(duet.sight)
+  }
+
+  function leave(): void {
+    if (onScreen?.pair) {
+      duet.leave(onScreen.pair)
+      duet.reset()
+    }
+    onScreen?.figure.root.removeFromParent()
+  }
+
+  function rest(real: number): void {
     if (sequence.still) {
       resting += real
       if (resting > 2) pipeline.rest()
@@ -344,7 +431,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       disposed
         ? Promise.resolve()
         : sequence.show(
-            { subject, disguised: options?.disguised === true },
+            { subject, disguised: options?.disguised === true, beside: options?.beside },
             options?.stopAt,
             options?.lead,
             options?.disguised,
@@ -370,6 +457,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       renderer.setAnimationLoop(value ? null : loop)
     },
     onPhase: (listener) => sequence.onPhase(listener),
+    look: (at) => duet.travel.go(at === 'small' ? 0 : 1),
+    child: (shown) => {
+      duet.childWanted = shown
+    },
+    onSight(listener) {
+      watchers.add(listener)
+      return () => watchers.delete(listener)
+    },
     dispose() {
       if (disposed) return
       disposed = true
@@ -377,7 +472,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       sizes.disconnect()
       canvas.removeEventListener('webglcontextrestored', restore)
       sequence.dispose()
-      onScreen?.figure.root.removeFromParent()
+      leave()
+      watchers.clear()
+      duet.dispose()
+      // It is shared with whoever comes next
+      closeness.value = 1
       figures.clear()
       worlds.clear()
       rig.dispose()
@@ -461,35 +560,18 @@ function standing(shown: Shown | null, world: World | null): Pick<World, 'lift' 
   return { lift: Math.max(0, lift) + hover, float: Math.max(float, HOVER.float) }
 }
 
-const shadeOf = new WeakMap<Scene, number>()
+const figuresOf = ({ figure, pair }: Shown): Figure[] =>
+  pair ? pair.figures.filter((one) => one !== null) : [figure]
 
-/**
- * Moves the lights of a world `times` farther from its middle than they were made for, with the
- * same light on whoever stands there. A giant would swallow the near ones, or burn against them.
- */
-function spreadLights(scene: Scene, times: number): void {
-  const now = shadeOf.get(scene) ?? 1
-  if (now === times) return
-  shadeOf.set(scene, times)
-  const by = times / now
-  scene.traverse((o) => {
-    if (o instanceof PointLight) {
-      o.position.multiplyScalar(by)
-      o.distance *= by
-      o.intensity *= by ** o.decay
-    }
-    if (!(o instanceof DirectionalLight) || !o.castShadow) return
-    const { camera } = o.shadow
-    // Only its direction gives light: its place is where its shadows start
-    o.position.multiplyScalar(by)
-    for (const side of ['left', 'right', 'top', 'bottom', 'far'] as const) camera[side] *= by
-    camera.updateProjectionMatrix()
-    o.shadow.normalBias *= by
-  })
+/** Who is wanted. In pairs their measure counts too: it is what they are seen for. */
+function nameOf({ subject, beside }: Wanted): string {
+  if (!beside) return figureKey(subject)
+  const name = (one: Subject) => `${figureKey(one)} ${one.height} ${one.long === true}`
+  return `${name(subject)} & ${name(beside)}`
 }
 
 const shownAs = (subject: Subject, figure: Figure, disguised: boolean): Shown => ({
-  key: figureKey(subject),
+  keys: [figureKey(subject)],
   figure,
   color: glow(subject),
   disguised,

@@ -12,7 +12,20 @@ import {
   ShaderMaterial,
 } from 'three'
 import type { CreateWorld, Quality } from '../types'
-import { NOISE, base, finish, hills, particles, pick, rocks, sky, terrain, time } from './kit'
+import {
+  NOISE,
+  PARTING,
+  base,
+  closeness,
+  finish,
+  hills,
+  particles,
+  pick,
+  rocks,
+  sky,
+  terrain,
+  time,
+} from './kit'
 
 const height = hills(4.5, 0.13, 0.25, 2.4, 16)
 
@@ -39,13 +52,13 @@ function blades(quality: Quality): Mesh {
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { time },
-      vertexShader: `attribute vec4 off;uniform float time;varying float y;varying float k;varying float ds;varying float sh;${NOISE}
+      uniforms: { time, closeness },
+      vertexShader: `attribute vec4 off;uniform float time;varying float y;varying float k;varying float ds;varying float sh;${NOISE}${PARTING}
       void main(){y=position.y/.34;k=off.w;float a=off.w*40.;float near=smoothstep(.7,2.,length(off.xz));
         vec3 p=position;p.y*=(.45+off.w*.9)*mix(.45,1.,near);p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;
         float w=noise(off.xz*.45+time*vec2(.8,.35));p.xz+=vec2(.8,.35)*y*y*(w-.25)*.3;
         sh=smoothstep(.55,1.7,length(off.xz-vec2(-.35,-.2)));
-        vec4 v=viewMatrix*vec4(p+off.xyz,1.);ds=-v.z;gl_Position=projectionMatrix*v;}`,
+        vec4 v=viewMatrix*vec4(p*parting(off.xz)+off.xyz,1.);ds=-v.z;gl_Position=projectionMatrix*v;}`,
       fragmentShader: `varying float y,k,ds,sh;void main(){vec3 c=mix(vec3(.035,.11,.012),mix(vec3(.24,.5,.06),vec3(.5,.62,.1),k),y);c*=mix(.4,1.15,sh);
       c=mix(c,vec3(.39,.58,.26),1.-exp(-pow(ds*.026,2.)));gl_FragColor=vec4(c,1.);}`,
     }),

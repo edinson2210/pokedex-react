@@ -18,6 +18,7 @@ import { Icon } from '../../ui/Icon'
 import { MissingPage } from '../../ui/MissingPage'
 import { Notice } from '../../ui/Notice'
 import { StripNav } from '../../ui/StripNav'
+import { doorTo } from '../compare/address'
 import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
@@ -105,7 +106,7 @@ interface PokemonProps {
 /** One for all of them: going to the next only changes what it shows. */
 function Pokemon({ entry, entries, asked }: PokemonProps) {
   const { id, name } = entry
-  const { state } = useLocation()
+  const { state, pathname, search: address } = useLocation()
   // It came from the dock of another one, not from the list
   const stay = (state as { stay?: boolean } | null)?.stay === true
   // Opened from the game, which waits where it was
@@ -259,7 +260,18 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       <main id="contenido">
         <section className="poke-hero" aria-label="Presentación">
           <div className="poke-info">
-            <p className="poke-number">N.º {dexNumber(id)}</p>
+            <div className="poke-line">
+              <p className="poke-number">N.º {dexNumber(id)}</p>
+              <Link
+                className="poke-compare"
+                viewTransition
+                to={doorTo(view.form?.slug ?? entry.slug)}
+                state={{ from: { to: pathname + address, name: full } }}
+              >
+                <Icon name="compare" />
+                Comparar
+              </Link>
+            </div>
             <h1 ref={heading} tabIndex={-1}>
               <span key={`${id} ${voice}`}>{name}</span>
             </h1>
