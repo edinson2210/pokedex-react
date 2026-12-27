@@ -11,7 +11,7 @@ The forms that are still a picture: 32 megas of Legends: Z-A and 64 others. Bran
 
 - [x] T1 (S1, S2) The trial: `pikachu-original-cap` (10094) and `dragonite-mega` (10281), with `scripts/forge`. By the parent.
 - [x] T2 First batch, 26 forms: the other seven caps (`scripts/forge/cap.py`) and 19 painted from colourless files: Wooper of Paldea, three Castform, two Wormadam, seven Minior, two Tatsugiri, three Squawkabilly and the original Magearna.
-- [ ] T3 The other 30 forms that have a colourless file (L5).
+- [x] T3 The other 30 forms that have a colourless file (L5).
 - [ ] T4 The 31 megas, modelled out of their base.
 - [ ] T5 Without any file: the six Pikachu in costume and Terapagos, stellar form.
 
@@ -24,3 +24,4 @@ The forms that are still a picture: 32 megas of Legends: Z-A and 64 others. Bran
 - **L5** The first two were published (0fe59c8). Finding: Lilothestitch16/Pokemon-HOME-GLB-Models has colourless files for nearly all the forms that were left, as `pmNNNN_FF_VV`: they only have to be painted with `scripts/paint`. To do, `species:form:variant:id` for `fetch.mjs` (already brought): 479:13:00:10009 550:13:41:10247 555:12:00:10017 555:12:31:10178 641:12:00:10019 642:12:00:10020 645:12:00:10021 647:12:00:10024 648:12:00:10018 670:16:00:10061 681:12:00:10026 741:12:00:10123 741:13:00:10124 741:14:00:10125 778:12:00:10143 800:14:00:10157 845:12:00:10182 845:13:00:10183 849:12:00:10184 876:01:00:10186 890:81:00:10190 892:12:00:10191 893:12:00:10192 902:12:41:10248 925:11:00:10257 964:12:00:10256 1017:12:00:10273 1017:13:00:10274 1017:14:00:10275 1024:12:00:10276. The megas have none.
 - **L6** T2 checked on sheets, 12 of them in the app, tsc, lint and 581 tests. `run.mjs all --keep` takes nearly five minutes: run it in the background. Waits for the owner before publishing.
 - **L7** (owner) "Si por favor", to publishing each batch as soon as the parent has checked it, without waiting, and showing its sheet.
+- **L8** T3: 30 painted, 20 of them seen in the app; tsc, lint, 581 tests and build; no older model changed. `roll` and `hang` in `paint.mjs` put in place tails and arms that files bring stretched. The last colours of Zarude, Urshifu and Eternatus are of this batch.

@@ -126,6 +126,21 @@ export function roll(p, n, { from, level, radius, turn = Math.PI }) {
   n.z = z * cos + y * sin
 }
 
+/** Lowers arms that are stretched to the sides: the same as `roll`, but along x and down */
+export function hang(p, n, { from, level, radius, turn }) {
+  const side = Math.sign(p.x)
+  const along = Math.abs(p.x) - from
+  if (along <= 0) return
+  const a = Math.min(turn, along / radius)
+  const rest = along - a * radius
+  const [sin, cos, off] = [Math.sin(a), Math.cos(a), p.y - level]
+  p.x = side * (from + radius * sin + rest * cos + off * sin)
+  p.y = level - radius * (1 - cos) - rest * sin + off * cos
+  const [x, y] = [n.x * side, n.y]
+  n.x = side * (x * cos + y * sin)
+  n.y = y * cos - x * sin
+}
+
 /** The parts as they stand, without skeleton: { node, material, at, normal, uv, index } */
 export function partsOf(document) {
   const parts = []
