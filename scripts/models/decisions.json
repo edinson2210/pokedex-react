@@ -1,0 +1,1171 @@
+{
+  "1": {
+    "clip": "model_skeleton|001aidle",
+    "loop": [0, 1.666],
+    "shiny": false,
+    "why": "idle clip closed so that it does not jump; its shiny file is another model, badly placed: left out"
+  },
+  "4": { "arms": 45, "why": "stood with its arms spread" },
+  "6": {
+    "clip": "Chariard_dizzy",
+    "shiny": { "clip": "pm0006_00_00_00000_defaultwait01_loop" },
+    "why": "calm clip that ends as it starts"
+  },
+  "15": {
+    "clip": "ArmatureAction.001",
+    "loop": [2.75, 4.166],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "23": {
+    "bones": {
+      "Tail1": [30, 0, 0],
+      "Tail2": [30, 0, 0],
+      "Tail3": [30, 0, 0],
+      "Tail4": [0, 33, 0],
+      "Tail5": [0, 33, 0],
+      "Tail6": [0, 33, 0],
+      "Tail7": [0, 33, 0],
+      "Tail8": [0, 33, 0],
+      "Tail9": [0, 33, 0],
+      "Tail10": [0, 33, 0],
+      "Tail11": [0, 33, 0],
+      "Tail12": [0, 33, 0],
+      "Tail13": [0, 33, 0],
+      "Spine2": [-18, 0, 0],
+      "Spine4": [18, 0, 0],
+      "Spine6": [18, 0, 0],
+      "Spine8": [-18, 0, 0]
+    },
+    "why": "its body was straight as a pole: now it rests on its tail"
+  },
+  "24": {
+    "bones": {
+      "Tail1": [30, 0, 0],
+      "Tail2": [30, 0, 0],
+      "Tail3": [30, 0, 0],
+      "Tail4": [0, 38, 0],
+      "Tail5": [0, 38, 0],
+      "Tail6": [0, 38, 0],
+      "Tail7": [0, 38, 0],
+      "Tail8": [0, 38, 0],
+      "Tail9": [0, 38, 0],
+      "Tail10": [0, 38, 0],
+      "Tail11": [0, 38, 0]
+    },
+    "why": "its body was straight as a pole: now it rests on its tail"
+  },
+  "25": {
+    "clip": "Impactrueno",
+    "loop": [3.25, 4.5],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "26": { "arms": 45, "why": "stood with its arms spread" },
+  "27": {
+    "arms": 40,
+    "remove": ["Sandshrew_Roll"],
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+  },
+  "28": { "arms": 40, "why": "stood with its arms spread" },
+  "31": { "arms": 45, "why": "stood with its arms spread" },
+  "34": { "arms": 45, "why": "stood with its arms spread" },
+  "36": { "arms": 40, "why": "stood with its arms spread" },
+  "40": {
+    "arms": 40,
+    "shiny": false,
+    "why": "stood with its arms spread; its shiny file has no proper textures: left out"
+  },
+  "41": {
+    "clip": "Take 001",
+    "loop": [0, 1.96],
+    "why": "flight clip closed so that it does not jump"
+  },
+  "52": {
+    "arms": 60,
+    "shiny": false,
+    "why": "stood with its arms spread; its shiny file is another form: left out"
+  },
+  "54": { "arms": 40, "why": "stood with its arms spread" },
+  "55": { "arms": 60, "why": "stood with its arms spread" },
+  "56": { "arms": 50, "why": "stood with its arms spread" },
+  "57": { "arms": 50, "why": "stood with its arms spread" },
+  "61": { "arms": 45, "why": "stood with its arms spread" },
+  "62": { "arms": 45, "why": "stood with its arms spread" },
+  "66": { "arms": 60, "why": "stood with its arms spread" },
+  "67": { "arms": 55, "why": "stood with its arms spread" },
+  "68": { "arms": 35, "why": "stood with its arms spread" },
+  "74": { "arms": 40, "why": "stood with its arms spread" },
+  "75": { "arms": 35, "why": "stood with its arms spread" },
+  "76": { "arms": 40, "why": "stood with its arms spread" },
+  "80": { "arms": 40, "why": "stood with its arms spread" },
+  "81": {
+    "clip": "Take 001",
+    "shiny": { "clip": null, "loop": null },
+    "why": "calm clip that ends as it starts"
+  },
+  "83": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "88": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
+  "89": { "clip": "Armature.001Action", "why": "calm clip that ends as it starts" },
+  "92": { "turn": 3.14, "why": "the file looks to another side" },
+  "93": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "94": { "arms": 45, "why": "stood with its arms spread" },
+  "95": {
+    "clip": "Take 001",
+    "shiny": false,
+    "turn": 0.7,
+    "why": "calm clip that ends as it starts; its shiny file is another model, badly placed: left out; the file looks to another side"
+  },
+  "97": { "cut": { "y": [0, null] }, "why": "without its pendulum, that hung under its feet" },
+  "104": { "arms": 45, "why": "stood with its arms spread" },
+  "105": { "arms": 45, "why": "stood with its arms spread" },
+  "107": { "arms": 60, "why": "stood with its arms spread" },
+  "112": { "arms": 45, "why": "stood with its arms spread" },
+  "115": { "arms": 45, "why": "stood with its arms spread" },
+  "122": { "arms": 60, "why": "stood with its arms spread" },
+  "123": { "arms": 55, "why": "stood with its arms spread" },
+  "127": { "arms": 45, "why": "stood with its arms spread" },
+  "129": {
+    "shiny": { "opaque": ["Body"] },
+    "why": "its shiny file was saved as transparent without being so"
+  },
+  "132": { "clip": "Dancing", "why": "calm clip that ends as it starts" },
+  "133": {
+    "clip": "Armature|ArmatureAction",
+    "loop": [1.25, 3.666],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "134": {
+    "clip": "Armature|ArmatureAction",
+    "loop": [3.333, 5.5],
+    "shiny": { "clip": null, "loop": null },
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "135": {
+    "clip": "Armature|ArmatureAction",
+    "shiny": { "clip": null, "loop": null },
+    "why": "calm clip that ends as it starts"
+  },
+  "136": {
+    "clip": "Armature|ArmatureAction",
+    "loop": [4.083, 5.666],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "143": { "shiny": false, "why": "its shiny file has no proper textures: left out" },
+  "146": { "opaque": ["body", "eye"], "why": "saved as transparent without being so" },
+  "147": {
+    "bones": {
+      "Tail1": [45, 0, 0],
+      "Tail2": [45, 0, 0],
+      "Tail3": [0, 40, 0],
+      "Tail4": [0, 40, 0],
+      "Tail5": [0, -30, 0],
+      "Tail6": [0, -30, 0],
+      "Tail7": [0, -30, 0],
+      "Spine1": [-14, 0, 0],
+      "Spine2": [14, 0, 0],
+      "Spine3": [14, 0, 0],
+      "Spine4": [-14, 0, 0]
+    },
+    "why": "its body was straight as a pole: now it rests on its tail"
+  },
+  "148": {
+    "bones": {
+      "Tail1": [0, 0, 0],
+      "Tail2": [30, 0, 0],
+      "Tail3": [30, 0, 0],
+      "Tail4": [30, 0, 0],
+      "Tail5": [0, 40, 0],
+      "Tail6": [0, 40, 0],
+      "Tail7": [0, 40, 0],
+      "Tail8": [0, 30, 0],
+      "Tail9": [0, 30, 0],
+      "Tail10": [0, 30, 0],
+      "Spine1": [-14, 0, 0],
+      "Spine2": [14, 0, 0],
+      "Spine4": [14, 0, 0],
+      "Spine6": [-14, 0, 0]
+    },
+    "why": "its body was straight as a pole: now it rests on its tail"
+  },
+  "149": { "clip": "pm0149_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "150": { "clip": "pm0150_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "151": { "arms": 45, "shiny": { "arms": null }, "why": "stood with its arms spread" },
+  "152": {
+    "remove": ["Chikorita_LVine", "Chikorita_RVine"],
+    "why": "without the vines, stretched like poles"
+  },
+  "158": { "arms": 40, "why": "stood with its arms spread" },
+  "159": { "arms": 45, "why": "stood with its arms spread" },
+  "160": { "clip": "pm0160_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "161": { "shiny": false, "why": "its shiny file is a scene or is broken: left out" },
+  "168": { "clip": "boppin", "why": "calm clip that ends as it starts" },
+  "172": { "arms": 35, "why": "stood with its arms spread" },
+  "181": { "arms": 55, "why": "stood with its arms spread" },
+  "182": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "183": { "clip": "pm0183_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "184": { "arms": 40, "why": "stood with its arms spread" },
+  "194": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "196": {
+    "clip": "Armature|ArmatureAction",
+    "shiny": { "clip": null, "loop": null },
+    "why": "calm clip that ends as it starts"
+  },
+  "197": {
+    "clip": "Armature|ArmatureAction",
+    "shiny": { "clip": null, "loop": null },
+    "why": "calm clip that ends as it starts"
+  },
+  "200": {
+    "clip": "Misdreavus|MisdreavusAction",
+    "copy": true,
+    "why": "calm clip that ends as it starts; without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "201": { "shiny": false, "why": "its shiny file has no proper textures: left out" },
+  "210": {
+    "clip": "ArmatureAction",
+    "shiny": { "clip": null, "copy": true },
+    "why": "calm clip that ends as it starts"
+  },
+  "212": {
+    "clip": "ArmatureAction.002",
+    "loop": [3.75, 5.833],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "214": { "arms": 40, "why": "stood with its arms spread" },
+  "215": { "arms": 60, "why": "stood with its arms spread" },
+  "225": { "arms": 40, "why": "stood with its arms spread" },
+  "235": { "arms": 55, "why": "stood with its arms spread" },
+  "236": { "arms": 60, "why": "stood with its arms spread" },
+  "241": { "arms": 40, "why": "stood with its arms spread" },
+  "244": { "turn": -0.5, "why": "the file looks to another side" },
+  "246": { "arms": 45, "why": "stood with its arms spread" },
+  "249": { "clip": "pm0249_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "251": { "arms": 50, "why": "stood with its arms spread" },
+  "253": {
+    "clip": "bd_wait00",
+    "uncolour": true,
+    "why": "waiting loop of the game; the file painted it with data of an effect"
+  },
+  "254": { "arms": 55, "why": "stood with its arms spread" },
+  "255": {
+    "remove": ["TorchicF_MouthOpen"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "257": { "arms": 55, "why": "stood with its arms spread" },
+  "259": { "arms": 50, "why": "stood with its arms spread" },
+  "260": { "arms": 40, "why": "stood with its arms spread" },
+  "271": { "opaque": ["body", "eye", "mouth"], "why": "saved as transparent without being so" },
+  "274": { "arms": 55, "why": "stood with its arms spread" },
+  "275": { "arms": 50, "why": "stood with its arms spread" },
+  "280": { "arms": 60, "why": "stood with its arms spread" },
+  "281": { "arms": 60, "why": "stood with its arms spread" },
+  "282": { "arms": 60, "why": "stood with its arms spread" },
+  "286": { "turn": 0.9, "why": "the file looks to another side" },
+  "288": { "shiny": false, "why": "its shiny file has other arms: left out" },
+  "289": { "arms": 60, "why": "stood with its arms spread" },
+  "296": { "arms": 40, "why": "stood with its arms spread" },
+  "302": {
+    "clip": "rig|rigAction",
+    "loop": [1.25, 3.333],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "303": { "arms": 60, "why": "stood with its arms spread" },
+  "306": { "arms": 45, "why": "stood with its arms spread" },
+  "311": { "arms": 45, "why": "stood with its arms spread" },
+  "312": { "arms": 45, "why": "stood with its arms spread" },
+  "315": { "arms": 45, "why": "stood with its arms spread" },
+  "330": {
+    "clip": "pm0330_00_00|pm0330_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "332": { "arms": 55, "why": "stood with its arms spread" },
+  "335": { "arms": 55, "why": "stood with its arms spread" },
+  "336": {
+    "bones": {
+      "Tail1_016": [22, 0, 0],
+      "Tail2_015": [23, 0, 0],
+      "Tail3_014": [22, 0, 0],
+      "Tail4_013": [23, 0, 0],
+      "Tail5_012": [0, 28, 0],
+      "Tail6_011": [0, 28, 0],
+      "Tail7_010": [0, 28, 0],
+      "Tail8_09": [0, 28, 0],
+      "Tail9_08": [0, 28, 0],
+      "Tail10_07": [0, 28, 0],
+      "Tail11_01": [0, 28, 0],
+      "Tail12_06": [0, 28, 0],
+      "Tail13_05": [0, 28, 0],
+      "Tail14_04": [0, 28, 0],
+      "Tail15_02": [0, 28, 0],
+      "Tail16_03": [0, 28, 0]
+    },
+    "opaque": ["Body"],
+    "why": "its body was straight as a pole: now it rests on its tail; saved as transparent without being so"
+  },
+  "337": { "turn": 1.1, "why": "it is flat, so it shows better from its side" },
+  "339": { "turn": 0.5, "why": "it is flat, so it shows better from its side" },
+  "341": {
+    "clip": "pm0341_00_00|pm0341_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "348": {
+    "clip": "ArmatureAction",
+    "loop": [3.916, 6],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "349": { "turn": 3.7, "why": "the file looks to another side" },
+  "353": {
+    "clip": "ArmatureAction",
+    "loop": [4.416, 6.5],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "361": { "shiny": false, "why": "its shiny file is a scene or is broken: left out" },
+  "363": { "turn": -1.57, "why": "the file looks to another side" },
+  "367": { "turn": 0.4, "why": "it is flat, so it shows better from its side" },
+  "368": { "turn": 0.5, "why": "it is flat, so it shows better from its side" },
+  "369": { "turn": -1.1, "why": "the file looks to another side" },
+  "370": { "turn": 0.6, "why": "it is flat, so it shows better from its side" },
+  "374": { "turn": 0.3, "why": "it is flat, so it shows better from its side" },
+  "376": { "shiny": false, "why": "its shiny file has no proper textures: left out" },
+  "384": {
+    "shiny": false,
+    "bones": {
+      "Tail1": [0, -20, 0],
+      "Tail2": [0, -30, 0],
+      "Tail3": [0, 35, 0],
+      "Tail4": [0, 35, 0],
+      "Tail5": [0, 30, 0],
+      "Tail6": [0, 0, 0],
+      "Tail7": [0, -35, 0],
+      "Tail8": [0, -35, 0],
+      "Tail9": [0, -35, 0],
+      "Tail10": [0, -30, 0],
+      "Tail11": [0, 35, 0],
+      "Tail12": [0, 35, 0],
+      "Tail13": [0, 30, 0],
+      "Tail14": [0, 20, 0],
+      "Tail15": [0, 0, 0],
+      "Spine1": [-30, 0, 0],
+      "Spine2": [-20, 0, 0],
+      "Neck1": [25, 0, 0],
+      "Neck2": [25, 0, 0]
+    },
+    "why": "its shiny file is a scene or is broken: left out; its body was straight as a pole"
+  },
+  "385": { "arms": 45, "why": "stood with its arms spread" },
+  "386": {
+    "arms": 60,
+    "bones": {
+      "trLFeelerA1": [0, 0, -60],
+      "trRFeelerA1": [0, 0, 60],
+      "trLFeelerB1": [0, 0, -60],
+      "trRFeelerB1": [0, 0, 60]
+    },
+    "why": "stood with its arms spread"
+  },
+  "392": {
+    "clip": "ArmatureAction",
+    "loop": [4.75, 6.916],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "404": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
+  "407": { "arms": 45, "why": "stood with its arms spread" },
+  "412": { "cut": { "y": [null, 2.6] }, "why": "without its long thread" },
+  "416": { "arms": 50, "why": "stood with its arms spread" },
+  "418": { "arms": 55, "why": "stood with its arms spread" },
+  "419": { "arms": 55, "why": "stood with its arms spread" },
+  "427": {
+    "arms": 55,
+    "remove": ["Buneary_LEarCurl", "Buneary_REarCurl"],
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+  },
+  "428": {
+    "arms": 60,
+    "bones": { "LEar3": [0, 0, -72], "REar3": [0, 0, 72] },
+    "why": "stood with its arms spread; its ears too"
+  },
+  "429": {
+    "clip": "ArmatureAction.001",
+    "loop": [4.166, 6.666],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "443": { "arms": 35, "why": "stood with its arms spread" },
+  "444": { "arms": 55, "why": "stood with its arms spread" },
+  "446": { "exclude": "one eye is black and the other a hole", "why": "" },
+  "447": { "arms": 60, "why": "stood with its arms spread" },
+  "448": {
+    "arms": 60,
+    "shiny": false,
+    "why": "stood with its arms spread; its shiny file has no proper textures: left out"
+  },
+  "452": {
+    "clip": "ArmatureAction",
+    "loop": [4.833, 7.333],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "454": { "arms": 55, "why": "stood with its arms spread" },
+  "460": { "uncolour": true, "why": "the file painted it with data of an effect" },
+  "461": { "arms": 60, "why": "stood with its arms spread" },
+  "470": { "clip": "Armature|ArmatureAction", "why": "calm clip that ends as it starts" },
+  "471": {
+    "clip": "Armature|ArmatureAction",
+    "loop": [3.333, 5.666],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "472": {
+    "clip": "ArmatureAction.002",
+    "loop": [2.833, 4.166],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "475": { "arms": 60, "why": "stood with its arms spread" },
+  "480": {
+    "arms": 50,
+    "opaque": ["Body00"],
+    "why": "stood with its arms spread; saved as transparent without being so; saved as transparent without being so"
+  },
+  "481": { "arms": 50, "why": "stood with its arms spread" },
+  "482": { "arms": 50, "why": "stood with its arms spread" },
+  "486": { "arms": 45, "why": "stood with its arms spread" },
+  "494": {
+    "clip": "ArmatureAction.001",
+    "loop": [9.333, 10.916],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "495": {
+    "remove": ["Snivy_LVine", "Snivy_RVine"],
+    "why": "without the vines, stretched like poles"
+  },
+  "496": {
+    "arms": 50,
+    "remove": ["Servine_LVine", "Servine_RVine"],
+    "why": "stood with its arms spread; without the vines, stretched like poles"
+  },
+  "497": {
+    "remove": ["Serperior_LVine", "Serperior_RVine"],
+    "bones": {
+      "Tail1": [30, 0, 0],
+      "Tail2": [30, 0, 0],
+      "Tail3": [30, 0, 0],
+      "Tail4": [0, 38, 0],
+      "Tail5": [0, 38, 0],
+      "Tail6": [0, 38, 0],
+      "Tail7": [0, 20, 0],
+      "Tail8": [0, 20, 0],
+      "Tail9": [0, 20, 0],
+      "Tail10": [0, 20, 0],
+      "Tail11": [0, 20, 0],
+      "Tail12": [0, 20, 0],
+      "Tail13": [0, 20, 0],
+      "Tail14": [0, 20, 0],
+      "Tail15": [0, 20, 0],
+      "Tail16": [0, 20, 0],
+      "Spine1": [-12, 0, 0],
+      "Spine2": [12, 0, 0],
+      "Spine3": [12, 0, 0],
+      "Spine4": [-12, 0, 0]
+    },
+    "why": "without the vines, stretched like poles; its body was straight as a pole: now it rests on its tail"
+  },
+  "499": { "arms": 40, "why": "stood with its arms spread" },
+  "502": { "arms": 45, "why": "stood with its arms spread" },
+  "503": { "turn": 1.2, "why": "the file looks to another side" },
+  "512": { "arms": 55, "why": "stood with its arms spread" },
+  "529": { "clip": "idle", "why": "calm clip that ends as it starts" },
+  "539": { "turn": -1.57, "why": "the file looks to another side" },
+  "544": { "turn": 0.9, "why": "it is flat, so it shows better from its side" },
+  "549": { "arms": 50, "why": "stood with its arms spread" },
+  "550": { "turn": -1.1, "why": "the file looks to another side" },
+  "553": { "arms": 45, "why": "stood with its arms spread" },
+  "556": { "arms": 40, "why": "stood with its arms spread" },
+  "560": { "arms": 55, "why": "stood with its arms spread" },
+  "563": {
+    "exclude": "a closed dark coffin with its arms spread, nobody would know what it is",
+    "why": ""
+  },
+  "570": {
+    "clip": "ArmatureAction",
+    "loop": [3.5, 4.75],
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns"
+  },
+  "571": { "arms": 55, "why": "stood with its arms spread" },
+  "572": { "arms": 45, "why": "stood with its arms spread" },
+  "579": {
+    "copy": true,
+    "why": "without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "591": { "clip": "idle", "why": "calm clip that ends as it starts" },
+  "594": { "turn": 0.6, "why": "it is flat, so it shows better from its side" },
+  "602": { "turn": 0.4, "why": "it is flat, so it shows better from its side" },
+  "603": {
+    "whole": [90, 0, 0],
+    "turn": 0.7,
+    "why": "it stood on its tail, and it swims lying down"
+  },
+  "604": {
+    "clip": "ArmatureAction",
+    "loop": [4.416, 6.916],
+    "turn": 0.8,
+    "why": "only the calm end of its clip, the rest is a performance that jumps or turns; the file looks to another side"
+  },
+  "610": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
+  "619": { "arms": 50, "why": "stood with its arms spread" },
+  "622": { "turn": -1.57, "why": "the file looks to another side" },
+  "623": { "turn": -1.57, "why": "the file looks to another side" },
+  "625": { "arms": 55, "why": "stood with its arms spread" },
+  "632": {
+    "turn": 3.14,
+    "copy": true,
+    "why": "the file looks to another side; without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "644": { "clip": "ArmatureAction", "why": "calm clip that ends as it starts" },
+  "645": { "clip": "pm0645_11_00_20000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "648": { "arms": 60, "why": "stood with its arms spread" },
+  "649": {
+    "arms": 50,
+    "remove": [
+      "Genesect_LegsB",
+      "Genesect_DriveDouse",
+      "Genesect_DriveShock",
+      "Genesect_DriveBurn",
+      "Genesect_DriveChill"
+    ],
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+  },
+  "650": { "arms": 45, "why": "stood with its arms spread" },
+  "651": { "arms": 40, "why": "stood with its arms spread" },
+  "652": {
+    "remove": ["Chesnaught_ArmsB", "Chesnaught_ArmsC"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "653": {
+    "remove": ["Fennekin_EarsB"],
+    "shiny": { "remove": null },
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "654": { "clean": true, "why": "without invisible or repeated parts" },
+  "655": {
+    "arms": 55,
+    "remove": ["Delphox_LEarB", "Delphox_REarB"],
+    "clean": true,
+    "shiny": { "remove": null },
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+  },
+  "656": { "arms": 50, "why": "stood with its arms spread" },
+  "657": { "arms": 60, "why": "stood with its arms spread" },
+  "658": {
+    "clip": "pm0725_11_00_00000_defaultwait01_loop",
+    "clean": true,
+    "why": "waiting loop of the game; without invisible or repeated parts"
+  },
+  "660": { "arms": 45, "why": "stood with its arms spread" },
+  "661": {
+    "remove": ["Fletchling_BeakB", "Fletchling_LWingClosed", "Fletchling_RWingClosed"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "662": {
+    "remove": ["Fletchinder_BeakB", "Fletchinder_WingsClosed"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "663": {
+    "remove": ["Talonflame_WingsClosed"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "664": { "exclude": "it has no eyes", "why": "" },
+  "665": { "remove": ["Spewpa_Particles*"], "why": "without its dust" },
+  "666": { "remove": ["VivillonParticles"], "why": "without its dust" },
+  "669": { "move": { "WaistB_027": [0, 0.2, 0] }, "why": "its flower was apart from it" },
+  "670": {
+    "remove": ["Floette_Petals"],
+    "move": { "FeelerF1": [0, 0.42, 0] },
+    "why": "without loose petals; its flower was apart from it"
+  },
+  "671": { "remove": ["Florges_Vines"], "why": "without the vines, stretched like poles" },
+  "673": { "remove": ["Gogoat_Vines"], "why": "without the vines, stretched like poles" },
+  "675": { "arms": 50, "why": "stood with its arms spread" },
+  "677": { "arms": 45, "why": "stood with its arms spread" },
+  "678": {
+    "arms": 50,
+    "remove": ["MeowsticFB", "MeowsticFC"],
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+  },
+  "679": {
+    "remove": ["HonedgeSword", "HonedgeSheath"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "680": {
+    "remove": [
+      "DoubladeLeftSword",
+      "DoubladeLeftSheath",
+      "DoubladeRightSword",
+      "DoubladeRightSheath"
+    ],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "681": {
+    "remove": ["AegislashShieldBlade"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "690": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "694": {
+    "remove": ["Helioptile_EarsClose", "Helioptile_EarsOpen"],
+    "bones": { "Head": [-90, 0, 0] },
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "695": {
+    "arms": 50,
+    "remove": ["Heliolisk_FrillOpen"],
+    "why": "stood with its arms spread; without the second version of some parts, drawn over the first"
+  },
+  "701": { "arms": 45, "why": "stood with its arms spread" },
+  "706": { "arms": 45, "why": "stood with its arms spread" },
+  "707": {
+    "remove": ["KlefkiB"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "709": { "arms": 40, "why": "stood with its arms spread" },
+  "713": { "opaque": ["BodyA"], "why": "saved as transparent without being so" },
+  "716": {
+    "remove": ["XerneasInactive", "Xerneas_Effect*"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "717": {
+    "remove": ["Yveltal_Effect*"],
+    "why": "without the masks of its glow, that hid its colours"
+  },
+  "718": {
+    "clip": "pm0770_14_00_00000_defaultwait01_loop",
+    "exclude": "it is the core, a cell of a few centimetres, and not the usual form of 5 metres",
+    "why": "waiting loop of the game"
+  },
+  "719": { "exclude": "the colours are of another version: black instead of pink", "why": "" },
+  "720": { "arms": 40, "why": "stood with its arms spread" },
+  "721": {
+    "remove": ["Volcanion_ClampsB"],
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "724": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "726": {
+    "clip": "pm0845_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_a_01"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "727": { "arms": 55, "why": "stood with its arms spread" },
+  "728": { "turn": -1.57, "why": "the file looks to another side" },
+  "729": {
+    "arms": 45,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "730": {
+    "arms": 55,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "731": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "732": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "744": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "745": { "shiny": false, "why": "its shiny file is another form: left out" },
+  "746": { "turn": 0.4, "why": "it is flat, so it shows better from its side" },
+  "747": { "clip": "Mareanie_ArmatureAction", "why": "calm clip that ends as it starts" },
+  "752": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "760": { "arms": 45, "why": "stood with its arms spread" },
+  "761": {
+    "copy": true,
+    "why": "without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "763": { "turn": 0.5, "why": "the file looks to another side" },
+  "764": { "exclude": "its ring of flowers is a straight pole", "why": "" },
+  "765": { "cut": { "y": [null, 178] }, "why": "without its fan, that floats" },
+  "766": {
+    "pieces": [
+      [-0.43, -0.2, 0.13],
+      [0, 0.25, 0.57]
+    ],
+    "why": "without its berry, that was under the floor"
+  },
+  "770": {
+    "copy": true,
+    "why": "without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "771": {
+    "remove": ["Object_6", "Object_8"],
+    "why": "without its insides, thrown in front of it"
+  },
+  "772": { "opaque": ["BodyA", "BodyB"], "why": "saved as transparent without being so" },
+  "773": { "opaque": ["BodyB", "BodyC"], "why": "saved as transparent without being so" },
+  "774": {
+    "remove": [
+      "Object_23",
+      "Object_25",
+      "Object_27",
+      "Object_29",
+      "Object_31",
+      "Object_33",
+      "Object_35",
+      "Object_37"
+    ],
+    "opaque": true,
+    "why": "without the pebbles of the floor"
+  },
+  "776": { "remove": ["Object_3", "Object_4"], "why": "without the rocks of the floor" },
+  "778": { "clip": "Take 01", "why": "calm clip that ends as it starts" },
+  "780": { "opaque": ["BodyA", "BodyB"], "why": "saved as transparent without being so" },
+  "781": { "exclude": "only the anchor: its seaweed is missing", "why": "" },
+  "782": { "opaque": ["Body"], "why": "saved as transparent without being so" },
+  "783": {
+    "arms": 55,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "784": {
+    "arms": 50,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "789": { "clip": "Idle", "why": "calm clip that ends as it starts" },
+  "790": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "796": { "clip": "Idol", "why": "calm clip that ends as it starts" },
+  "801": {
+    "arms": 45,
+    "clean": true,
+    "why": "stood with its arms spread; without invisible or repeated parts"
+  },
+  "802": {
+    "remove": ["Object_39"],
+    "freeze": { "clip": "ArmatureAction", "at": 2.4 },
+    "shiny": { "freeze": null, "arms": 50, "remove": ["Object_4", "Object_45", "Object_47"] },
+    "why": "without the shadow it comes out of; stands as at the end of its clip"
+  },
+  "803": { "shiny": false, "why": "its shiny file is another model, badly placed: left out" },
+  "805": { "clip": "stakataka_idle", "why": "calm clip that ends as it starts" },
+  "806": { "arms": 55, "why": "stood with its arms spread" },
+  "808": {
+    "pieces": [
+      [-1100, 0.5, -16],
+      [-1000, 4.2, 20.5]
+    ],
+    "why": "without its pedestal"
+  },
+  "809": {
+    "turn": -1.57,
+    "copy": true,
+    "why": "the file looks to another side; without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "810": { "clip": "������Action", "why": "calm clip that ends as it starts" },
+  "811": {
+    "clip": "pm0949_00_00|pm0949_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "812": {
+    "arms": 50,
+    "remove": ["Object_15"],
+    "why": "stood with its arms spread; without its drumsticks, that float"
+  },
+  "814": {
+    "clip": "pm0955_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_a_00", "body_b", "body_a_01"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "816": { "remove": ["Aguita_Agua_0"], "why": "without the green floor" },
+  "817": {
+    "arms": 55,
+    "remove": ["pm0952_00_00_TongueLongSkin", "pm0952_00_00_BombSkin"],
+    "opaque": true,
+    "why": "stood with its arms spread; without the tongue and the bomb of an attack"
+  },
+  "818": { "arms": 60, "why": "stood with its arms spread" },
+  "819": { "opaque": true, "why": "its body was saved as transparent" },
+  "820": {
+    "arms": 40,
+    "remove": ["pm0910_00_00_Chigo*", "pm0910_00_00_Himeri*", "pm0910_00_00_Nana*"],
+    "opaque": true,
+    "why": "stood with its arms spread; without loose berries"
+  },
+  "821": {
+    "remove": ["pm0918_00_00_LWingCloseSkin", "pm0918_00_00_RWingCloseSkin"],
+    "opaque": true,
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "822": {
+    "remove": ["pm0919_00_00_LCloseWingSkin", "pm0919_00_00_RCloseWingSkin"],
+    "opaque": true,
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "823": {
+    "remove": ["pm0920_00_00_LClose*", "pm0920_00_00_RClose*"],
+    "opaque": true,
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "828": {
+    "shiny": false,
+    "opaque": true,
+    "why": "its shiny file has no proper textures: left out; its body was saved as transparent"
+  },
+  "829": { "opaque": ["Body00", "Eye", "Mouth"], "why": "saved as transparent without being so" },
+  "830": {
+    "remove": [
+      "Object_19",
+      "Object_20",
+      "Object_22",
+      "Object_23",
+      "Object_25",
+      "Object_26",
+      "Object_28",
+      "Object_29",
+      "Object_31",
+      "Object_32",
+      "Object_34",
+      "Object_35"
+    ],
+    "why": "without loose seeds"
+  },
+  "834": {
+    "opaque": ["Eye", "BodyA00", "BodyB00"],
+    "why": "saved as transparent without being so"
+  },
+  "835": { "remove": ["Object_3"], "why": "without an invisible floor" },
+  "837": { "clean": true, "why": "without invisible or repeated parts" },
+  "838": {
+    "remove": [
+      "pm0934_00_00_FeelerFSkin",
+      "pm0934_00_00_FeelerGSkin",
+      "pm0934_00_00_FeelerHSkin",
+      "pm0934_00_00_FeelerISkin",
+      "pm0934_00_00_FeelerJSkin",
+      "pm0934_00_00_FeelerKSkin"
+    ],
+    "opaque": true,
+    "why": "without loose coal"
+  },
+  "839": { "clip": "pm0935_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "842": { "uncolour": true, "why": "the file painted it with data of an effect" },
+  "843": {
+    "bones": {
+      "Tail1": [30, 0, 0],
+      "Tail2": [30, 0, 0],
+      "Tail3": [30, 0, 0],
+      "Tail4": [0, 32, 0],
+      "Tail5": [0, 32, 0],
+      "Tail6": [0, 32, 0],
+      "Tail7": [0, 32, 0],
+      "Tail8": [0, 32, 0],
+      "Tail9": [0, 16, 0],
+      "Tail10": [0, 16, 0],
+      "Tail11": [0, 16, 0],
+      "Tail12": [0, 16, 0],
+      "Tail13": [0, 16, 0],
+      "Tail14": [0, 16, 0],
+      "Tail15": [0, 16, 0],
+      "Tail16": [0, 16, 0],
+      "Tail17": [0, 16, 0],
+      "Tail18": [0, 16, 0],
+      "Tail19": [0, 16, 0],
+      "Tail20": [0, 16, 0],
+      "Tail21": [0, 16, 0],
+      "Head": [35, 0, 0]
+    },
+    "opaque": ["Body", "Eye"],
+    "why": "its body was straight as a pole: now it rests on its tail; saved as transparent without being so"
+  },
+  "844": { "clip": "pm0937_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "845": {
+    "clip": "Armature|Armature|pm0845_11_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "846": {
+    "clip": "pm0913_00_00|pm0913_00_00_10000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "847": {
+    "clip": "Armature|Armature|pm0847_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "848": { "clip": "pm0921_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "849": {
+    "clip": "Armature|Armature|pm0849_11_00_ba10_waitA01|Base Layer",
+    "turn": -1.2,
+    "why": "waiting loop of the game; the file looks to another side"
+  },
+  "857": { "turn": -1.57, "why": "the file looks to another side" },
+  "858": {
+    "remove": ["_008*", "_010*", "_022*", "_028*", "_033*"],
+    "clean": true,
+    "why": "without the second version of some parts, drawn over the first"
+  },
+  "862": {
+    "opaque": ["pm0862_00_31-BodyA00", "pm0862_00_31-LEye", "pm0862_00_31-BodyB00"],
+    "why": "saved as transparent without being so"
+  },
+  "867": { "exclude": "its drawing is missing, it is a grey shape", "why": "" },
+  "870": {
+    "copy": true,
+    "why": "without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "875": { "clip": "pm0975_11_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "880": {
+    "clip": "Armature|Armature|pm0880_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "881": {
+    "clip": "Armature|Armature|pm0881_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "884": {
+    "clip": "Armature|Armature|pm0884_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "885": { "exclude": "the colours and the shape are wrong", "why": "" },
+  "886": {
+    "clip": "pm0977_00_00_20011_defaultidle02",
+    "loop": [5.4, 6.7],
+    "why": "only the calm end of its clip, in the rest it flies out of the picture"
+  },
+  "887": {
+    "clip": "Armature|Armature|pm0887_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "890": {
+    "clip": "Origin|Origin|pm0890_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "891": { "exclude": "it looks up and its face cannot be seen", "why": "" },
+  "892": {
+    "clip": "Armature|Armature|Armature|Armature|pm0892_12_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "893": {
+    "clip": "Armature|Armature|pm0893_11_00_ba10_waitA01|Base Layer",
+    "clean": true,
+    "why": "waiting loop of the game; without invisible or repeated parts"
+  },
+  "895": {
+    "exclude": "its arms, the two halves of a head, are placed one over the other",
+    "why": ""
+  },
+  "896": {
+    "opaque": ["pm0896_00_00-BodyBEnv01", "pm0896_00_00-BodyA"],
+    "why": "saved as transparent without being so"
+  },
+  "897": {
+    "remove": [
+      "pm0898_13_00_BodyA*",
+      "pm0898_13_00_BodyB*",
+      "pm0898_13_00_Collar*",
+      "pm0898_13_00_Reins*"
+    ],
+    "opaque": true,
+    "why": "without its rider, that is another species"
+  },
+  "898": {
+    "opaque": ["pm0898_13_00-BodyCVco", "pm0898_13_00-LEye", "pm0898_13_00-Mouth"],
+    "why": "saved as transparent without being so"
+  },
+  "899": {
+    "clip": "Armature|Armature|pm0899_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "900": {
+    "clip": "Armature|Armature|pm0900_00_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "901": {
+    "clip": "Armature|Armature|pm0901_11_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "902": { "uncolour": true, "why": "the file painted it with data of an effect" },
+  "903": {
+    "clip": "Armature|Armature|pm0903_00_41_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "904": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "905": {
+    "clip": "Armature|Armature|pm0905_11_00_ba10_waitA01|Base Layer",
+    "why": "waiting loop of the game"
+  },
+  "908": { "arms": 60, "why": "stood with its arms spread" },
+  "909": {
+    "clip": "pm1013_00_00|pm1013_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "910": {
+    "clip": "pm1014_00_00|pm1014_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "911": {
+    "clip": "pm1015_00_00|pm1015_00_00_00000_defaultwait01_loop",
+    "remove": ["Object_208", "Object_210", "Object_212"],
+    "why": "waiting loop of the game; without the bird of its attack"
+  },
+  "912": { "arms": 35, "why": "stood with its arms spread" },
+  "914": {
+    "arms": 50,
+    "remove": ["pm1018_00_00_gel_mesh_shape"],
+    "clean": true,
+    "opaque": true,
+    "whole": [90, 0, 0],
+    "why": "stood with its arms spread; without the foam of its dance; it was lying down"
+  },
+  "915": { "exclude": "its eyes have no pupils", "why": "" },
+  "920": {
+    "arms": 45,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "921": {
+    "arms": 70,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "922": {
+    "arms": 45,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "923": {
+    "arms": 45,
+    "opaque": ["Body"],
+    "why": "stood with its arms spread; saved as transparent without being so"
+  },
+  "932": { "clip": "pm1067_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "933": {
+    "clip": "pm1068_00_00|pm1068_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "934": {
+    "clip": "pm1069_00_00|pm1069_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "941": {
+    "clip": "pm1062_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_a_00", "body_b_00"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "942": {
+    "clean": true,
+    "opaque": ["body_a", "body_b", "r_eye"],
+    "why": "without invisible or repeated parts; saved as transparent without being so"
+  },
+  "945": { "exclude": "it hangs folded, with its face hidden", "why": "" },
+  "946": { "clip": "pm1078_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "947": { "clip": "pm1079_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "957": {
+    "arms": 40,
+    "remove": ["Object_215"],
+    "why": "stood with its arms spread; without its hammer, that floats behind"
+  },
+  "958": {
+    "arms": 40,
+    "remove": ["Object_29", "Object_31", "Object_33"],
+    "clean": true,
+    "why": "stood with its arms spread; without its hammer, that floats behind"
+  },
+  "959": {
+    "arms": 40,
+    "remove": ["Object_37", "Object_38", "Object_40", "Object_41", "Object_43", "Object_44"],
+    "clean": true,
+    "why": "stood with its arms spread; without its hammer, that floats over it"
+  },
+  "962": {
+    "freeze": { "clip": "Armature|Armature|Armature|ba01_land01|Base Layer", "at": 0.6 },
+    "opaque": ["Body"],
+    "why": "stands as at the end of a jump; saved as transparent without being so"
+  },
+  "967": { "clip": "Animation", "why": "calm clip that ends as it starts" },
+  "979": {
+    "clip": "pm1114_00_00|pm1114_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "981": { "clip": "pm1032_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "982": {
+    "turn": 0.8,
+    "copy": true,
+    "why": "the file looks to another side; without the lights, the glass or the repeated drawing that the stage does not support"
+  },
+  "983": {
+    "clip": "pm1112_00_00|pm1112_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "984": { "clip": "Normal|battlewait01_loop.001", "why": "waiting loop of the game" },
+  "985": { "exclude": "its eyes show the red and green of a mask", "why": "" },
+  "987": {
+    "clip": "pm1087_00_00_20000_defaultwait01_loop",
+    "opaque": ["body_a", "body_b_01"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "994": {
+    "clip": "pm1092_00_00|pm1092_00_00_20000_defaultwait01_loop",
+    "opaque": ["l_eye"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "995": {
+    "clip": "pm1095_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_b", "body_a_00"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "996": { "opaque": ["Body.001", "Material.002"], "why": "saved as transparent without being so" },
+  "997": { "opaque": ["Body", "Material.001"], "why": "saved as transparent without being so" },
+  "998": {
+    "freeze": { "clip": "Armature|Armature|Armature|ba01_landA01|Base Layer", "at": 0.09 },
+    "opaque": ["BodyB", "BodyA", "eye"],
+    "why": "stands as at the end of a jump; saved as transparent without being so"
+  },
+  "999": {
+    "clip": "pm1080_11_00|pm1080_11_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "1000": {
+    "clip": "pm1081_00_00|pm1081_00_00_00000_defaultwait01_loop",
+    "remove": ["Object_249", "Object_253", "Object_255", "Object_257", "Object_259", "Object_261"],
+    "why": "waiting loop of the game; without its board"
+  },
+  "1001": {
+    "clip": "pm1100_00_00|pm1100_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "1002": {
+    "clip": "pm1099_00_00_00000_defaultwait01_loop",
+    "turn": -0.9,
+    "why": "waiting loop of the game; the file looks to another side"
+  },
+  "1003": {
+    "clip": "pm1098_00_00|pm1098_00_00_00000_defaultwait01_loop",
+    "why": "waiting loop of the game"
+  },
+  "1004": { "clip": "pm1101_00_00_20000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "1007": {
+    "clip": "Animation",
+    "turn": 1.1,
+    "why": "calm clip that ends as it starts; the file looks to another side"
+  },
+  "1008": {
+    "clip": "Animation",
+    "turn": 1.1,
+    "why": "calm clip that ends as it starts; the file looks to another side"
+  },
+  "1014": {
+    "clip": "pm1123_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_a", "body_b_00"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "1015": {
+    "clip": "pm1124_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_b"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "1016": {
+    "remove": ["CusAnimVis_pm1016_00_00_ChainASkin", "CusAnimVis_pm1016_00_00_ChainBSkin"],
+    "opaque": true,
+    "why": "without the chain of the floor"
+  },
+  "1018": { "clip": "pm1132_00_00_00000_defaultwait01_loop", "why": "waiting loop of the game" },
+  "1020": {
+    "clip": "pm1126_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_a_00", "body_b_01"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "1023": {
+    "clip": "pm1128_00_00_00000_defaultwait01_loop",
+    "opaque": ["body_a", "body_b_00"],
+    "why": "waiting loop of the game; saved as transparent without being so"
+  },
+  "1025": { "exclude": "its parts are scattered", "why": "" }
+}
