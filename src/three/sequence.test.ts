@@ -234,6 +234,62 @@ describe('Sequence', () => {
     expect(phases.at(-1)).toBe('world')
   })
 
+  it('gets the world of a secret one while it waits as a hologram', async () => {
+    const { sequence, crew, run } = setup()
+    void sequence.show('6', 'hologram', 0, true)
+    await run(5)
+    expect(sequence.phase).toBe('hologram')
+    expect(sequence.track.position).toBe(HOLOGRAM)
+    expect(crew.world).toHaveBeenCalledOnce()
+    expect(crew.prepare).toHaveBeenLastCalledWith('figure 6', 'world 6')
+    sequence.go('world')
+    await run(3.2)
+    expect(sequence.phase).toBe('world')
+    expect(crew.world).toHaveBeenCalledOnce()
+  })
+
+  it('shows the hologram of a secret one before asking for its world', async () => {
+    const { sequence, crew, run } = setup()
+    crew.world.mockReturnValue(new Promise(() => {}))
+    void sequence.show('6', 'hologram', 0, true)
+    await run(1.2)
+    expect(sequence.track.position).toBe(HOLOGRAM)
+  })
+
+  it('reveals a secret one in colour when its world cannot be loaded', async () => {
+    const { sequence, crew, run } = setup()
+    crew.world.mockRejectedValue(new Error('offline'))
+    void sequence.show('6', 'hologram', 0, true)
+    await run(2)
+    expect(sequence.track.position).toBe(HOLOGRAM)
+    const done = vi.fn()
+    void sequence.go('world')
+    void sequence.show('6', 'world', 0, true).then(done)
+    await run(3)
+    expect(sequence.track.position).toBe(COLOUR)
+    expect(done).toHaveBeenCalledOnce()
+    // And makes room for the next one as always
+    void sequence.show('25', 'hologram', 0, true)
+    await run(3)
+    expect(sequence.figure).toBe('figure 25')
+  })
+
+  it('makes room faster for a secret one', async () => {
+    const seconds = async (secret: boolean) => {
+      const { sequence, run } = setup()
+      void sequence.show('6')
+      await run(5)
+      void sequence.show('25', 'hologram', 0, secret)
+      let time = 0
+      while (sequence.figure !== 'figure 25' && time < 5) {
+        await run(1 / 60)
+        time += 1 / 60
+      }
+      return time
+    }
+    expect(await seconds(true)).toBeLessThan((await seconds(false)) * 0.75)
+  })
+
   it('stops telling phases after dispose', async () => {
     const { sequence, phases, run } = setup()
     void sequence.show('6')

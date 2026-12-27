@@ -36,14 +36,60 @@ export function placeSubject(
 /** Follows the shot of the projector in src/three/stage.ts, seen by the camera in rig.ts. */
 const PROJECTED = { y: 0.95, floor: 0.12, size: 2.5, distance: 8.25, wide: 3.5 }
 
-/** Square where the projector shows its subject, in pixels, to put its picture there. */
-export function projectionBox(width: number, height: number, { x, y, zoom }: Placement) {
+/** Pixels of a metre at the subject, with a shot of the stage and without zoom */
+function metreAt(width: number, height: number, shot: { distance: number; wide: number }) {
   const aspect = width / height
   const t = Math.min(1, Math.max(0, (aspect - 0.75) / 0.5))
   const slope = Math.tan((mix(44, 32, ease(t)) * Math.PI) / 360)
-  const fit = PROJECTED.wide / 2 / (slope * aspect) + PROJECTED.wide / 4
-  const distance = Math.max(PROJECTED.distance, Math.min(fit, 11))
-  const metre = (height / 2 / (slope * distance)) * zoom
+  const fit = shot.wide / 2 / (slope * aspect) + shot.wide / 4
+  const distance = Math.max(shot.distance, Math.min(fit, 11))
+  return height / 2 / (slope * distance)
+}
+
+export interface Box {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Metres of the whole projector on screen, over and under the point the camera looks at */
+const WHOLE = { wide: 3.8, over: 1.6, under: 1.95, zoom: 1.08 }
+
+/** Puts the projector inside a free box of the screen, in pixels. */
+export function placeInside(width: number, height: number, box: Box): Placement {
+  const metre = metreAt(width, height, PROJECTED)
+  const high = WHOLE.over + WHOLE.under
+  const zoom = Math.min(WHOLE.zoom, box.width / (WHOLE.wide * metre), box.height / (high * metre))
+  const middle = box.top + box.height / 2 - ((WHOLE.under - WHOLE.over) / 2) * metre * zoom
+  return { x: (box.left + box.width / 2) / width - 0.5, y: middle / height - 0.5, zoom }
+}
+
+/** How much of the box somebody fills in its world, and the most that it may grow */
+const FILLS = { wide: 0.86, high: 0.74, zoom: 1.7 }
+
+/** The same for a subject of that many metres in its world, where it can take the whole box. */
+export function placeInWorld(width: number, height: number, box: Box, metres: number): Placement {
+  const longest = longestSide(metres)
+  const metre = metreAt(width, height, { distance: 6.4, wide: longest })
+  return {
+    x: (box.left + box.width / 2) / width - 0.5,
+    y: (box.top + box.height / 2) / height - 0.5,
+    zoom: Math.min(
+      FILLS.zoom,
+      (box.width * FILLS.wide) / (longest * metre),
+      (box.height * FILLS.high) / (longest * metre),
+    ),
+  }
+}
+
+/** As `sceneSize` in src/three/figure.ts, for somebody as wide as high */
+const longestSide = (metres: number) =>
+  Math.min(3.3, Math.max(1.4, 2.12 + 0.63 * Math.log(Math.max(0.1, metres || 1))))
+
+/** Square where the projector shows its subject, in pixels, to put its picture there. */
+export function projectionBox(width: number, height: number, { x, y, zoom }: Placement) {
+  const metre = metreAt(width, height, PROJECTED) * zoom
   const size = PROJECTED.size * metre
   const floor = height * (0.5 + y) + (PROJECTED.y - PROJECTED.floor) * metre
   return { size, left: width * (0.5 + x) - size / 2, top: floor - size * 0.94 }

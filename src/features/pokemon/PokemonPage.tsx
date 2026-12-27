@@ -22,6 +22,7 @@ import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
 import { register, useRegister } from '../register/useRegister'
+import { CornerLid } from './CornerLid'
 import { Dock } from './Dock'
 import { News } from './News'
 import { picturesOf } from './pictures'
@@ -104,6 +105,8 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
   const { state } = useLocation()
   // It came from the dock of another one, not from the list
   const stay = (state as { stay?: boolean } | null)?.stay === true
+  // Opened from the game, which waits where it was
+  const game = (state as { game?: boolean } | null)?.game === true
   const navigate = useNavigate()
   const [, setSearch] = useSearchParams()
   const page = useRef<HTMLDivElement>(null)
@@ -226,13 +229,16 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     >
       <div className="poke-backdrop" aria-hidden="true" />
       <Projection key={shows} species={id} id={view.id} shiny={shiny} swap={!arriving} />
-      <header className="lid">
-        <Link viewTransition {...back} aria-label="Pokédex, volver a la lista">
-          <Icon name="left" />
-          <span className="device-lens" aria-hidden="true" />
-          <span className="device-title">Pokédex</span>
-        </Link>
-      </header>
+      {game ? (
+        <CornerLid
+          to="/quien-es"
+          state={{ resume: true }}
+          title="Al juego"
+          label="Volver al juego"
+        />
+      ) : (
+        <CornerLid {...back} title="Pokédex" label="Pokédex, volver a la lista" />
+      )}
 
       <main id="contenido">
         <section className="poke-hero" aria-label="Presentación">

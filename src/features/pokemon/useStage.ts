@@ -63,7 +63,7 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
       if (picture === null) return
       const { types, mode: stopAt, arriving } = latest.current
       const lead = arriving ? ABSORB : 0
-      stageHost.show(name, { id: form, types, height, model, picture }, stopAt, lead)
+      stageHost.show(name, { id: form, types, height, model, picture }, { stopAt, lead })
     }
     void prepare()
     return () => {

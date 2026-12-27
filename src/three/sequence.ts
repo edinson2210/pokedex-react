@@ -26,6 +26,8 @@ export class Track {
   goal = EMPTY
   /** Seconds to wait on the empty projector before the next way up */
   lead = 0
+  /** How many times faster somebody leaves to make room for the next one */
+  haste = 1
   private held = 0
 
   /** Moves towards the goal without going over `limit`, which is as far as what has loaded allows. */
@@ -47,7 +49,11 @@ export class Track {
         continue
       }
       const stretch = up ? Math.floor(this.position) : Math.ceil(this.position) - 1
-      const pace = (up ? FORWARD : this.goal === EMPTY ? LEAVE : BACK)[stretch]
+      const pace = up
+        ? FORWARD[stretch]
+        : this.goal === EMPTY
+          ? LEAVE[stretch] / this.haste
+          : BACK[stretch]
       const end = up ? Math.min(goal, stretch + 1) : Math.max(goal, stretch)
       const need = Math.abs(end - this.position) * pace
       if (need <= left) this.position = end
@@ -89,6 +95,9 @@ export interface Crew<S, F, W> {
 
 type Stop = 'hologram' | 'world'
 
+/** Whoever plays wants the next secret soon */
+const SECRET_HASTE = 1.6
+
 /**
  * Decides what is on screen. `figure` and `world` are only ever set to things that are loaded and
  * prepared, and only change on an empty projector: the drawing loop can trust them at any time.
@@ -106,6 +115,10 @@ export class Sequence<S, F, W> {
   private ready = false
   private failed = false
   private fetching = false
+  /** Waits as a hologram until it is revealed. See `show`. */
+  private secret = false
+  /** The world of a secret one was asked for already */
+  private ahead = false
   /** Changes with each subject: async work of another turn is stale */
   private turn = 0
   private arrived: (() => void)[] = []
@@ -119,13 +132,18 @@ export class Sequence<S, F, W> {
   /**
    * Resolves when the subject gets where it was told to stop, and also when another call takes over
    * or when it cannot be loaded (phase 'error'), so that callers never hang or need a catch.
+   *
+   * A `secret` one gets its world ready while it waits as a hologram. Without a world it is
+   * revealed anyway, in colour over the projector, instead of going back to being a hologram.
    */
-  show(subject: S, stop: Stop = 'world', lead = 0): Promise<void> {
+  show(subject: S, stop: Stop = 'world', lead = 0, secret = false): Promise<void> {
     this.release()
     this.stop = stop
+    this.secret = secret
+    this.track.haste = secret ? SECRET_HASTE : 1
     if (this.wanted === null || !this.crew.same(this.wanted, subject)) {
       this.wanted = subject
-      this.ready = this.failed = this.fetching = false
+      this.ready = this.failed = this.fetching = this.ahead = false
       this.track.goal = EMPTY
       this.track.lead = lead
       void this.load(++this.turn, subject)
@@ -147,6 +165,10 @@ export class Sequence<S, F, W> {
     if (instant) track.cut(limit)
     else track.advance(seconds, limit)
     if (track.position === EMPTY && track.goal === EMPTY) this.clear()
+    if (this.secret && this.ready && !this.ahead && track.position === HOLOGRAM) {
+      this.ahead = true
+      if (this.world === null && !this.fetching) void this.fetchWorld()
+    }
     this.refresh()
     if (this.ready && track.position === track.goal) this.release()
   }
@@ -230,8 +252,10 @@ export class Sequence<S, F, W> {
     if (turn !== this.turn) return
     this.fetching = false
     this.world = world
-    // Better a hologram than a subject waiting for ever
-    if (world === null) this.go('hologram')
+    if (world !== null) return
+    // Better a hologram, or somebody without a world, than a subject waiting for ever
+    if (!this.secret) this.go('hologram')
+    else if (this.stop === 'world') this.track.goal = COLOUR
   }
 
   private empty(): Promise<void> {

@@ -10,9 +10,10 @@ First of the four extras of the 3D Pokedex. A guessing game with the 3D silhouet
 
 ## Tasks
 
-- [ ] T1 (S1-S3) The game at `/quien-es`, with the silhouette on the stage, and its door in the list. Worker.
+- [x] T1 (S1-S3) The game at `/quien-es`, with the silhouette on the stage, and its door in the list. Worker.
 
 ## Log
 
 - **L1** (owner) "No lo pude ver en el teléfono pero si en la Mac. Publicalo y vamos con lo siguiente"
 - **L2** (owner) "Que sea de todas desde el principio", about the regions of the game.
+- **L3** T1 checked on contact sheets (reveal on both sizes, states). Existing models only; with all the regions each game visits the nine. Not tried on a real phone nor Safari. Waits for the owner to play it before publishing.

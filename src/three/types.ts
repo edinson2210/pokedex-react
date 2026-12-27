@@ -15,10 +15,22 @@ export interface Subject {
 /** hologram: on the projector. scan: colour rises. world: its habitat has opened. */
 export type Phase = 'loading' | 'hologram' | 'scan' | 'world' | 'error'
 
+export interface ShowOptions {
+  stopAt?: 'hologram' | 'world'
+  /** Seconds that the empty projector waits, for whatever the page shows going into it */
+  lead?: number
+  /**
+   * Nobody can tell who it is until its scan: a flat shape made of light, slowly turning, that
+   * faces the visitor as it gets its colours.
+   */
+  disguised?: boolean
+}
+
 export interface Stage {
   /** Projects the subject and, unless told otherwise, scans it and opens its world. */
-  /** lead: seconds that the empty projector waits, for whatever the page shows going into it */
-  show(subject: Subject, options?: { stopAt?: 'hologram' | 'world'; lead?: number }): Promise<void>
+  show(subject: Subject, options?: ShowOptions): Promise<void>
+  /** Gets ready somebody who may come next, without showing anything */
+  preload(subject: Subject): Promise<void>
   /** Goes on to the world, or back to the hologram */
   go(phase: 'hologram' | 'world'): void
   /** 0 at the top of the page, 1 at the end of the content: moves the camera around the subject */

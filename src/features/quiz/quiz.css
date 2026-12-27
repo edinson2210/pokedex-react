@@ -1,0 +1,938 @@
+/* The game is the whole device: its screen is the stage, and the keys are in its lacquer */
+.quiz {
+  --light: var(--holo);
+  --rim: var(--holo);
+  --side: clamp(28px, 5vw, 84px);
+  /* Width of the words and the keys */
+  --col: clamp(420px, 41vw, 640px);
+  --key: 76px;
+  --act: 72px;
+  --step: 34px;
+  color: #fff;
+}
+html[data-stage] :is(.quiz-pad, .quiz-sheet) {
+  pointer-events: auto;
+}
+.quiz-notice {
+  padding-top: 120px;
+}
+.quiz .lid {
+  position: fixed;
+}
+.quiz-round {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / var(--col) minmax(0, 1fr);
+}
+/* Nothing to scroll to while playing. The credits are in the summary and in every other page. */
+.quiz:not([data-over]) ~ .credits {
+  display: none;
+}
+.quiz-view {
+  grid-area: 1 / 2 / -1 / 3;
+  margin: 24px 24px 24px 0;
+}
+
+/* Region and sound */
+.quiz-tools {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+}
+.quiz-tools .control {
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 16px;
+  background: #0a0e18;
+  color: #fff;
+  font-size: 18px;
+}
+.quiz-tools .icon {
+  width: 24px;
+  height: 24px;
+}
+.quiz-tools .control:hover {
+  background: #232a3c;
+}
+.quiz-place.is-short {
+  display: none;
+}
+
+/* Words */
+.quiz-words {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: 112px 0 40px var(--side);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.6);
+}
+.quiz h1:focus {
+  outline: none;
+}
+.quiz-round h1 {
+  font-size: min(6.3vw, 12vh, 100px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.quiz-round:not([data-told]) h1 {
+  animation: quiz-ask 0.5s var(--ease);
+}
+@keyframes quiz-ask {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.quiz-verdict {
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+/* It lands with its colours and its cry */
+.quiz-round[data-told] h1 {
+  margin: 6px 0 16px;
+  font-family: var(--font-world);
+  font-size: min(10.4vw, 21vh, 168px, calc(var(--col) / var(--letters) * 2.15));
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform-origin: 0 100%;
+  animation: quiz-name 0.42s 0.72s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+@keyframes quiz-name {
+  from {
+    opacity: 0;
+    transform: scale(1.5) translateY(0.1em);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.quiz-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  min-height: 56px;
+  font-size: 20px;
+  font-weight: 700;
+  animation: quiz-late 0.4s 1.15s both;
+}
+.quiz-facts .types li {
+  padding: 5px 16px;
+  border-radius: 22px;
+  font-size: 18px;
+}
+.quiz-facts a {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--light);
+  text-underline-offset: 6px;
+}
+@keyframes quiz-late {
+  from {
+    opacity: 0;
+  }
+}
+/* The words have to be read over any world */
+.quiz-round::before {
+  content: '';
+  position: absolute;
+  inset: 0 45% 0 0;
+  background: linear-gradient(90deg, rgb(4 6 12 / 0.78), rgb(4 6 12 / 0.52) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.quiz-round[data-told]::before {
+  opacity: 1;
+  transition-delay: 0.7s;
+}
+
+/* The lower half of the device. The step holds the lamps, as in the lid. */
+.quiz-pad {
+  --tab: 330px;
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  display: grid;
+  gap: 12px;
+  padding: 0 28px calc(26px + env(safe-area-inset-bottom)) var(--side);
+  view-transition-name: quiz-pad;
+}
+.quiz-pad::before,
+.quiz-pad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    var(--tab) 0,
+    calc(var(--tab) + var(--step)) var(--step),
+    calc(100% - 16px) var(--step),
+    100% calc(var(--step) + 16px),
+    100% 100%,
+    0 100%
+  );
+  background: var(--lacquer);
+}
+/* The light comes from above: the edge that looks up shines */
+.quiz-pad::before {
+  background: #e23a4b;
+}
+.quiz-pad::after {
+  inset: 3px 3px 0 0;
+}
+.quiz-lamps {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 46px;
+}
+.quiz-lamps i {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #5c0008;
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.35);
+  transition: background-color 0.3s;
+}
+.quiz-lamps i[data-look='now'] {
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--lacquer),
+    0 0 0 5px #fff;
+}
+.quiz-lamps i[data-look='right'] {
+  background: #58e58a;
+  box-shadow:
+    0 0 0 2px var(--lacquer-edge),
+    0 0 12px #58e58a;
+}
+/* Hollow: not only its colour tells it */
+.quiz-lamps i[data-look='missed'] {
+  background: var(--lacquer-edge);
+  box-shadow: inset 0 0 0 3px #ffd54a;
+}
+
+.quiz-keys {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.quiz-keys > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-height: 0;
+}
+.quiz-key,
+.quiz-clue,
+.quiz-next {
+  --edge: var(--lacquer-edge);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 var(--edge);
+  font-weight: 700;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.3s;
+}
+:is(.quiz-key, .quiz-clue, .quiz-next):not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+.quiz-pad :focus-visible {
+  outline-color: #fff;
+}
+.quiz-key {
+  height: var(--key);
+  margin-bottom: 5px;
+  background: var(--well);
+  color: #fff;
+  font-size: min(26px, calc((var(--col) - 90px) / 2 / var(--letters) * 1.5));
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.quiz-key span {
+  transition: opacity 0.25s;
+}
+/* The names light up with the silhouette */
+.quiz-keys > div:not([data-ready]) .quiz-key:not(:disabled) span {
+  opacity: 0.35;
+}
+.quiz-key kbd {
+  position: absolute;
+  left: 14px;
+  display: none;
+  color: var(--data-dim);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+}
+/* A seal over its corner, so that the name does not move */
+.quiz-key .icon {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #58e58a;
+  stroke-width: 3.6;
+  animation: quiz-seal 0.35s var(--ease);
+}
+@keyframes quiz-seal {
+  from {
+    transform: scale(0);
+  }
+}
+.quiz-key[data-look='right'] {
+  background: #e4f8ff;
+  color: var(--ink);
+  animation: quiz-lit 0.5s var(--ease);
+}
+@keyframes quiz-lit {
+  from {
+    background: #fff;
+    box-shadow:
+      0 5px 0 var(--edge),
+      0 0 0 10px rgb(228 248 255 / 0.55);
+  }
+}
+.quiz-key[data-look='missed'] {
+  box-shadow:
+    inset 0 0 0 3px #ffd54a,
+    0 5px 0 var(--edge);
+}
+.quiz-key[data-look='other'] {
+  color: #7f95a5;
+}
+
+.quiz-clues {
+  display: flex;
+  gap: 12px;
+}
+.quiz-clue,
+.quiz-type {
+  flex: 1 1 0;
+  height: var(--act);
+}
+.quiz-clue {
+  background: #8a000c;
+  font-size: 21px;
+  font-weight: 600;
+}
+.quiz-clue .icon {
+  width: 26px;
+  height: 26px;
+}
+.quiz-clue[data-playing] .icon {
+  animation: cry 0.5s var(--ease) infinite alternate;
+}
+.quiz-type {
+  display: flex;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.quiz-type span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  animation: quiz-late 0.25s;
+}
+.quiz-next {
+  height: var(--act);
+  background: #fff;
+  color: var(--ink);
+  font-size: 26px;
+  animation: quiz-late 0.2s;
+}
+.quiz-next .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.6;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1240px) {
+  .quiz-key kbd {
+    display: block;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .quiz-key:not(:disabled):hover {
+    background: #17364f;
+  }
+  .quiz-clue:hover {
+    background: #75000a;
+  }
+  .quiz-next:hover {
+    background: #d9f5ff;
+  }
+}
+
+/* An empty projector until the stage arrives. The canvas goes before the app in the page. */
+.quiz-flat {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--subject);
+  height: var(--subject);
+  transform: translate(var(--subject-left), var(--subject-top));
+  pointer-events: none;
+}
+.quiz-flat .stand-disc {
+  --light: var(--holo);
+  --rim: var(--holo);
+  bottom: -5%;
+}
+.quiz-flat.is-empty {
+  transition: opacity 0.35s linear;
+}
+.quiz-flat.is-empty .stand-disc {
+  animation: quiz-wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes quiz-wait {
+  from {
+    opacity: 0.35;
+  }
+}
+.stage-canvas[data-on] ~ #root .quiz-flat.is-empty {
+  opacity: 0;
+}
+
+/* Without 3D: the shape of the picture, and the line that leaves its colours behind */
+.quiz-flat:not(.is-empty) {
+  scale: 1.2;
+  transform-origin: calc(var(--subject-left) + 50%) calc(var(--subject-top) + 100%);
+}
+.quiz-flat > img,
+.quiz-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.quiz-flat > img {
+  visibility: hidden;
+}
+.quiz-shape {
+  background: var(--shape);
+  mask: center / contain no-repeat;
+}
+.quiz-flat:not([data-told]) .quiz-shape {
+  animation: quiz-late 0.5s;
+}
+.quiz-flat[data-told] > img {
+  visibility: visible;
+  animation: quiz-fill 1s linear both;
+}
+.quiz-flat[data-told] .quiz-shape {
+  animation: quiz-empty 1s linear both;
+}
+@keyframes quiz-fill {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes quiz-empty {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100%);
+  }
+}
+.quiz-lost {
+  position: absolute;
+  inset: auto 0 34%;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.quiz-line {
+  position: absolute;
+  inset: 0 -4%;
+  border-top: 3px solid #c9f1ff;
+  opacity: 0;
+}
+.quiz-flat[data-told] .quiz-line {
+  animation: quiz-line 1s linear both;
+}
+@keyframes quiz-line {
+  from {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+  96% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+.quiz-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  background:
+    radial-gradient(
+      60vmax 44vmax at var(--subject-x) 62%,
+      color-mix(in oklab, var(--light) 62%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in oklab, #060911 58%, var(--light)),
+      color-mix(in oklab, #060911 88%, var(--rim))
+    );
+  transition: opacity 0.9s var(--ease);
+}
+.quiz-round[data-flat][data-open] .quiz-backdrop {
+  opacity: 1;
+}
+
+.quiz .news {
+  bottom: 32px;
+}
+
+/* Which region */
+.quiz-sheet {
+  width: min(560px, 100%);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #081220;
+  color: var(--data);
+}
+.quiz-sheet::backdrop {
+  background: rgb(2 4 10 / 0.72);
+}
+.quiz-sheet > div {
+  padding: 20px 24px calc(28px + env(safe-area-inset-bottom));
+}
+.quiz-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.quiz-sheet h2 {
+  font-size: 28px;
+  font-weight: 700;
+}
+.quiz-sheet p {
+  margin-top: 4px;
+  font-size: 18px;
+}
+.quiz-regions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.quiz-regions > :first-child {
+  grid-column: 1 / -1;
+}
+.quiz-sheet .control {
+  min-height: 60px;
+  font-size: 20px;
+}
+.quiz-sheet header .control {
+  min-width: 60px;
+}
+
+/* How it went. The words and the pad stay where they were; the ten take the place of the stage. */
+.quiz-summary {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / var(--col) minmax(0, 1fr);
+  min-height: 100svh;
+}
+.quiz-summary .quiz-words {
+  position: sticky;
+  bottom: 160px;
+}
+.quiz-summary h1 {
+  font-size: min(5vw, 10vh, 84px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+.quiz-summary h1 b {
+  color: var(--holo);
+  font-size: 2.7em;
+  letter-spacing: -0.05em;
+}
+.quiz-summary .quiz-verdict {
+  margin-top: 26px;
+}
+.quiz-marks {
+  margin-top: 12px;
+  color: var(--data-dim);
+  font-size: 20px;
+  line-height: 1.5;
+}
+.quiz-marks b {
+  color: #fff;
+}
+.quiz-summary .quiz-pad {
+  position: sticky;
+  bottom: 0;
+}
+.quiz-ten {
+  --image: min(190px, (100vw - var(--col) - 48px) / 5 - 8px);
+  grid-area: 1 / 2 / -1 / 3;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 48px 0;
+  align-content: center;
+  padding: 90px 24px 40px;
+}
+.quiz-ten li {
+  animation: quiz-arrive 0.45s calc(0.1s + var(--i) * 55ms) var(--ease) both;
+}
+@keyframes quiz-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+.quiz-ten a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 12px;
+  text-align: center;
+}
+.quiz-name {
+  margin-top: 16px;
+  font-size: clamp(15px, var(--image) * 0.13, 21px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.quiz-missed {
+  color: #ffd54a;
+  font-size: clamp(15px, var(--image) * 0.12, 17px);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .quiz-ten a:hover img {
+    transform: translateY(-7px);
+  }
+}
+
+@media (max-width: 1139px) {
+  .quiz-ten {
+    --image: 108px;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 30px 0;
+  }
+}
+
+/* Upright: the screen over the keys. */
+@media (max-width: 899px) and (min-height: 501px), (max-width: 599px) {
+  .quiz {
+    --side: 16px;
+    --col: 100vw;
+    --key: clamp(56px, 8.4svh, 74px);
+    --act: clamp(56px, 8svh, 72px);
+    --step: 24px;
+  }
+  .quiz-round {
+    grid-template: 60px minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  }
+  .quiz-view {
+    grid-area: 2 / 1;
+    margin: 6px 8px 2px;
+  }
+  .quiz-round .quiz-words {
+    grid-area: 3 / 1;
+    padding: 0 var(--side) 16px;
+  }
+  .quiz-round:not([data-told]) .quiz-words {
+    text-align: center;
+  }
+  .quiz-round h1 {
+    font-size: min(8.1vw, 46px);
+    white-space: nowrap;
+  }
+  .quiz-round[data-told] h1 {
+    margin: 2px 0 8px;
+    font-size: min(86px, 12svh, calc((100vw - 32px) / var(--letters) * 2.2));
+  }
+  .quiz-verdict {
+    font-size: 22px;
+  }
+  .quiz-facts {
+    gap: 2px 14px;
+    font-size: 18px;
+  }
+  .quiz-facts .types li {
+    padding: 3px 13px;
+    font-size: 17px;
+  }
+  .quiz-round::before {
+    inset: 38% 0 0;
+    background: linear-gradient(0deg, rgb(4 6 12 / 0.9) 30%, rgb(4 6 12 / 0.62) 60%, transparent);
+  }
+  .quiz-pad {
+    --tab: 262px;
+    grid-area: 4 / 1;
+    gap: 10px;
+    padding-right: var(--side);
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .quiz-pad::before,
+  .quiz-pad::after {
+    clip-path: polygon(
+      0 0,
+      var(--tab) 0,
+      calc(var(--tab) + var(--step)) var(--step),
+      100% var(--step),
+      100% 100%,
+      0 100%
+    );
+  }
+  .quiz-pad::after {
+    inset: 3px 0 0;
+  }
+  .quiz-lamps {
+    gap: 10px;
+    height: 34px;
+  }
+  .quiz-lamps i {
+    width: 14px;
+    height: 14px;
+  }
+  .quiz-keys > div {
+    gap: 9px 10px;
+    overflow: clip;
+    overflow-clip-margin: 10px;
+  }
+  .quiz-key {
+    font-size: min(24px, calc((100vw - 74px) / 2 / var(--letters) * 1.55));
+  }
+  .quiz-key .icon {
+    top: -7px;
+    right: -6px;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+  }
+  /* The names have said it all: they leave their room to the world. Siguiente does not move. */
+  .quiz-keys {
+    transition: grid-template-rows 0.55s var(--ease);
+  }
+  .quiz-round[data-told] .quiz-keys[data-gone] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    margin-bottom: -10px;
+    transition:
+      grid-template-rows 0.55s var(--ease),
+      margin 0.55s var(--ease),
+      visibility 0s 0.55s;
+  }
+  .quiz-tools {
+    top: 2px;
+    right: 8px;
+    gap: 6px;
+  }
+  .quiz-tools .control {
+    padding: 0 13px;
+  }
+  .quiz .news {
+    top: 70px;
+    bottom: auto;
+  }
+  .quiz-place:has(+ .is-short) {
+    display: none;
+  }
+  .quiz-place.is-short {
+    display: inline;
+  }
+
+  .quiz-sheet {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: 14px 14px 0 0;
+    transition: transform 0.24s var(--ease);
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
+  .quiz-sheet > div {
+    padding-inline: 16px;
+  }
+  .quiz-sheet h2 {
+    font-size: 24px;
+  }
+  .quiz-regions {
+    gap: 8px;
+  }
+
+  .quiz-summary {
+    grid-template: auto 1fr auto / minmax(0, 1fr);
+  }
+  .quiz-summary .quiz-words {
+    position: static;
+    grid-area: 1 / 1;
+    padding: 92px 16px 8px;
+  }
+  .quiz-summary h1 {
+    font-size: 48px;
+  }
+  .quiz-summary .quiz-verdict {
+    margin-top: 18px;
+    font-size: 24px;
+  }
+  .quiz-marks {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+  .quiz-ten {
+    --image: min(150px, 27vw);
+    grid-area: 2 / 1;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--image) + 6px), 1fr));
+    gap: 24px 0;
+    align-content: start;
+    padding: 20px 8px 36px;
+  }
+  .quiz-name {
+    font-size: 17px;
+  }
+  .quiz-missed {
+    font-size: 16px;
+  }
+  .quiz-summary .quiz-pad {
+    grid-area: 3 / 1;
+  }
+}
+
+@media (max-width: 359px) {
+  .quiz-ten {
+    --image: 120px;
+  }
+}
+
+/* A phone on its side: beside each other, with less air */
+@media (max-height: 500px) and (min-width: 600px) {
+  .quiz {
+    --side: max(16px, env(safe-area-inset-left));
+    --col: 49vw;
+    --key: 56px;
+    --act: 56px;
+    --step: 20px;
+  }
+  .quiz-view {
+    margin: 4px 8px 4px 0;
+  }
+  .quiz-words {
+    padding: 62px 0 10px var(--side);
+  }
+  .quiz-round h1 {
+    font-size: min(4.4vw, 40px);
+    white-space: nowrap;
+  }
+  .quiz-verdict {
+    font-size: 18px;
+  }
+  .quiz-round[data-told] h1 {
+    margin: 0;
+    font-size: min(58px, calc(var(--col) / var(--letters) * 2));
+  }
+  .quiz-facts {
+    display: none;
+  }
+  .quiz-pad {
+    --tab: 236px;
+    gap: 6px;
+    padding: 0 14px 10px var(--side);
+  }
+  .quiz-lamps {
+    gap: 9px;
+    height: 26px;
+  }
+  .quiz-lamps i {
+    width: 12px;
+    height: 12px;
+  }
+  .quiz-keys > div {
+    gap: 4px 10px;
+  }
+  .quiz-key {
+    font-size: min(21px, calc((var(--col) - 70px) / 2 / var(--letters) * 1.5));
+  }
+  .quiz-tools {
+    top: 4px;
+  }
+  .quiz .news {
+    top: auto;
+    bottom: 12px;
+  }
+  .quiz-summary .quiz-words {
+    bottom: 100px;
+  }
+  .quiz-summary h1 {
+    font-size: 34px;
+    white-space: nowrap;
+  }
+  .quiz-summary .quiz-verdict {
+    margin-top: 12px;
+  }
+  .quiz-marks {
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .quiz-ten {
+    --image: 104px;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 24px 0;
+    padding: 74px 12px 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz *,
+  .quiz ::before,
+  .quiz ::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

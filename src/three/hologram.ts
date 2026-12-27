@@ -1,5 +1,5 @@
-import { Color } from 'three'
-import type { MeshStandardMaterial } from 'three'
+import { Color, Vector2 } from 'three'
+import type { MeshStandardMaterial, Texture } from 'three'
 import { time } from './worlds/kit'
 
 /** What the hologram shader of one subject reads, shared by all its materials */
@@ -11,6 +11,14 @@ export interface HologramUniforms {
   /** How much of it the projector has drawn, 0 to 1 */
   uShow: { value: number }
   uTint: { value: Color }
+  /** 0: it can be recognised. 1: only its shape. 2: that shape as a mask, for `uMask`. */
+  uVeil: { value: number }
+  /** Where its shape is on screen, to find its outline: nothing inside it can be told apart */
+  uMask: { value: Texture | null }
+  /** Size of the drawing, in pixels */
+  uScreen: { value: Vector2 }
+  /** Its feet and its top on screen, in pixels from the bottom */
+  uSpan: { value: Vector2 }
 }
 
 export const hologramUniforms = (): HologramUniforms => ({
@@ -18,6 +26,10 @@ export const hologramUniforms = (): HologramUniforms => ({
   uSweep: { value: -9 },
   uShow: { value: 0 },
   uTint: { value: new Color('#3cc8ff') },
+  uVeil: { value: 0 },
+  uMask: { value: null },
+  uScreen: { value: new Vector2(1, 1) },
+  uSpan: { value: new Vector2(0, 1) },
 })
 
 /** `fire` paints the grey masks of flames; `picture` is flat, so its hologram needs its own glow */
@@ -29,6 +41,25 @@ const FIRE = `float heat=smoothstep(.05,.95,diffuseColor.r);
   heat=clamp(heat*.75+lick*.3,0.,1.);
   vec3 fire=mix(vec3(.72,.07,.004),mix(vec3(.95,.26,.01),vec3(1.2,.72,.16),smoothstep(.5,1.,heat)),smoothstep(0.,.5,heat));
   diffuseColor.rgb=fire*.2;`
+
+/**
+ * The shape of somebody in disguise. Everything comes from the position on screen and nothing from
+ * the surface, or the arms, the eyes and the mouth would draw themselves over the body.
+ */
+const VEIL = `if(uVeil>1.5){gl_FragColor=vec4(1.);return;}
+  vec2 at=gl_FragCoord.xy/uScreen;
+  float near=0.,far=0.;
+  for(int i=0;i<12;i++){
+    float a=float(i)*.5236;
+    vec2 d=vec2(cos(a)*uScreen.y/uScreen.x,sin(a));
+    near+=texture2D(uMask,at+d*.0045).r;
+    far+=texture2D(uMask,at+d*.017).r;
+  }
+  float rim=1.-near/12.,glow=1.-far/12.;
+  float up=clamp((gl_FragCoord.y-uSpan.x)/max(uSpan.y-uSpan.x,1.),0.,1.);
+  float rows=.9+.1*sin(gl_FragCoord.y/uScreen.y*620.-time*5.);
+  hc=(uTint*mix(.62,.36,up)+uTint*glow*.55+(uTint+.25)*smoothstep(.12,.62,rim)*1.5+uTint*(1.-uShow)*1.4)*rows;
+  ha=1.;`
 
 /** Adds the hologram to a standard material. It costs nothing visible once `uOn` is 0. */
 export function addHologram(
@@ -54,7 +85,7 @@ export function addHologram(
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 hW;uniform float uOn,uSweep,uShow,time;uniform vec3 uTint;',
+        '#include <common>\nvarying vec3 hW;uniform float uOn,uSweep,uShow,uVeil,time;uniform vec3 uTint;uniform vec2 uScreen,uSpan;uniform sampler2D uMask;',
       )
       .replace('#include <map_fragment>', `#include <map_fragment>\n${fire ? FIRE : ''}`)
       .replace(
@@ -72,8 +103,13 @@ export function addHologram(
           float lum=dot(gl_FragColor.rgb,vec3(.3,.59,.11));
           float line=.72+.28*sin(hW.y*190.-time*6.);
           vec3 hc=(mix(uTint*(lum*1.7+${surface === 'picture' ? '.34' : '.05'}),gl_FragColor.rgb,.4)+uTint*(fr*1.5+(1.-uShow)*.9))*line;
+          float ha=clamp(.5+fr*.5+lum*.3,0.,1.)*line;
+          if(uVeil>0.){
+            if(k>.5&&diffuseColor.a<.35)discard;
+            ${VEIL}
+          }
           gl_FragColor.rgb=mix(gl_FragColor.rgb,hc,k);
-          gl_FragColor.a=mix(gl_FragColor.a,clamp(.5+fr*.5+lum*.3,0.,1.)*line,k);
+          gl_FragColor.a=mix(gl_FragColor.a,ha,k);
           gl_FragColor.rgb+=uTint*3.*(1.-smoothstep(0.,.035,abs(hW.y-uSweep)));
         }`,
       )

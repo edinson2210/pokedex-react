@@ -78,6 +78,64 @@
   line-height: 24px;
 }
 
+/* The door of the game: a small screen of the device with somebody in the dark */
+.dex-game {
+  position: relative;
+  min-height: 46px;
+  padding: 0 16px 0 6px;
+}
+.dex-secret {
+  position: relative;
+  width: 40px;
+  height: 36px;
+  border-radius: 4px;
+  background:
+    radial-gradient(closest-side, var(--holo) 58%, rgb(60 200 255 / 0.25) 62% 100%, transparent) 50%
+      92% / 32px 9px no-repeat,
+    linear-gradient(0deg, rgb(60 200 255 / 0.42), rgb(60 200 255 / 0.06)) #03101c;
+}
+/* Two ears and a round head: anybody, and somebody */
+.dex-secret::before {
+  content: '';
+  position: absolute;
+  inset: 4px 9px 6px;
+  background: linear-gradient(0deg, #6fd6ff, #2a93c4);
+  clip-path: path(
+    'M1 0C4 1 6 4 7 8c2.600-.7 5.400-.7 8 0 1-4 3-7 6-8 .8 5-.4 9-3 11.500 1.600 2 2.300 4.500 2 7.500-.4 4-3 7-9 7s-8.600-3-9-7c-.3-3 .4-5.500 2-7.500C1.400 9 .2 5 1 0Z'
+  );
+}
+.dex-game-short {
+  display: none;
+}
+@media (max-width: 1239px) {
+  .dex-game-name {
+    display: none;
+  }
+  .dex-game-short {
+    display: inline;
+  }
+}
+/* On phones it takes the place of the lamps, over the search */
+@media (max-width: 899px) {
+  .dex-game {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    min-height: 46px;
+  }
+  .device:has(.dex-game) .device-lamps {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .dex-game {
+    padding: 0 5px;
+  }
+  .dex-game-short {
+    display: none;
+  }
+}
+
 /* What is filtering, in the strip under the lacquer */
 .dex-active {
   flex: 1;

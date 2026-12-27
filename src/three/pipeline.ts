@@ -8,12 +8,19 @@ import {
   Vector3,
   WebGLRenderTarget,
 } from 'three'
-import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import type { PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import type { Quality } from './types'
 import { NOISE, time } from './worlds/kit'
+
+/** Layer of what `drawMask` draws */
+export const MASKED = 1
+const half = (width: number, height: number): [number, number] => [
+  Math.max(1, Math.ceil(width / 2)),
+  Math.max(1, Math.ceil(height / 2)),
+]
 
 export interface Opening {
   projector: Scene
@@ -36,6 +43,7 @@ export class Pipeline {
   private readonly main: WebGLRenderTarget
   private second: WebGLRenderTarget | null = null
   private mixed: WebGLRenderTarget | null = null
+  private mask: WebGLRenderTarget | null = null
   private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.3, 0.5, 1)
   private readonly output = new OutputPass()
   private readonly quad: FullScreenQuad
@@ -94,6 +102,7 @@ export class Pipeline {
     this.main.setSize(width, height)
     this.second?.setSize(width, height)
     this.mixed?.setSize(width, height)
+    this.mask?.setSize(...half(width, height))
     this.bloom.setSize(width, height)
   }
 
@@ -139,6 +148,23 @@ export class Pipeline {
     this.finish(mixed, bloom)
   }
 
+  /**
+   * Draws only what is in the layer MASKED, smaller, for its own shader to read. The lights of the
+   * scene have to be in that layer too, or every material would need another program.
+   */
+  drawMask(scene: Scene, camera: PerspectiveCamera): Texture {
+    const { renderer, main } = this
+    this.mask ??= new WebGLRenderTarget(...half(main.width, main.height))
+    const { mask: layers } = camera.layers
+    const { autoUpdate } = renderer.shadowMap
+    camera.layers.set(MASKED)
+    renderer.shadowMap.autoUpdate = false
+    this.render(scene, camera, this.mask)
+    renderer.shadowMap.autoUpdate = autoUpdate
+    camera.layers.mask = layers
+    return this.mask.texture
+  }
+
   /** Gives back the memory that only an opening needs */
   rest(): void {
     this.second?.dispose()
@@ -148,6 +174,7 @@ export class Pipeline {
 
   dispose(): void {
     this.rest()
+    this.mask?.dispose()
     this.main.dispose()
     this.bloom.dispose()
     this.output.dispose()

@@ -1,6 +1,6 @@
 // The one 3D stage of the app and its canvas, which outlive the page that uses them. React only
 // reads its state: the canvas lives behind the page, out of the tree.
-import type { Phase, Stage, Subject } from '../../three/types'
+import type { Phase, ShowOptions, Stage, Subject } from '../../three/types'
 import type { Placement } from './placement'
 
 export interface HostState {
@@ -22,6 +22,9 @@ const AFTER_TRANSITION = 420
 /** The last subject leaves an already folded projector */
 const LEAVES_IN = 320
 
+/** lead: seconds for the picture of the list to go into the projector */
+type Shown = ShowOptions & { stopAt: 'hologram' | 'world' }
+
 let state: HostState = { status: 'starting', shown: null, phase: 'loading' }
 const listeners = new Set<() => void>()
 function update(next: Partial<HostState>) {
@@ -37,12 +40,7 @@ let covered = false
 let foldedAt = 0
 let timer = 0
 let revealTimer = 0
-let last: {
-  name: string
-  subject: Subject
-  stopAt: 'hologram' | 'world'
-  lead: number
-} | null = null
+let last: ({ name: string; subject: Subject } & Shown) | null = null
 let placement: Placement = { x: 0, y: 0, zoom: 1 }
 let progress = 0
 
@@ -91,8 +89,8 @@ function reveal(delay: number) {
 
 function project() {
   if (!stage || !last) return
-  const { name, subject, stopAt, lead } = last
-  void stage.show(subject, { stopAt, lead })
+  const { name, subject, ...options } = last
+  void stage.show(subject, options)
   update({ shown: name })
   refreshPause()
 }
@@ -133,10 +131,14 @@ export const stageHost = {
     timer = window.setTimeout(() => stage?.pause(true), FOLDS_IN)
   },
 
-  /** lead: seconds for the picture of the list to go into the projector */
-  show(name: string, subject: Subject, stopAt: 'hologram' | 'world', lead: number) {
-    last = { name, subject, stopAt, lead }
+  show(name: string, subject: Subject, options: Shown) {
+    last = { name, subject, ...options }
     project()
+  },
+
+  /** Somebody who may come next. It is only to save time, so it never fails. */
+  preload(subject: Subject) {
+    if (inside) stage?.preload(subject).catch(() => {})
   },
 
   go(stopAt: 'hologram' | 'world') {
