@@ -285,11 +285,11 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
         type="button"
         className="round poke-sound"
         aria-pressed={audible}
-        aria-label="Sonido automático"
-        title={audible ? 'Silenciar' : 'Activar el sonido'}
+        aria-label="Hablar al entrar"
+        title={audible ? 'Que no hable al entrar' : 'Que hable al entrar'}
         onClick={() => sound.set(!audible)}
       >
-        <Icon name={audible ? 'sound' : 'muted'} />
+        <Icon name={audible ? 'talk' : 'hush'} />
       </button>
 
       <main id="contenido">

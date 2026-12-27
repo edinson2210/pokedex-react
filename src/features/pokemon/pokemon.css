@@ -567,6 +567,13 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   right: 16px;
   z-index: 4;
 }
+/* On phones the corner has the controls of the subject, and the news come under them */
+@media (max-width: 899px) and (min-height: 501px) {
+  .poke .poke-sound {
+    top: 132px;
+    right: 12px;
+  }
+}
 /* Being on is the usual: it does not call for attention */
 .poke .poke-sound[aria-pressed='true'] {
   background: #0a0e18;

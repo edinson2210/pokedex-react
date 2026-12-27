@@ -93,6 +93,32 @@ const PARTS = {
     )
     await app.press('[aria-label="Escuchar su grito"]')
     await app.says(['cry'])
+    for (const [width, height] of [
+      [412, 890],
+      [360, 740],
+      [320, 640],
+      [768, 1024],
+      [890, 412],
+      [740, 360],
+      [1440, 860],
+    ]) {
+      await app.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: width < 900,
+      })
+      await app.wait(500)
+      const under = await app.evaluate(`(() => {
+        const mine = document.querySelector('.poke-sound').getBoundingClientRect()
+        return [...document.querySelectorAll('.poke a, .poke button, .news[data-on]')].filter((one) => {
+          const box = one.getBoundingClientRect()
+          return !one.matches('.poke-sound') && box.width && Math.min(box.right, mine.right) - Math.max(box.left, mine.left) > 0 &&
+            Math.min(box.bottom, mine.bottom) - Math.max(box.top, mine.top) > 0
+        }).map((one) => one.className || one.textContent)
+      })()`)
+      same(under, [], `The switch is over others at ${width} x ${height}`)
+    }
     const box = await app.evaluate(
       `(() => { const b = document.querySelector('.poke-sound').getBoundingClientRect(); return [b.width, b.height, innerWidth - b.right] })()`,
     )
