@@ -10,6 +10,7 @@ import { Document } from '@gltf-transform/core'
 import { EXTTextureWebP } from '@gltf-transform/extensions'
 import sharp from 'sharp'
 import { compress, readGlb, writeGlb } from '../models/glb.mjs'
+import { moveNamed, turnNamed } from '../models/pose.mjs'
 
 const linear = (hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16))
 export const clamp = (t) => Math.min(1, Math.max(0, t))
@@ -111,6 +112,20 @@ function partsOf(document) {
   return parts
 }
 
+/** pose: { turn: { bone: [x, y, z] degrees }, move: { bone: [x, y, z] }, scale: { bone: n } } */
+function setPose(document, { turn, move, scale }) {
+  if (turn) turnNamed(document, turn)
+  if (move) moveNamed(document, move)
+  for (const [name, by] of Object.entries(scale ?? {})) {
+    const bone = document
+      .getRoot()
+      .listNodes()
+      .find((one) => one.getName() === name)
+    if (!bone) throw new Error(`It has no bone ${name}`)
+    bone.setScale(bone.getScale().map((one, axis) => one * (Array.isArray(by) ? by[axis] : by)))
+  }
+}
+
 /** Heights of the model instead of the units of the file */
 function measure(parts) {
   const all = parts.flatMap(({ at }) => at)
@@ -122,7 +137,53 @@ function measure(parts) {
   }
   const tall = high.y - low.y
   const from = new Vector3((low.x + high.x) / 2, low.y, (low.z + high.z) / 2)
-  for (const p of all) p.sub(from).divideScalar(tall)
+  const ruler = (p) => p.sub(from).divideScalar(tall)
+  all.forEach(ruler)
+  return ruler
+}
+
+/** Leaves out the triangles that are whole where `gone` says */
+function cut(part, gone) {
+  const out = part.at.map(gone)
+  part.index = part.index.filter((_, n) => {
+    const first = n - (n % 3)
+    return ![0, 1, 2].every((k) => out[part.index[first + k]])
+  })
+}
+
+/**
+ * Coordinates of our own, for parts that use the same piece of texture in several places: each
+ * triangle goes to one of six squares, by the side it looks to.
+ */
+function unwrap(part) {
+  const low = new Vector3(Infinity, Infinity, Infinity)
+  const high = low.clone().negate()
+  for (const p of part.at) {
+    low.min(p)
+    high.max(p)
+  }
+  const wide = Math.max(...high.clone().sub(low).toArray())
+  const made = new Map()
+  const old = { ...part }
+  const lists = ['at', 'normal', 'posed', 'turned'].filter((name) => part[name])
+  for (const name of [...lists, 'uv']) part[name] = []
+  part.index = old.index.map((n, k) => {
+    const first = k - (k % 3)
+    const [a, b, c] = [0, 1, 2].map((i) => old.at[old.index[first + i]])
+    const face = b.clone().sub(a).cross(c.clone().sub(a)).toArray()
+    const axis = face.reduce((best, one, i) => (Math.abs(one) > Math.abs(face[best]) ? i : best), 0)
+    const side = axis * 2 + (face[axis] > 0 ? 0 : 1)
+    const key = `${n} ${side}`
+    if (!made.has(key)) {
+      made.set(key, part.at.length)
+      for (const name of lists) part[name].push(old[name][n].clone())
+      const flat = old.at[n].clone().sub(low).divideScalar(wide).toArray()
+      flat.splice(axis, 1)
+      const [u, v] = flat.map((one) => 0.02 + one * 0.96)
+      part.uv.push([((side % 3) + u) / 3, (Math.floor(side / 3) + v) / 2])
+    }
+    return made.get(key)
+  })
 }
 
 /** Its texture, `size` pixels a side, with the colours stretched a little over the edges */
@@ -175,9 +236,19 @@ async function texture(part, recipe, size) {
 }
 
 export async function paint(recipe, file) {
-  let parts = partsOf(await readGlb(file))
-  measure(parts)
+  const source = await readGlb(file)
+  let parts = partsOf(source)
+  const ruler = measure(parts)
+  if (recipe.pose) {
+    setPose(source, recipe.pose)
+    for (const [n, { at, normal }] of partsOf(source).entries()) {
+      for (const p of at) ruler(p)
+      Object.assign(parts[n], { posed: at, turned: normal })
+    }
+  }
   parts = parts.filter((part) => !recipe.drop?.(part))
+  if (recipe.cut) for (const part of parts) cut(part, (p) => recipe.cut(part, p))
+  parts = parts.filter(({ index }) => index.length > 0)
   const document = new Document()
   document.createExtension(EXTTextureWebP).setRequired(true)
   const buffer = document.createBuffer()
@@ -186,14 +257,31 @@ export async function paint(recipe, file) {
     document.createAccessor().setBuffer(buffer).setType(type).setArray(array)
   for (const [n, part] of parts.entries()) {
     // Painted where it was, moved afterwards: a recipe measures only one shape
+    if (recipe.unwrap?.(part)) unwrap(part)
     const image = await texture(part, recipe, recipe.size?.(part) ?? 512)
+    if (part.posed) Object.assign(part, { at: part.posed, normal: part.turned })
     if (recipe.move) for (const p of part.at) recipe.move(part, p)
+    // What a move has stretched between two places, it tears
+    if (recipe.tear) {
+      part.index = part.index.filter((_, k) => {
+        const [a, b, c] = [0, 1, 2].map((i) => part.at[part.index[k - (k % 3) + i]])
+        const longest = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a))
+        return longest < recipe.tear
+      })
+      if (part.index.length === 0) continue
+    }
     const name = `${part.material}-${n}`
     const material = document
       .createMaterial(name)
       .setRoughnessFactor(0.8)
       .setMetallicFactor(0)
       .setBaseColorTexture(document.createTexture(name).setMimeType('image/webp').setImage(image))
+    if (recipe.glow?.(part)) {
+      material
+        .setEmissiveTexture(material.getBaseColorTexture())
+        .setEmissiveFactor([0.75, 0.75, 0.75])
+        .setBaseColorFactor([0.3, 0.3, 0.3, 1])
+    }
     const flat = (list) => new Float32Array(list.flatMap((p) => p.toArray()))
     mesh.addPrimitive(
       document
