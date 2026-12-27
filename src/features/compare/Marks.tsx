@@ -8,6 +8,8 @@ import { length } from './words'
 const LOST = 30
 /** Pixels between a body and its measure */
 const APART = { side: 7, under: 16 }
+/** Half of the ends of a line, and pixels between it and a number that is not on it */
+const LINE = { half: 9, apart: 6 }
 /** Of the way of the camera: from here on the big one is in the picture, and can be told */
 const SEEN = 0.66
 /** The number of a measure never touches the edge */
@@ -75,6 +77,10 @@ export function Marks({ pair, watch, view, onClose, onFar, onFind }: MarksProps)
       const width = document.documentElement.clientWidth
       const own = element.firstElementChild as HTMLElement
       if (!box) return show(element, false)
+      own.style.transform = ''
+      // For the checks: what no number may cover
+      const body = [box.left, box.top, box.right, box.bottom].map(Math.round).join()
+      if (element.dataset.body !== body) element.dataset.body = body
       const size = long ? box.right - box.left : box.bottom - box.top
       // Whoever does not fit in the picture is measured when it does
       const whole = long
@@ -101,7 +107,22 @@ export function Marks({ pair, watch, view, onClose, onFar, onFind }: MarksProps)
       element.style.height = `${size.toFixed(1)}px`
       const half = own.offsetWidth / 2
       const x = side < 0 ? box.left - APART.side - half : box.right + APART.side + half
-      move(element, clamp(x, EDGE + half, width - EDGE - half), box.top)
+      const inside = clamp(x, EDGE + half, width - EDGE - half)
+      if (Math.abs(inside - x) < 1) return move(element, x, box.top)
+
+      // There is no room beside the body for the number: only the line stays there
+      const reach = APART.side + LINE.half
+      const line = clamp(
+        side < 0 ? box.left - reach : box.right + reach,
+        LINE.half + 2,
+        width - LINE.half - 2,
+      )
+      const tall = own.offsetHeight
+      const over = box.top - LINE.apart - tall >= free.top - EDGE
+      const away = (size + tall) / 2 + LINE.apart
+      const across = clamp(line, EDGE + half, width - EDGE - half) - line
+      own.style.transform = `translate(calc(-50% + ${across.toFixed(1)}px), calc(-50% + ${(over ? -away : away).toFixed(1)}px))`
+      move(element, line, box.top)
     }
 
     return watch((sight) => {

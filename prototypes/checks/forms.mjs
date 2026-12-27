@@ -347,13 +347,14 @@ const PARTS = {
         const box = (one) => one.getBoundingClientRect()
         const buttons = [...document.querySelectorAll('.dock :is(a, button)')].map(box)
         const words = [...document.querySelectorAll('.lid a, .poke h1 span, .poke-genus, .poke-form, .poke-info li, .rail button, .poke-size dd')].map(box)
+        const doors = [...document.querySelectorAll('.poke-compare')].map(box)
         const out = (one) => one.left < 0 || one.top < 0 || one.right > innerWidth || one.bottom > innerHeight
         const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
         return {
           buttons: buttons.length,
-          out: [...buttons, ...words].filter(out).length,
-          small: buttons.filter((one) => one.height < 40).length,
-          touching: buttons.filter((one) => words.some((word) => touch(one, word))).length,
+          out: [...buttons, ...doors, ...words].filter(out).length,
+          small: buttons.filter((one) => one.height < 40).length + doors.filter((one) => one.width < 44 || one.height < 44).length,
+          touching: [...buttons, ...doors].filter((one) => words.some((word) => touch(one, word))).length,
         }
       })()`)
       check(wrong.buttons >= 6, `There are only ${wrong.buttons} buttons ${at}`)

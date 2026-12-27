@@ -21,9 +21,10 @@ Teams of six in 3D, for the owner's children. Third of the extras. Branch `feat/
 ## Tasks
 
 - [x] T1 (S1, S2) The team builder. Worker.
-- [ ] T2 Two defects seen by the parent: the measure of the small one covers it in the comparator (Pikachu with Snorlax), and the "Comparar" button treads on the header and the name with the phone lying down. Worker.
+- [x] T2 Two defects seen by the parent: the measure of the small one covers it in the comparator (Pikachu with Snorlax), and the "Comparar" button treads on the header and the name with the phone lying down. Worker.
 
 ## Log
 
 - **L1** (owner) "Si a ambas cosas por favor. Gracias", to publishing the comparator and to the proposal of S1.
 - **L2** T1 took 44 minutes with the new limits. Checked by the parent on sheets, tsc, lint, 531 tests and reading the storage; by the worker: build and the checks `teams`, `compare`, `forms`, `quiz`. Limits: on upright phones Charizard covers part of the face of Venusaur, and the cloud of a gigamax may cover somebody behind.
+- **L3** (owner) "Si. Puedes publicarlo." T2 checked by the parent on a sheet before and after, tsc, lint, 531 tests and build; by the worker: the whole `compare` check and `low` of `forms`.

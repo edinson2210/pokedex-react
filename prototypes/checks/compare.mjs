@@ -293,6 +293,44 @@ const PARTS = {
     }
   },
 
+  /** A number never covers the body that it measures, nor the other number */
+  async labels(page) {
+    await page.calm(true)
+    for (const [width, height] of [
+      [412, 890],
+      [890, 412],
+    ]) {
+      await page.size(width, height, true)
+      for (const pair of [
+        ['pikachu', 'snorlax'],
+        ['munchlax', 'snorlax'],
+        ['eevee', 'lucario'],
+      ]) {
+        for (const [a, b] of [pair, pair.toReversed()]) {
+          await page.pair(a, b)
+          await page.arrived()
+          const at = `${a} and ${b} at ${width} x ${height}`
+          const [first, second] = await page.evaluate(
+            `[...document.querySelectorAll('.cmp-rule[data-on]')].map((one) => {
+              const { left, top, right, bottom } = one.firstElementChild.getBoundingClientRect()
+              return { label: [left, top, right, bottom], body: one.dataset.body.split(',').map(Number) }
+            })`,
+          )
+          check(first && second, `Not both are measured: ${at}`)
+          const touch = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]
+          for (const { label, body } of [first, second]) {
+            check(!touch(label, body), `A number covers its body: ${at}, ${label} on ${body}`)
+            const inside = label[0] >= 0 && label[1] >= 0 && label[2] <= width && label[3] <= height
+            check(inside, `A number is cut: ${at}, ${label}`)
+          }
+          check(!touch(first.label, second.label), `One number covers the other: ${at}`)
+        }
+      }
+    }
+    await page.size(1440, 860)
+    await page.calm(false)
+  },
+
   /** From the small one to the giant, back, and half way */
   async travel(page) {
     await page.pair('pikachu', 'charizard-gmax')
