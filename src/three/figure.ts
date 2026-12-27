@@ -34,6 +34,16 @@ export function sceneSize(metres: number, wide: number, high: number, giant = fa
   return Math.min(3.3, Math.max(1.4, 2.12 + 0.63 * known) * stretch)
 }
 
+/** Share of its height that the water may cover of anybody */
+const COVERED = 0.2
+
+/**
+ * Metres of somebody under the water of its world. Worlds say how deep a tall one stands, and that
+ * would drown whoever is flat: Kyogre is 0.7 m high here.
+ */
+export const sunk = (deepest: number, height: number, share = COVERED): number =>
+  Math.min(deepest, height * share)
+
 /** The projector has a fixed width, so there every subject is fitted to it */
 export const projectorScale = (f: Pick<Figure, 'height' | 'wide'>): number =>
   Math.min(2.2 / f.height, 3 / f.wide)

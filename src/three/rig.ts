@@ -28,7 +28,7 @@ const EYE = 0.55
  * Share of the picture, from top to bottom, for somebody seen from the ground. On narrow screens
  * the words of the page take the other half.
  */
-const RISEN = { narrow: 0.51, wide: 0.93 }
+const RISEN = { narrow: 0.51, wide: 0.93, room: 0.88 }
 /** Pixels to the side after which a finger is turning the subject, and may also tilt it */
 const SIDEWAYS = 8
 const { clamp, damp, lerp, smoothstep } = MathUtils
@@ -80,7 +80,7 @@ export class Rig {
   private scrolled = 0
   private scrollGoal = 0
   private readonly place = { x: 0, y: 0, zoom: 1 }
-  private placeGoal = { x: 0, y: 0, zoom: 1 }
+  private placeGoal: { x: number; y: number; zoom: number; room?: number } = { x: 0, y: 0, zoom: 1 }
   private fresh = true
   private readonly touchAction: string
 
@@ -100,7 +100,7 @@ export class Rig {
     this.scrollGoal = clamp(Number.isFinite(progress) ? progress : 0, 0, 1)
   }
 
-  frame(place: { x: number; y: number; zoom: number }): void {
+  frame(place: { x: number; y: number; zoom: number; room?: number }): void {
     this.placeGoal = { ...place, zoom: Math.max(0.1, place.zoom) }
   }
 
@@ -126,14 +126,18 @@ export class Rig {
     // Narrow screens get a wider lens, as in the approved look
     camera.fov = lerp(44, 32, smoothstep(aspect, 0.75, 1.25)) + shot.lens
     const slope = Math.tan(MathUtils.degToRad(camera.fov / 2))
+    // Its own space, or the whole window
+    const { room = aspect } = placeGoal
     // `wide` counts half of its depth: the near side of the subject looks bigger
-    const across = (shot.wide * 0.5) / (slope * aspect) + shot.wide * 0.25
+    const across = (shot.wide * 0.5) / (slope * room) + shot.wide * 0.25
     const fit = Math.max(across, (shot.high * 0.56) / slope)
     const s = this.scrolled
     let distance = Math.max(shot.distance, Math.min(fit, 11))
     let { y, elevation: from } = shot
     if (shot.rise > 0) {
-      const share = lerp(RISEN.narrow, RISEN.wide, smoothstep(aspect, 0.75, 1.25))
+      const share = placeGoal.room
+        ? RISEN.room
+        : lerp(RISEN.narrow, RISEN.wide, smoothstep(aspect, 0.75, 1.25))
       const near = Math.max(shot.distance, Math.min(across, 20))
       const { away, tilt } = standUnder(shot, camera.fov * share, near, 24)
       distance = lerp(distance, away / Math.cos(tilt), shot.rise)

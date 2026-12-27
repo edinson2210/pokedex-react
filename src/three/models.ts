@@ -3,6 +3,7 @@ import {
   Box3,
   BufferAttribute,
   Group,
+  LoadingManager,
   Material,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -12,6 +13,7 @@ import {
 import type { BufferGeometry } from 'three'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { patiently } from '../data/patience'
 import type { ModelEntry } from '../data/types'
 import { createClouds, crownOf } from './clouds'
 import { isMesh, sceneSize } from './figure'
@@ -34,10 +36,16 @@ export interface ModelLoader {
 
 export function createModelLoader(quality: Quality = 'high'): ModelLoader {
   const draco = new DRACOLoader().setDecoderPath('/draco/')
-  const loader = new GLTFLoader().setDRACOLoader(draco)
   return {
     async load(subject, entry) {
-      const file = await loader.loadAsync(versioned(entry))
+      // Its own manager: stopping one must not stop the others, and without stopping it the next
+      // try would join the request that is stuck
+      const manager = new LoadingManager()
+      const loader = new GLTFLoader(manager).setDRACOLoader(draco)
+      const file = await patiently(
+        (alive) => loader.loadAsync(versioned(entry), alive),
+        () => manager.abort(),
+      )
       const body = file.scene
       const mixer = new AnimationMixer(body)
       const clip = file.animations.find((a) => a.name === entry.clip)

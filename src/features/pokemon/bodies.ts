@@ -52,6 +52,18 @@ export const FLOATING: ReadonlySet<string> = new Set([
 
 export const floats = (slug: string) => FLOATING.has(slug)
 
+/**
+ * Share of their height under the water, for those whose face is so low that the usual one covers
+ * it. By number of PokeAPI, of the species or of the form.
+ */
+export const DRAUGHTS: Readonly<Record<number, number>> = {
+  // Finizen and Palafin: their eyes and their smile are in the lower third
+  963: 0.04,
+  964: 0.04,
+}
+
+export const draughtOf = (id: number): number | undefined => DRAUGHTS[id]
+
 /** Radians for the models whose best side is not the front. A positive one goes against the clock, seen from above. */
 export const TURNS: Readonly<Record<string, number>> = {
   // It lies on its tail, looking away from the front of its file

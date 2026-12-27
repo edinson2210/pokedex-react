@@ -1,5 +1,6 @@
 // The one 3D stage of the app and its canvas, which outlive the page that uses them. React only
 // reads its state: the canvas lives behind the page, out of the tree.
+import { patiently } from '../../data/patience'
 import type { Phase, ShowOptions, Stage, Subject } from '../../three/types'
 import type { Placement } from './placement'
 
@@ -17,6 +18,8 @@ export const preloadStage = () => void load().catch(() => {})
 
 /** Longest that the stage takes to go back from an open world to the projector */
 const FOLDS_IN = 1900
+/** The code of the stage gives no sign while it comes, so it gets longer than a file that does */
+const CODE_IN = 60_000
 /** The page transition runs first: creating or resizing the stage blocks for a moment */
 const AFTER_TRANSITION = 420
 /** The last subject leaves an already folded projector */
@@ -52,7 +55,7 @@ async function start() {
   if (stage || starting) return
   starting = true
   try {
-    const { createStage } = await load()
+    const { createStage } = await patiently(load, undefined, CODE_IN)
     if (!inside) return
     if (!canvas) {
       canvas = document.createElement('canvas')

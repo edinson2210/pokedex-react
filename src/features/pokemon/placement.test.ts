@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeInWorld, placeInside, placeSubject, projectionBox } from './placement'
+import { placeInWorld, placeInside, placeSubject, projectionBox, WIDE } from './placement'
 
 const SCREENS = [
   [1440, 860],
@@ -7,6 +7,38 @@ const SCREENS = [
   [320, 568],
   [844, 390],
 ] as const
+
+describe('a low window', () => {
+  const LOWS = [
+    [890, 412],
+    [740, 360],
+    [546, 334],
+    [932, 430],
+  ] as const
+
+  it.each(LOWS)('leaves the words and the buttons free, on %i x %i', (width, height) => {
+    const sheet = width >= WIDE ? 560 : 0
+    for (const reading of [0, 1]) {
+      const place = placeSubject(width, height, sheet, reading, height)
+      const { size, left, top } = projectionBox(width, height, place)
+      const start = reading ? sheet : width * 0.4
+      expect(left).toBeGreaterThanOrEqual(start)
+      expect(left + size).toBeLessThanOrEqual(width - (reading && !sheet ? 0 : 60))
+      expect(top).toBeGreaterThanOrEqual(0)
+      expect(top + size).toBeLessThanOrEqual(height - (reading && !sheet ? 0 : 58))
+    }
+  })
+
+  it('does not go under the bars of the browser', () => {
+    const { top, size } = projectionBox(740, 360, placeSubject(740, 360, 0, 0, 304))
+    expect(top + size).toBeLessThanOrEqual(304 - 58)
+  })
+
+  it('changes nothing in the others', () => {
+    expect(placeSubject(412, 890, 0, 0)).toEqual({ x: 0, y: -0.17, zoom: 0.92 })
+    expect(placeSubject(1440, 860, 864, 0)).not.toHaveProperty('room')
+  })
+})
 
 describe('the projector in a box of the page', () => {
   it.each(SCREENS)('is centred in it and does not go out, on %i x %i', (width, height) => {

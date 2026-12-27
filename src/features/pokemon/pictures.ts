@@ -1,3 +1,4 @@
+import { patiently } from '../../data/patience'
 import type { ModelBook } from '../../data/types'
 import type { Subject } from '../../three/types'
 
@@ -16,15 +17,21 @@ export const iconOf = (id: number) => `${ICONS}/${id}.png`
 
 export const cryOf = (id: number) => `${CRIES}/${id}.ogg`
 
-const reaches = (url: string) =>
-  new Promise<boolean>((resolve) => {
-    const image = new Image()
+const reaches = (url: string) => {
+  const image = new Image()
+  const answer = new Promise<boolean>((resolve) => {
     // The stage reads its pixels, and has to find the same copy in the cache
     image.crossOrigin = 'anonymous'
     image.onload = () => resolve(true)
     image.onerror = () => resolve(false)
     image.src = url
   })
+  // One that never answers is one that cannot be loaded
+  return patiently(
+    () => answer,
+    () => (image.src = ''),
+  ).catch(() => false)
+}
 
 /** The first one that can be loaded, or null */
 export async function firstPicture(urls: string[]): Promise<string | null> {

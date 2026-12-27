@@ -85,6 +85,35 @@ describe('loaders', () => {
     expect(Object.keys(await load.loadModels())).toEqual(['6', '10034'])
   })
 
+  it('gives up on a file that never comes, and then asks for it again', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockImplementationOnce(() => new Promise(() => {}))
+      const lost = expect(load.loadDetail(6)).rejects.toThrow()
+      await vi.advanceTimersByTimeAsync(60_000)
+      await lost
+      fetchMock.mockResolvedValueOnce(answer({ id: 6 }))
+      await expect(load.loadDetail(6)).resolves.toEqual({ id: 6 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('gives up on a file that stops halfway', async () => {
+    vi.useFakeTimers()
+    try {
+      const half = new ReadableStream<Uint8Array>({
+        start: (to) => to.enqueue(new TextEncoder().encode('{"id":')),
+      })
+      fetchMock.mockResolvedValueOnce(new Response(half))
+      const lost = expect(load.loadDetail(6)).rejects.toThrow()
+      await vi.advanceTimersByTimeAsync(60_000)
+      await lost
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('does not hide other failures of the models', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
     await expect(load.loadModels()).rejects.toThrow('models.json: 503')

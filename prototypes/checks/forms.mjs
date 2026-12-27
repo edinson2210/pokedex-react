@@ -312,6 +312,68 @@ const PARTS = {
     check(usual < 0.005, `There are clouds over the usual one: ${usual}`)
   },
 
+  /** A phone lying down: the giant and its clouds are whole, and nothing is over anything */
+  async low(app) {
+    for (const [width, height, mobile] of [
+      [890, 412, true],
+      [740, 360, true],
+      [546, 334, false],
+      [932, 430, true],
+    ]) {
+      const at = `on ${width} x ${height}`
+      await app.size(width, height, mobile)
+      await app.open('/pokemon/snorlax?forma=snorlax-gmax')
+      await app.world()
+      await app.wait(900)
+      const left = Math.round(width * 0.4)
+      const { data } = await app.send('Page.captureScreenshot', {
+        format: 'png',
+        clip: { x: left, y: 0, width: width - 68 - left, height: height / 2, scale: 1 },
+      })
+      const { data: pixels, info } = await sharp(Buffer.from(data, 'base64'))
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+      const rows = Array.from({ length: info.height }, (_, y) => {
+        let red = 0
+        for (let x = 0; x < info.width; x++) {
+          const [r, g, b] = pixels.subarray((y * info.width + x) * info.channels)
+          if (r > 90 && r > g * 2.2 && r > b * 1.25) red++
+        }
+        return red
+      })
+      check(rows.filter((red) => red > 8).length > 12, `The clouds are missing ${at}`)
+      check(rows[0] + rows[1] === 0, `The clouds are cut ${at}`)
+      const wrong = await app.evaluate(`(() => {
+        const box = (one) => one.getBoundingClientRect()
+        const buttons = [...document.querySelectorAll('.dock :is(a, button)')].map(box)
+        const words = [...document.querySelectorAll('.lid a, .poke h1 span, .poke-genus, .poke-form, .poke-info li, .rail button, .poke-size dd')].map(box)
+        const out = (one) => one.left < 0 || one.top < 0 || one.right > innerWidth || one.bottom > innerHeight
+        const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        return {
+          buttons: buttons.length,
+          out: [...buttons, ...words].filter(out).length,
+          small: buttons.filter((one) => one.height < 40).length,
+          touching: buttons.filter((one) => words.some((word) => touch(one, word))).length,
+        }
+      })()`)
+      check(wrong.buttons >= 6, `There are only ${wrong.buttons} buttons ${at}`)
+      for (const what of ['out', 'small', 'touching']) same(wrong[what], 0, `${what} ${at}`)
+    }
+  },
+
+  /** A file that never comes, without failing either: its picture takes its place */
+  async stalled(app) {
+    const { id, slug } = formOf('charizard', 'charizard-mega-x')
+    await app.send('Fetch.enable', { patterns: [{ urlPattern: `${book[id].url}*` }] })
+    try {
+      await app.open(`/pokemon/charizard?forma=${slug}`)
+      await app.until(`${PHASE} === 'loading'`)
+      await app.until(WORLD, 40)
+    } finally {
+      await app.send('Fetch.disable')
+    }
+  },
+
   /** With reduced motion the clouds are there and nothing moves */
   async calm(app) {
     await app.send('Emulation.setEmulatedMedia', {
@@ -319,7 +381,8 @@ const PARTS = {
     })
     await app.open('/pokemon/snorlax?forma=snorlax-gmax')
     await app.world()
-    await app.wait(1500)
+    // The stage tries how many pixels this machine can draw, and each try changes them all a little
+    await app.wait(5000)
     check((await app.redness()) > 0.04, 'The clouds are missing')
     const look = async () => {
       const { data } = await app.send('Page.captureScreenshot', {

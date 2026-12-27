@@ -14,6 +14,8 @@ export interface Subject {
   giant?: boolean
   /** It has no feet, or it flies: it stays over the ground */
   floats?: boolean
+  /** Share of its height under the water of its world, when it is not the usual one */
+  draught?: number
 }
 
 /** hologram: on the projector. scan: colour rises. world: its habitat has opened. */
@@ -39,8 +41,11 @@ export interface Stage {
   go(phase: 'hologram' | 'world'): void
   /** 0 at the top of the page, 1 at the end of the content: moves the camera around the subject */
   scroll(progress: number): void
-  /** Where the free space for the subject is, as fractions of the viewport from its centre */
-  frame(offset: { x: number; y: number; zoom: number }): void
+  /**
+   * Where the free space for the subject is, as fractions of the viewport from its centre. `room`:
+   * its width over its height, for whoever has to fit in it and not in the whole viewport.
+   */
+  frame(offset: { x: number; y: number; zoom: number; room?: number }): void
   /** Stops drawing while hidden */
   pause(paused: boolean): void
   onPhase(listener: (phase: Phase) => void): () => void

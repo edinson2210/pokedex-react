@@ -10,9 +10,10 @@ import {
 } from 'three'
 import type { Scene, WebGLRenderTarget } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { patiently } from '../data/patience'
 import { TYPE_THEME } from '../lib/pokemonTypes'
 import { Cache } from './cache'
-import { disposeFigure, figureKey, projectorScale, setTransparent } from './figure'
+import { disposeFigure, figureKey, projectorScale, setTransparent, sunk } from './figure'
 import type { Figure } from './figure'
 import { createModelLoader } from './models'
 import { loadPicture } from './picture'
@@ -59,6 +60,7 @@ interface Shown {
   disguised: boolean
   giant: boolean
   floats: boolean
+  draught?: number
 }
 interface Place {
   key: string
@@ -102,7 +104,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     },
     async world({ subject }) {
       const key = worldFor(subject.types[0] ?? 'normal')
-      const world = await worlds.get(key, async () => (await loadWorld(key))(quality))
+      const world = await patiently(() =>
+        worlds.get(key, async () => (await loadWorld(key))(quality)),
+      )
       world.scene.environment = environment.texture
       return { key, world }
     },
@@ -113,12 +117,13 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   })
 
   async function loadFigure(subject: Subject): Promise<Figure> {
-    if (!subject.model) return loadPicture(subject, quality)
+    const picture = () => patiently(() => loadPicture(subject, quality))
+    if (!subject.model) return picture()
     try {
       return await models.load(subject, subject.model)
     } catch (error) {
       console.warn(`The model of ${subject.id} failed, showing its picture`, error)
-      return loadPicture(subject, quality)
+      return picture()
     }
   }
 
@@ -447,7 +452,11 @@ function shotFor(
 /** Where the feet are in its world, and how much it goes up and down */
 function standing(shown: Shown | null, world: World | null): Pick<World, 'lift' | 'float'> {
   const { lift, float } = world ?? { lift: 0, float: 0 }
-  if (!shown?.floats) return { lift, float }
+  if (!shown) return { lift, float }
+  if (!shown.floats) {
+    const { figure, draught } = shown
+    return { lift: lift < 0 ? -sunk(-lift, figure.height, draught) : lift, float }
+  }
   const hover = shown.giant ? HOVER.giant : HOVER.lift
   return { lift: Math.max(0, lift) + hover, float: Math.max(float, HOVER.float) }
 }
@@ -486,6 +495,7 @@ const shownAs = (subject: Subject, figure: Figure, disguised: boolean): Shown =>
   disguised,
   giant: subject.giant === true,
   floats: subject.floats === true,
+  draught: subject.draught,
 })
 
 /** The colour of its type, saturated: it is light, not paint */

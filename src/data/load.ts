@@ -1,3 +1,4 @@
+import { patiently } from './patience'
 import type { AbilityBook, DexDetail, DexEntry, ModelBook, MoveBook } from './types'
 
 class MissingFile extends Error {}
@@ -16,13 +17,35 @@ function once<T>(name: string, load: () => Promise<T>): Promise<T> {
   return request
 }
 
-async function read<T>(name: string): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${name}`)
+function read<T>(name: string): Promise<T> {
+  const stop = new AbortController()
+  return patiently(
+    (alive) => ask<T>(name, stop.signal, alive),
+    () => stop.abort(),
+  )
+}
+
+async function ask<T>(name: string, signal: AbortSignal, alive: () => void): Promise<T> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/${name}`, { signal })
   // The site answers with its own page, and a 200, for a path that does not exist
   const isPage = response.headers.get('content-type')?.includes('text/html')
   if (response.status === 404 || (response.ok && isPage)) throw new MissingFile(`${name}: missing`)
   if (!response.ok) throw new Error(`${name}: ${response.status}`)
-  return (await response.json()) as T
+  return JSON.parse(await textOf(response, alive)) as T
+}
+
+/** Like `response.text()`, telling when each piece arrives */
+async function textOf(response: Response, alive: () => void): Promise<string> {
+  const reader = response.body?.getReader()
+  if (!reader) return response.text()
+  const decoder = new TextDecoder()
+  let text = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return text + decoder.decode()
+    alive()
+    text += decoder.decode(value, { stream: true })
+  }
 }
 
 const load = <T>(name: string) => once(name, () => read<T>(name))

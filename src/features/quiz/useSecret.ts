@@ -4,6 +4,7 @@ import { loadModels } from '../../data/load'
 import type { DexEntry } from '../../data/types'
 import type { Subject } from '../../three/types'
 import { useMedia } from '../../ui/hooks'
+import { draughtOf } from '../pokemon/bodies'
 import { firstPicture, modelFor, picturesOf } from '../pokemon/pictures'
 import { placeInWorld, placeInside, projectionBox } from '../pokemon/placement'
 import { stageHost } from '../pokemon/stageHost'
@@ -17,7 +18,7 @@ async function subjectOf({ id, types, height }: DexEntry): Promise<Subject | nul
   const model = modelFor(await loadModels().catch(() => ({})), id, false)
   const pictures = picturesOf(id)
   const picture = model ? pictures[0] : await firstPicture(pictures)
-  return picture === null ? null : { id, types, height, model, picture }
+  return picture === null ? null : { id, types, height, model, picture, draught: draughtOf(id) }
 }
 
 export interface Secret {

@@ -32,6 +32,24 @@ export const hologramUniforms = (): HologramUniforms => ({
   uSpan: { value: new Vector2(0, 1) },
 })
 
+/**
+ * The bloom takes for a lamp whatever is brighter than 1, and the light of a world takes white and
+ * pale skins over it. What somebody reflects gets near 1 and never there: from `from` on it is
+ * squeezed into `room`. Only what it gives off by itself, such as fire, may glow.
+ */
+export const REFLECTED = { from: 0.62, room: 0.34 }
+
+/** The same as in the shader, for its tests */
+export function reflected(light: number): number {
+  const { from, room } = REFLECTED
+  return light <= from ? light : from + room * (1 - Math.exp((from - light) / room))
+}
+
+const SQUEEZE = `{vec3 lit=outgoingLight-totalEmissiveRadiance;
+  float bright=dot(lit,vec3(.2126,.7152,.0722)),over=max(bright-${REFLECTED.from},0.);
+  if(over>0.)lit*=(${REFLECTED.from}+${REFLECTED.room}*(1.-exp(-over/${REFLECTED.room})))/bright;
+  outgoingLight=lit+totalEmissiveRadiance;}`
+
 /** `fire` paints the grey masks of flames; `picture` is flat, so its hologram needs its own glow */
 export type Surface = 'plain' | 'fire' | 'picture'
 
@@ -92,6 +110,7 @@ export function addHologram(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>\n${fire ? 'totalEmissiveRadiance+=fire*.95;' : ''}`,
       )
+      .replace('#include <opaque_fragment>', `${SQUEEZE}\n#include <opaque_fragment>`)
       .replace(
         '#include <dithering_fragment>',
         `#include <dithering_fragment>

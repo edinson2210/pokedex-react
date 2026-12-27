@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sceneSize } from './figure'
+import { sceneSize, sunk } from './figure'
 import { isFireMask } from './models'
 
 describe('sceneSize', () => {
@@ -19,6 +19,23 @@ describe('sceneSize', () => {
       }
     }
     expect(sceneSize(75, 1, 1, true)).toBeGreaterThan(sceneSize(14, 1, 1, true))
+  })
+})
+
+describe('sunk', () => {
+  it('leaves whoever is tall as deep as its world says', () => {
+    for (const height of [1.8, 2.2, 3.3, 9]) expect(sunk(0.36, height)).toBe(0.36)
+  })
+
+  it('never covers more than a fifth of somebody flat', () => {
+    // Wingull and Kyogre
+    for (const height of [0.3, 0.72]) expect(sunk(0.36, height)).toBeCloseTo(height / 5)
+  })
+
+  it('takes the share of whoever has its own', () => {
+    expect(sunk(0.36, 1.5, 0.04)).toBeCloseTo(0.06)
+    expect(sunk(0.36, 1.5, 0)).toBe(0)
+    expect(sunk(0.36, 1.5, 0.9)).toBe(0.36)
   })
 })
 

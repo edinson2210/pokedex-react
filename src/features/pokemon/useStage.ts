@@ -4,9 +4,9 @@ import { loadModels } from '../../data/load'
 import type { PokemonTypeName } from '../../lib/pokemonTypes'
 import type { Phase } from '../../three/types'
 import { useMedia } from '../../ui/hooks'
-import { floats, isGiant, turned } from './bodies'
+import { draughtOf, floats, isGiant, turned } from './bodies'
 import { firstPicture, modelFor, picturesOf } from './pictures'
-import { placeSubject, projectionBox, WIDE } from './placement'
+import { LOW, placeSubject, projectionBox, WIDE } from './placement'
 import { stageHost } from './stageHost'
 
 export type Mode = 'hologram' | 'world'
@@ -69,7 +69,8 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
       const { types, mode: stopAt, arriving } = latest.current
       const lead = arriving ? ABSORB : 0
       const body = slug ? { giant: isGiant(slug), floats: floats(slug) } : {}
-      const subject = { id: form, types, height, model, picture, ...body }
+      const draught = draughtOf(form)
+      const subject = { id: form, types, height, model, picture, draught, ...body }
       stageHost.show(name, subject, { stopAt, lead })
     }
     void prepare()
@@ -124,7 +125,9 @@ export function usePlacement(page: RefObject<HTMLElement | null>, filled: boolea
       const data = root.querySelector<HTMLElement>('.poke-data')
       const sheet = width >= WIDE ? (data?.offsetWidth ?? 0) : 0
       const y = window.scrollY
-      const place = placeSubject(width, height, sheet, y / (window.innerHeight * 0.8))
+      const reading = y / (window.innerHeight * 0.8)
+      const low = window.matchMedia(LOW).matches ? window.innerHeight : undefined
+      const place = placeSubject(width, height, sheet, reading, low)
       const end = document.documentElement.scrollHeight - window.innerHeight
       stageHost.place(place, end > 0 ? y / end : 0)
       const { size, left, top } = projectionBox(width, height, place)
@@ -132,6 +135,9 @@ export function usePlacement(page: RefObject<HTMLElement | null>, filled: boolea
       root.style.setProperty('--subject-left', `${Math.round(left)}px`)
       root.style.setProperty('--subject-top', `${Math.round(top)}px`)
       root.style.setProperty('--subject-x', `${Math.round((place.x + 0.5) * width)}px`)
+      // Where its free space starts, for the dock of low windows
+      const room = place.room ? (place.x + 0.5) * width - (place.room * place.zoom * height) / 2 : 0
+      root.style.setProperty('--room', `${Math.round(room)}px`)
     }
     const ask = () => {
       if (!frame) frame = requestAnimationFrame(apply)

@@ -17,9 +17,10 @@ Two Pokemon side by side at their real scale, after fixing the details left by t
 
 ## Tasks
 
-- [ ] T1 (S1) The four details. Worker.
+- [x] T1 (S1) The four details. Worker.
 - [ ] T2 (S2, S3) The comparator. Worker, after T1: both touch the stage.
 
 ## Log
 
 - **L1** (owner) "Si, vamos a hacerlo exactamente en ese orden, el 1 con los detalles de arriba, luego 2, luego 3 y de último 4. Ok?" The order: 1 comparator (with the details), 2 team builder, 3 augmented reality, 4 other painted forms.
+- **L2** T1 checked by the parent on sheets (`.playwright-mcp/details/`), tsc, lint and 406 tests; by the worker: build, `forms.mjs` 14/14, `quiz.mjs`. General rules: the water hides at most a fifth (`sunk`), what a body reflects never reaches the bloom (`hologram.ts`), the free area frames the subject in low windows (`room`), and nothing waits for ever (`src/data/patience.ts`, 20 s without a sign). The hang of the check could not be repeated: its cause is still unknown. Seen on about 20 Pokemon, not on a real phone.

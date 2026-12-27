@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DexDetail } from '../../data/types'
-import { FLOATING, floats, isGiant, kindOf, TURNS, turned } from './bodies'
+import { DRAUGHTS, draughtOf, FLOATING, floats, isGiant, kindOf, TURNS, turned } from './bodies'
 
 const details = import.meta.glob<DexDetail>('../../../public/data/p/*.json', {
   import: 'default',
@@ -36,6 +36,20 @@ describe('bodies', () => {
     expect(floats('charizard-gmax')).toBe(false)
     expect(floats('charizard')).toBe(false)
   })
+
+  it('keeps the face of the dolphins out of the water, and leaves the rest to the rule', () => {
+    const dex = Object.values(details)
+    for (const id of [963, 964]) {
+      expect(draughtOf(id)).toBeLessThan(0.1)
+      expect(dex.some((one) => one.id === id)).toBe(true)
+    }
+    for (const id of [976, 961, 382, 321, 9]) expect(draughtOf(id)).toBeUndefined()
+    for (const share of Object.values(DRAUGHTS)) {
+      expect(share).toBeGreaterThanOrEqual(0)
+      expect(share).toBeLessThan(0.2)
+    }
+  })
+
   it('turns whoever shows its back, unless its book already does', () => {
     const file = { url: 'giant.glb', bytes: 1 }
     expect(turned(file, 'inteleon-gmax')).toEqual({ ...file, turn: 2.4 })
