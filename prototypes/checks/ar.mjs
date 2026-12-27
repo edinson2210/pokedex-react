@@ -406,11 +406,13 @@ const PARTS = {
     await app.sheet('door-standing', shots.slice(0, shots.length / 2), 3)
     await app.sheet('door-lying', shots.slice(shots.length / 2), 1)
 
-    // Its picture has no volume
+    // A picture has no volume. Today everybody has a model
     const flat = everybody.find(({ id }) => !book[id])
-    await app.open(flat.slug)
-    await app.world()
-    same(await app.evaluate(`!!${DOOR}`), false, `The door of ${flat.slug}, which is a picture`)
+    if (flat) {
+      await app.open(flat.slug)
+      await app.world()
+      same(await app.evaluate(`!!${DOOR}`), false, `The door of ${flat.slug}, which is a picture`)
+    }
     await app.size(1440, 860, false)
     await app.open('pikachu')
     await app.world()
