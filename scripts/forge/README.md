@@ -15,7 +15,7 @@ It writes `public/models/forged/<id>.glb` and `public/data/forged-models.json`. 
 
 ## A recipe
 
-`<id>.py`, with its base in `BASES` of `build.mjs`. Every place is of the world at the first frame of
+`<id>.py`, with the id of its base in its line `# base:`. `cap.py` is what the caps share. Every place is of the world at the first frame of
 the animation: Z up, the Pokemon looks at -Y. What `forge.py` gives:
 
 | | |

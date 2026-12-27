@@ -1,4 +1,5 @@
 """Mega Dragonite, out of our Dragonite: wings on its head, small ones on its back, feathers, an orb"""
+# base: 149
 import math
 import os
 import sys
