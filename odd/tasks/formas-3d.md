@@ -1,0 +1,26 @@
+# Forms in 3D
+
+Megas, gigamax, regional and other forms in 3D, and the species that have no model. Personal use: the owner's children learn about all the Pokemon. Branch `feat/formas-3d` (worktree `../pokedex-fix`); ask before merging to main, which publishes.
+
+## Specs
+
+- **S1** "por ejemplo los gigamax faltan como modelos 3D. Cierto? Podríamos generar nosotros los que falten? Para que los niños puedan verlos todos?"
+- **S2** Accepted plan: "Conectar los que ya existen: serían unas 110 formas en 3D, girables y con su mundo."
+- **S3** Accepted plan: "Hacer una prueba con tres Gigamax que faltan: Gengar, Snorlax y Eevee. Los comparás con su imagen y decidís si valen la pena." The owner decides on the rest after seeing them.
+- **S4** The owner looks closely at faces and eyes (see `pokedex-3d.md` L11, L12, S11).
+
+## Contract
+
+`public/data/form-models.json`: `ModelBook` of `src/data/types.ts`, keyed by the PokeAPI id of the form (`DexForm.id`). A form without a key keeps its picture. Our copies in `public/models/forms/<form id>.glb`.
+
+## Tasks
+
+- [ ] T1 (S2, S4) Look at every existing form model, fix, pose and compress: `scripts/models/`, `public/models/forms/`, `public/data/form-models.json`. Worker.
+- [ ] T2 (S3, S4) Pilot: paint the colourless models of Gengar, Snorlax and Eevee gigamax. `scripts/paint/`. Worker, parallel with T1.
+- [ ] T3 (S2) The app shows them. After the game (`quien-es.md`), which touches the same files.
+- [ ] T4 (S3) The rest of the missing ones, if the owner likes the pilot.
+
+## Log
+
+- **L1** (owner) "Ok. Una consulta, por ejemplo los gigamax faltan como modelos 3D. Cierto? Podríamos generar nosotros los que falten? Para que los niños puedan verlos todos?" and "Vale. Me parece bien. Y si, se lo de los derechos. Esto es solo para uso personal y para que mis hijos aprendan sobre todos los Pokémon"
+- **L2** Coverage by file: mega about 63 of 97, gigamax 9 of 33, alola 12 of 19, galar 11 of 20, hisui 16 of 16. Colourless models with skeleton for nearly everything in Lilothestitch16/Pokemon-HOME-GLB-Models (`pmNNNN_8x_00.glb` are gigamax).
