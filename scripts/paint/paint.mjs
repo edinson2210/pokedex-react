@@ -63,8 +63,23 @@ export const line = (x, y, points, wide, soft = 0.0015) => {
   return 1 - step(wide - soft, wide + soft, near)
 }
 
+/** Bends what sticks out beyond `from` along x in an arc of this radius, down and a little back */
+export function droop(p, n, { from, level, radius, back = 0 }) {
+  const far = Math.abs(p.x) - from
+  if (far <= 0) return
+  const side = Math.sign(p.x)
+  const angle = far / radius
+  const thick = p.y - level
+  p.x = side * (from + Math.sin(angle) * (radius + thick))
+  p.y = level - radius + Math.cos(angle) * (radius + thick)
+  p.z -= back * far
+  const [nx, ny] = [n.x * side, n.y]
+  n.x = side * (nx * Math.cos(angle) + ny * Math.sin(angle))
+  n.y = ny * Math.cos(angle) - nx * Math.sin(angle)
+}
+
 /** The parts as they stand, without skeleton: { node, material, at, normal, uv, index } */
-function partsOf(document) {
+export function partsOf(document) {
   const parts = []
   for (const node of document.getRoot().listNodes()) {
     const mesh = node.getMesh()
@@ -127,7 +142,7 @@ function setPose(document, { turn, move, scale }) {
 }
 
 /** Heights of the model instead of the units of the file */
-function measure(parts) {
+export function measure(parts) {
   const all = parts.flatMap(({ at }) => at)
   const low = new Vector3(Infinity, Infinity, Infinity)
   const high = low.clone().negate()
@@ -183,6 +198,21 @@ function unwrap(part) {
       part.uv.push([((side % 3) + u) / 3, (Math.floor(side / 3) + v) / 2])
     }
     return made.get(key)
+  })
+}
+
+/** One picture for all the equal pieces of a long body: `every` is how long each one is along z */
+function tile(part, every) {
+  const old = { ...part }
+  const lists = ['at', 'normal'].filter((name) => part[name])
+  for (const name of [...lists, 'uv']) part[name] = []
+  part.index = old.index.map((n, k) => {
+    const first = k - (k % 3)
+    const middle = [0, 1, 2].reduce((sum, i) => sum + old.at[old.index[first + i]].z / 3, 0)
+    const p = old.at[n]
+    for (const name of lists) part[name].push(old[name][n].clone())
+    part.uv.push([p.x / every + 0.5, p.z / every - Math.round(middle / every) + 0.5])
+    return k
   })
 }
 
@@ -257,10 +287,11 @@ export async function paint(recipe, file) {
     document.createAccessor().setBuffer(buffer).setType(type).setArray(array)
   for (const [n, part] of parts.entries()) {
     // Painted where it was, moved afterwards: a recipe measures only one shape
+    if (recipe.tile?.(part)) tile(part, recipe.tile(part))
     if (recipe.unwrap?.(part)) unwrap(part)
     const image = await texture(part, recipe, recipe.size?.(part) ?? 512)
     if (part.posed) Object.assign(part, { at: part.posed, normal: part.turned })
-    if (recipe.move) for (const p of part.at) recipe.move(part, p)
+    if (recipe.move) part.at.forEach((p, k) => recipe.move(part, p, part.normal[k]))
     // What a move has stretched between two places, it tears
     if (recipe.tear) {
       part.index = part.index.filter((_, k) => {
