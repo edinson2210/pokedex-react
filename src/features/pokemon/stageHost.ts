@@ -40,6 +40,8 @@ let stage: Stage | null = null
 let starting = false
 let inside = false
 let covered = false
+/** Somebody else is drawing, and it has to wait as it is */
+let held = false
 let foldedAt = 0
 let timer = 0
 let revealTimer = 0
@@ -52,7 +54,7 @@ const teamWatchers = new Set<(sight: TeamSight) => void>()
 
 /** The phase only reaches the page if the stage goes on drawing until it gets there */
 const arrived = () => state.phase === 'error' || (last !== null && state.phase === last.stopAt)
-const refreshPause = () => stage?.pause(document.hidden || (inside && covered && arrived()))
+const refreshPause = () => stage?.pause(document.hidden || held || (inside && covered && arrived()))
 
 async function start() {
   if (stage || starting) return
@@ -181,6 +183,12 @@ export const stageHost = {
   onTeam(watcher: (sight: TeamSight) => void) {
     teamWatchers.add(watcher)
     return () => void teamWatchers.delete(watcher)
+  },
+
+  /** Stops it where it is, and lets it go on from there */
+  hold(value: boolean) {
+    held = value
+    refreshPause()
   },
 
   /** Nothing of the canvas can be seen */

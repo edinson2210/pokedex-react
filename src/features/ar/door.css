@@ -1,0 +1,119 @@
+/* The door to see it in a house, at the end of the line of its types. Out of the sheet of the
+   camera, so that whoever does not press it only gets this. */
+.poke-kind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.poke-kind .types {
+  min-width: 0;
+}
+.home-door {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  /* As tall as the types, for whatever is around it */
+  margin: -8px 0;
+  padding: 0 15px 0 11px;
+  border-radius: calc(var(--corner) + 2px);
+  background: #fff;
+  color: #0a0d16;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: none;
+}
+.home-door i {
+  font-style: normal;
+}
+.home-door > span::first-letter {
+  text-transform: uppercase;
+}
+.home-door[aria-busy='true'] .icon {
+  animation: home-wait 0.6s ease-in-out infinite alternate;
+}
+@keyframes home-wait {
+  to {
+    opacity: 0.25;
+  }
+}
+.home-failed {
+  position: fixed;
+}
+.home-failed:not(:empty) {
+  inset: auto 16px 90px;
+  z-index: 5;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #0a0d16;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: none;
+}
+@media (min-width: 900px) {
+  .poke-kind {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+}
+/* With two long types next to it */
+@media (max-width: 400px) {
+  .home-door i {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .home-door {
+    justify-content: center;
+    width: 46px;
+    padding: 0;
+  }
+  .home-door > span {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .poke-kind {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  /* It is taller than the space between the words over it and the forms under it */
+  .poke-kind:has(.home-door) {
+    margin-top: 7px;
+  }
+  .poke-kind:has(.home-door) .types {
+    margin: 0;
+  }
+  .poke-kind:has(.home-door) + .rail {
+    margin-top: 17px;
+  }
+  .home-door {
+    margin: -5px 0 -15px;
+    padding: 0 12px 0 9px;
+    font-size: 15px;
+  }
+  .home-door i {
+    display: none;
+  }
+}
+@media (max-width: 860px) and (max-height: 500px) and (orientation: landscape) {
+  .home-door {
+    justify-content: center;
+    width: 46px;
+    padding: 0;
+  }
+  .home-door > span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-door .icon {
+    animation: none !important;
+  }
+}

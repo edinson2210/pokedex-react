@@ -86,6 +86,8 @@ export function addHologram(
   surface: Surface = 'plain',
 ): void {
   const fire = surface === 'fire'
+  // Whoever copies it for a program that has no shaders has to paint it: see ar/arFile.ts
+  material.userData.surface = surface
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms, { time })
     s.vertexShader = s.vertexShader

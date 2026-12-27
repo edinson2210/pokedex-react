@@ -12,6 +12,7 @@ Sitio: https://pokedexedi.netlify.app
 - **Comparador**: dos Pokémon lado a lado en 3D, a escala real, en el mundo del primero. La cámara va del más chico al gigante, y abajo están los números y quién tiene ventaja por tipo.
 - **Equipos**: hasta seis, parados juntos en 3D para la foto. Dice contra qué tipos es fuerte o débil y quién lo ayudaría. Cada uno se guarda con su nombre en el aparato y se comparte con un enlace.
 - **Formas**: megas, Gigamax, regionales y demás, a mano en la primera pantalla. La mayoría en 3D. Los Gigamax crecen al abrirse su mundo, con sus nubes rojas girando encima.
+- **Ver en tu casa**: en celulares y tablets, el Pokémon aparece en el piso con la cámara, a tamaño real (los enormes, primero en miniatura). Android usa WebXR en Chrome; iPhone, su propio visor.
 - **Sin modelo 3D**: las especies y formas que no tienen se proyectan con su imagen, y la ficha lo dice.
 - **Sin conexión**: lo que ya viste queda guardado.
 
@@ -47,7 +48,7 @@ pnpm models   # models.json, form-models.json y public/models (ver scripts/model
 | `src/data` | Tipos y carga de los datos generados |
 | `scripts` | Generadores de datos y modelos |
 
-`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome; `forms.mjs`, `quiz.mjs`, `compare.mjs` y `teams.mjs` fallan solos si algo anda mal. Quién flota, quién es gigante y a quién se lo mide de largo está en `src/features/pokemon/bodies.ts`.
+`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome; `forms.mjs`, `quiz.mjs`, `compare.mjs`, `teams.mjs` y `ar.mjs` fallan solos si algo anda mal. Quién flota, quién es gigante y a quién se lo mide de largo está en `src/features/pokemon/bodies.ts`.
 
 ## Créditos
 

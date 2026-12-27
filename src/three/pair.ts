@@ -50,7 +50,11 @@ const smooth = (from: number, to: number, x: number) => {
 }
 
 /** The side that its number of metres talks about */
-export const sizeOf = ({ long, height, longest }: Body): number => (long ? longest : height)
+export const sizeOf = ({
+  long,
+  height,
+  longest,
+}: Pick<Body, 'long' | 'height' | 'longest'>): number => (long ? longest : height)
 
 /**
  * Units of the scene in a metre, for the biggest one. Bigger ones look bigger among the trees, but

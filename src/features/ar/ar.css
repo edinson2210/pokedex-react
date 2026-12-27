@@ -1,0 +1,233 @@
+/* What comes after pressing "Ver en tu casa" */
+.ar-sheet {
+  width: min(520px, 100%);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #081220;
+  color: var(--data);
+  font-family: var(--font-sans);
+}
+.ar-sheet::backdrop {
+  background: rgb(2 4 10 / 0.72);
+}
+.ar-sheet > div {
+  display: grid;
+  gap: 16px;
+  padding: 18px 22px calc(24px + env(safe-area-inset-bottom));
+}
+.ar-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ar-sheet h2 {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.ar-sheet p {
+  font-size: 18px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.ar-sheet b {
+  color: #fff;
+}
+.ar-sheet header .control {
+  flex: none;
+  min-width: 52px;
+  min-height: 52px;
+}
+.ar-sheet .ar-small {
+  font-size: 16px;
+  opacity: 0.85;
+}
+.ar-sheet .ar-note {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #1c2a3f;
+  color: #fff;
+}
+.ar-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.ar-ready {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ar-sheet img {
+  flex: none;
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+}
+.ar-preparing {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px 0 18px;
+}
+.ar-preparing img {
+  animation: ar-wait 0.8s ease-in-out infinite alternate;
+}
+@keyframes ar-wait {
+  from {
+    opacity: 0.35;
+    filter: sepia(1) hue-rotate(155deg) saturate(3);
+  }
+}
+.ar-link {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.ar-link img {
+  width: 148px;
+  height: 148px;
+}
+.ar-sizes {
+  display: flex;
+  justify-self: center;
+  padding: 3px;
+  border-radius: 28px;
+  background: #0a0e18;
+}
+.ar-sizes button {
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 25px;
+  color: #d3d9e4;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ar-sizes button[aria-pressed='true'] {
+  background: #fff;
+  color: #0a0d16;
+}
+
+/* Over the camera. The phone draws nothing else of the page. */
+.ar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+    calc(18px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  background: none;
+  color: #fff;
+  font-family: var(--font-sans);
+  touch-action: none;
+  user-select: none;
+}
+.ar-overlay[data-on] {
+  display: flex;
+}
+.ar-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ar-size,
+.ar-leave,
+.ar-guide {
+  border-radius: 26px;
+  background: rgb(10 14 24 / 0.86);
+  font-weight: 600;
+}
+.ar-size {
+  padding: 13px 20px;
+  font-size: 18px;
+  line-height: 26px;
+}
+.ar-leave {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0 20px 0 14px;
+  font-size: 18px;
+}
+.ar-bottom {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.ar-guide {
+  max-width: 420px;
+  padding: 12px 22px;
+  font-size: 19px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.ar-guide[data-fades] {
+  animation: ar-fade 0.6s 9s linear forwards;
+}
+@keyframes ar-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 699px) {
+  .ar-sheet {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: 14px 14px 0 0;
+    transition: transform 0.24s var(--ease);
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
+}
+@media (max-height: 500px) {
+  .ar-sheet > div {
+    gap: 9px;
+    padding-block: 10px 14px;
+  }
+  .ar-sheet h2 {
+    font-size: 22px;
+  }
+  .ar-sheet p {
+    font-size: 16px;
+  }
+  .ar-sheet header .control {
+    min-height: 44px;
+  }
+  .ar-sheet img {
+    width: 84px;
+    height: 84px;
+  }
+  .ar-go {
+    min-height: 50px;
+  }
+  .ar-link {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-sheet {
+    transition: none;
+  }
+  .ar-preparing img {
+    animation: none;
+  }
+}

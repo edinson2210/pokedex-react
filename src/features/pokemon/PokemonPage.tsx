@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import { loadAbilities, loadDetail, loadModels, loadMoves } from '../../data/load'
 import type { DexEntry, DexForm, ModelBook } from '../../data/types'
+import type { Subject } from '../../three/types'
 import { TYPE_THEME } from '../../lib/pokemonTypes'
 import { dexNumber } from '../../lib/text'
 import { DeviceHeader } from '../../ui/DeviceHeader'
@@ -18,17 +19,19 @@ import { Icon } from '../../ui/Icon'
 import { MissingPage } from '../../ui/MissingPage'
 import { Notice } from '../../ui/Notice'
 import { StripNav } from '../../ui/StripNav'
+import { ArDoor } from '../ar/ArDoor'
 import { doorTo } from '../compare/address'
 import { doorTo as doorToTeams } from '../teams/address'
 import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
 import { register, useRegister } from '../register/useRegister'
+import { draughtOf, floats, isGiant, isLong, turned } from './bodies'
 import { CornerLid } from './CornerLid'
 import { Dock } from './Dock'
 import { FormRail } from './FormRail'
 import { News } from './News'
-import { picturesOf } from './pictures'
+import { modelFor, picturesOf } from './pictures'
 import { WIDE } from './placement'
 import { Abilities } from './sections/Abilities'
 import { Defences } from './sections/Defences'
@@ -148,6 +151,23 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     mode,
   )
   const open = phase === 'world'
+  // In a house there is only place for a model: its picture would be a sheet of paper
+  const inHouse = useMemo((): Subject | null => {
+    const slug = view.form?.slug ?? entry.slug
+    const model = turned(modelFor(models.data ?? NO_MODELS, view.id, shiny), slug)
+    if (!model || !known) return null
+    return {
+      id: view.id,
+      types: view.types,
+      height: view.height,
+      model,
+      picture: picturesOf(view.id, shiny)[0],
+      giant: isGiant(slug),
+      floats: floats(slug),
+      long: isLong(slug),
+      draught: draughtOf(view.id),
+    }
+  }, [view, entry, models.data, shiny, known])
   usePlacement(page, detail !== null)
 
   // Seen to the end of its scan, whatever the way that led here
@@ -190,7 +210,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     const turn = ({ key: pressed, target, altKey, ctrlKey, metaKey, shiftKey }: KeyboardEvent) => {
       const to = pressed === 'ArrowLeft' ? previous : pressed === 'ArrowRight' ? next : null
       if (!to || altKey || ctrlKey || metaKey || shiftKey) return
-      if (target instanceof Element && target.closest('input, select, textarea')) return
+      if (target instanceof Element && target.closest('input, select, textarea, dialog')) return
       void navigate(`/pokemon/${to.slug}`, { replace: true, state: { stay: true } })
     }
     window.addEventListener('keydown', turn)
@@ -291,7 +311,17 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
               {entry.rarity && `, ${RARITY[entry.rarity]}`}
             </p>
             {view.form && <p className="poke-form">{view.form.name}</p>}
-            <TypeNames types={view.types} />
+            <div className="poke-kind">
+              <TypeNames types={view.types} />
+              {inHouse && (
+                <ArDoor
+                  key={`${view.id} ${shiny}`}
+                  subject={inHouse}
+                  name={view.form?.name.includes(name) ? view.form.name : name}
+                  species={id}
+                />
+              )}
+            </div>
             {detail && (
               <FormRail
                 entry={entry}

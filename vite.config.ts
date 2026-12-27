@@ -36,9 +36,26 @@ export default defineConfig({
         // medida que se ven: todo junto pesa mas de 40 MB.
         globPatterns: ['**/*.{js,css,html,svg}'],
         // three copia su propio decodificador en assets; el que se usa es el de /draco
-        globIgnores: ['draco/**', 'assets/draco*', 'models/**', 'data/**'],
+        // La realidad aumentada solo la baja quien toca "Ver en tu casa": ver la regla de abajo
+        globIgnores: [
+          'draco/**',
+          'assets/draco*',
+          'models/**',
+          'data/**',
+          'assets/{ArSheet,arSession,arFile,arSize}-*',
+        ],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /^\/assets\/(ArSheet|arSession|arFile|arSize)-/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'dex-ar',
+              expiration: { maxEntries: 12, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/data/'),
             handler: 'StaleWhileRevalidate',
