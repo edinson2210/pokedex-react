@@ -1,0 +1,55 @@
+.notice {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+  text-align: center;
+  color: var(--data-dim);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.notice h2 {
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--data);
+  text-wrap: balance;
+}
+/* An empty projector: disc and beam, nothing on it */
+.notice-disc {
+  position: relative;
+  width: 230px;
+  height: 160px;
+}
+.notice-disc::before,
+.notice-disc::after {
+  content: '';
+  position: absolute;
+}
+.notice-disc::before {
+  inset: 0 0 26px;
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+  background: linear-gradient(0deg, rgb(60 200 255 / 0.34), transparent);
+}
+.notice-disc::after {
+  inset: auto 0 0;
+  height: 58px;
+  background: radial-gradient(
+    closest-side,
+    rgb(60 200 255 / 0.6),
+    rgb(60 200 255 / 0.18) 60%,
+    transparent 62% 72%,
+    rgb(60 200 255 / 0.9) 74% 77%,
+    transparent 79%
+  );
+}
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}

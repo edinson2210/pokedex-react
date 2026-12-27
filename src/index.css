@@ -1,42 +1,177 @@
-@import 'tailwindcss';
+/* Only the code: by default it also reads the models and the data, and stalls the dev server */
+@import 'tailwindcss' source('./');
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Poppins', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Orbitron', 'Poppins', system-ui, sans-serif;
-  --font-pixel: 'Press Start 2P', 'Orbitron', system-ui, sans-serif;
+  --font-sans: 'Chakra Petch', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Chakra Petch', system-ui, sans-serif;
+  /* Reserved for the worlds of the detail page */
+  --font-world: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+:root {
+  --room: #05070f;
+  --lacquer: #b80010;
+  --lacquer-edge: #6e0009;
+  --holo: #3cc8ff;
+  --data: #d9f5ff;
+  --data-dim: #9cc3d4;
+  --ink: #0a0d16;
+  --well: #0b1826;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: dark;
+    background: var(--room);
+    scroll-padding: 140px 0 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {
-    @apply text-slate-900 antialiased dark:text-slate-100;
+    color: var(--data);
     font-family: var(--font-sans);
-    background-color: #eef1fa;
-    background-image:
-      radial-gradient(circle at 12% 8%, rgba(99, 144, 240, 0.16), transparent 40%),
-      radial-gradient(circle at 88% 15%, rgba(238, 129, 48, 0.14), transparent 38%),
-      radial-gradient(circle at 50% 100%, rgba(122, 199, 76, 0.12), transparent 45%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='60' cy='60' r='38' fill='none' stroke='%23000000' stroke-opacity='0.035' stroke-width='6'/%3E%3Crect x='4' y='57' width='112' height='6' fill='%23000000' fill-opacity='0.035'/%3E%3Ccircle cx='60' cy='60' r='10' fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='4'/%3E%3C/svg%3E");
-    background-attachment: fixed, fixed, fixed, fixed;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .dark body,
-  html.dark body {
-    background-color: #0b1020;
-    background-image:
-      radial-gradient(circle at 12% 8%, rgba(99, 144, 240, 0.22), transparent 40%),
-      radial-gradient(circle at 88% 15%, rgba(238, 129, 48, 0.16), transparent 38%),
-      radial-gradient(circle at 50% 100%, rgba(122, 199, 76, 0.14), transparent 45%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='60' cy='60' r='38' fill='none' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='6'/%3E%3Crect x='4' y='57' width='112' height='6' fill='%23ffffff' fill-opacity='0.04'/%3E%3Ccircle cx='60' cy='60' r='10' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='4'/%3E%3C/svg%3E");
+  /* The floor of the projection room. Still while the list moves over it. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: auto -40% 0;
+    height: 62vh;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, rgb(60 200 255 / 0.5) 0 2px, transparent 2px 120px),
+      repeating-linear-gradient(0deg, rgb(60 200 255 / 0.5) 0 2px, transparent 2px 120px);
+    background-position: 50% 100%;
+    mask-image: linear-gradient(0deg, rgb(0 0 0 / 0.75), transparent 88%);
+    transform: perspective(520px) rotateX(58deg);
+    transform-origin: 50% 100%;
   }
 
   #root {
     min-height: 100svh;
+    isolation: isolate;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--holo);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: var(--data);
+  color: var(--ink);
+  font-weight: 600;
+  transform: translateY(-80px);
+}
+.skip:focus {
+  transform: none;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A control of the device. Filled when it is on or when it is the main way forward. */
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--data);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    transform 0.15s var(--ease);
+}
+.control:active {
+  transform: scale(0.96);
+}
+.control[aria-pressed='true'],
+.control[aria-expanded='true'],
+.control.main {
+  background: var(--data);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .control:hover {
+    background: #15304a;
+  }
+  .control[aria-pressed='true']:hover,
+  .control[aria-expanded='true']:hover,
+  .control.main:hover {
+    background: #fff;
+  }
+}
+
+.credits {
+  max-width: 76ch;
+  margin: 0 auto;
+  padding: 48px 20px 32px;
+  color: var(--data-dim);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+.credits a {
+  color: var(--data);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+::view-transition-group(dex-subject) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -45,7 +180,6 @@
     display: none;
   }
   .scrollbar-none {
-    -ms-overflow-style: none;
     scrollbar-width: none;
   }
 }

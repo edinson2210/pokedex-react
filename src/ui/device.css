@@ -1,0 +1,141 @@
+.device {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  view-transition-name: device;
+}
+
+/* The left side hangs lower and climbs through a diagonal, like the lid of the original */
+.device-shell {
+  --step: 34px;
+  --brand: 372px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 70px;
+  padding: 0 24px;
+}
+.device-shell::before,
+.device-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(var(--step) * -1);
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--step)),
+    var(--brand) calc(100% - var(--step)),
+    calc(var(--brand) - 40px) 100%,
+    0 100%
+  );
+  background: var(--lacquer);
+}
+.device-shell::before {
+  background: var(--lacquer-edge);
+  transform: translateY(4px);
+}
+
+.device-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(var(--brand) - 24px);
+  flex: none;
+  transform: translateY(15px);
+}
+.device-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.device-lens {
+  width: 66px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  border: 5px solid #e9eef2;
+  background:
+    radial-gradient(circle at 34% 28%, #fff 0 7%, transparent 9%),
+    radial-gradient(circle at 40% 34%, #b8ecff, var(--holo) 34%, #1674c9 68%, #0b3f86);
+  box-shadow:
+    0 0 0 2px var(--lacquer-edge),
+    0 0 22px rgb(60 200 255 / 0.55);
+}
+.device-lamps {
+  display: flex;
+  gap: 9px;
+  align-self: flex-start;
+  margin: 6px 0 0 4px;
+}
+.device-lamps i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  color: #ff6a5e;
+  background: currentColor;
+  box-shadow:
+    0 0 0 2px var(--lacquer-edge),
+    0 0 10px currentColor;
+}
+.device-lamps i:nth-child(2) {
+  color: #ffd54a;
+}
+.device-lamps i:nth-child(3) {
+  color: #58e58a;
+}
+
+.device-controls {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.device-strip {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 24px 0 396px;
+  background: var(--room);
+}
+
+@media (max-width: 899px) {
+  .device {
+    top: -56px;
+  }
+  .device-shell {
+    --step: 0px;
+    display: block;
+    height: 116px;
+    padding: 0 12px;
+  }
+  .device-shell::before {
+    transform: translateY(3px);
+  }
+  .device-brand {
+    width: auto;
+    height: 58px;
+    gap: 10px;
+    transform: none;
+  }
+  .device-title {
+    font-size: 27px;
+  }
+  .device-lens {
+    width: 40px;
+    border-width: 3px;
+  }
+  .device-lamps {
+    align-self: center;
+    margin: 0 4px 0 auto;
+  }
+  .device-strip {
+    min-height: 50px;
+    padding: 3px 0 0;
+  }
+}

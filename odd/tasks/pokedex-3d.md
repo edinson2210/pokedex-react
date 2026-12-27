@@ -23,9 +23,9 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - [x] T1 (S1) Interactive prototype of both styles in `prototypes/look/`. Commit c1083f9.
 - [x] T2 (S7, S8) Data generator: `scripts/data/`, `public/data/`. Worker.
 - [x] T3 (S2, S5) Stage engine: projector, hologram, scan, world opening, picture fallback, quality levels, and the four prototype worlds ported. `src/three/`. Worker, parallel with T2.
-- [ ] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
+- [x] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
 - [ ] T5 (S5) The other fourteen worlds, one per type. After T3.
-- [ ] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
+- [x] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
 - [ ] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
 - [ ] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
 - [ ] T9 (S4) Extras, each planned on its own after T8.
@@ -37,3 +37,6 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **L3** Models: Pokemon-3D-api/assets at a363e1b8e30102bdb8ec295f27644b867366aa8e through jsDelivr, 968/1025 species, 134 animated, CORS open.
 - **L4** (owner) "Me encantó. Se que es un trabajo arduo, pero gracias por darme la opción de no tener que elegir entre ambos. Combinemoslos por favor"
 - **L5** T2 checked by the parent: 1025 entries, no English fallbacks, place names partly hand-written (may differ from the official ones). 228 forms without their own PokeAPI id (Arceus types, Vivillon, Unown) are left out. Moves prefer a main game over Legends.
+- **L6** T3 opening sequence 3.9 s, checked on contact sheets. One stage for the whole life of the app (each dispose leaves 11 small programs); canvas sized with CSS, 100lvh on phones. `frame`: x to the right, y down. `show()` never rejects.
+- **L7** T4: 956 of 1025 species with a usable model, 111 with an idle clip, 141 posed, 130 shiny, 344 own copies (33 MB). About 90 still stand in T pose (no usable skeleton). Reasons in `scripts/models/decisions.json`.
+- **L8** T6 checked on contact sheets. Left for T7: receive `dex-subject`, delete `OldDetail.tsx`. Left for T8: README, theme_color and Draco precache in vite.config.ts.
