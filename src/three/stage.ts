@@ -261,7 +261,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
   return {
     show: (subject, options) =>
-      disposed ? Promise.resolve() : sequence.show(subject, options?.stopAt),
+      disposed ? Promise.resolve() : sequence.show(subject, options?.stopAt, options?.lead),
     go: (phase) => sequence.go(phase),
     scroll: (progress) => {
       rig.scroll = progress

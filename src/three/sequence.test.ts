@@ -88,6 +88,19 @@ describe('Track', () => {
 })
 
 describe('Sequence', () => {
+  it('keeps the projector empty for as long as it was asked, once', async () => {
+    const { sequence, run } = setup()
+    void sequence.show('a', 'hologram', 0.45)
+    await settle()
+    await run(0.4, () => expect(sequence.track.position).toBe(EMPTY))
+    expect(sequence.phase).toBe('hologram')
+    await run(1.1)
+    expect(sequence.track.position).toBe(HOLOGRAM)
+    void sequence.show('b', 'hologram')
+    await run(0.6)
+    expect(sequence.track.position).toBeGreaterThan(EMPTY)
+  })
+
   it('goes through every phase once and resolves when the world is open', async () => {
     const { sequence, phases, run } = setup()
     const done = vi.fn()

@@ -99,6 +99,8 @@ interface PokemonProps {
 function Pokemon({ entry, entries, asked }: PokemonProps) {
   const { id, name } = entry
   const { state } = useLocation()
+  // It came from the dock of another one, not from the list
+  const stay = (state as { stay?: boolean } | null)?.stay === true
   const navigate = useNavigate()
   const [, setSearch] = useSearchParams()
   const page = useRef<HTMLDivElement>(null)
@@ -113,7 +115,14 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
   const view = useMemo(() => viewOf(entry, detail, asked), [entry, detail, asked])
   const shiny = shinyOf === view.id
   const { phase, still, picture, missing } = useStage(
-    { species: id, form: view.id, types: view.types, height: view.height, shiny },
+    {
+      species: id,
+      form: view.id,
+      types: view.types,
+      height: view.height,
+      shiny,
+      arriving: !stay,
+    },
     mode,
   )
   const open = phase === 'world'
@@ -141,7 +150,6 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
 
   // Another Pokemon starts at the top. Its links are in the page, so the focus goes to its name,
   // except for the ones of the dock, which stay and can be pressed again.
-  const stay = (state as { stay?: boolean } | null)?.stay === true
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (!stay) heading.current?.focus({ preventScroll: true })
@@ -325,7 +333,8 @@ function goTo(id: string) {
 }
 
 /**
- * The picture that arrives from the list and stands on the projector until the model is ready.
+ * The picture that arrives from the list, in its colours, and stands on the projector until the
+ * model is ready. Then it turns into light and goes in: only the model is ever a hologram.
  * Without 3D it stays as the subject.
  */
 function Projection({ id, shiny, swap }: { id: number; shiny: boolean; swap: boolean }) {
@@ -346,6 +355,7 @@ function Projection({ id, shiny, swap }: { id: number; shiny: boolean; swap: boo
           onError={() => setFailed(failed + 1)}
         />
       )}
+      <span className="projection-line" />
     </div>
   )
 }

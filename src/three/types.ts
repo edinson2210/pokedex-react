@@ -17,7 +17,8 @@ export type Phase = 'loading' | 'hologram' | 'scan' | 'world' | 'error'
 
 export interface Stage {
   /** Projects the subject and, unless told otherwise, scans it and opens its world. */
-  show(subject: Subject, options?: { stopAt?: 'hologram' | 'world' }): Promise<void>
+  /** lead: seconds that the empty projector waits, for whatever the page shows going into it */
+  show(subject: Subject, options?: { stopAt?: 'hologram' | 'world'; lead?: number }): Promise<void>
   /** Goes on to the world, or back to the hologram */
   go(phase: 'hologram' | 'world'): void
   /** 0 at the top of the page, 1 at the end of the content: moves the camera around the subject */

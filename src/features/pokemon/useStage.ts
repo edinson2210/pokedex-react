@@ -17,7 +17,12 @@ interface Wanted {
   types: PokemonTypeName[]
   height: number
   shiny: boolean
+  /** Its picture came flying from the list and stands on the projector */
+  arriving: boolean
 }
+
+/** Seconds that the picture takes to become light. The same as `absorb` in pokemon.css. */
+const ABSORB = 0.45
 
 interface Staged {
   phase: Phase
@@ -35,7 +40,7 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
   const { species, form, shiny, height } = wanted
   const name = `${form}${shiny ? ' shiny' : ''}`
   const [found, setFound] = useState({ name: '', picture: false, missing: false })
-  const latest = useRef({ types: wanted.types, mode })
+  const latest = useRef({ types: wanted.types, mode, arriving: wanted.arriving })
 
   useEffect(() => {
     stageHost.enter()
@@ -43,7 +48,7 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
   }, [])
 
   useEffect(() => {
-    latest.current = { types: wanted.types, mode }
+    latest.current = { types: wanted.types, mode, arriving: wanted.arriving }
   })
 
   useEffect(() => {
@@ -56,8 +61,9 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
       if (gone) return
       setFound({ name, picture: !model, missing: picture === null })
       if (picture === null) return
-      const { types, mode: stopAt } = latest.current
-      stageHost.show(name, { id: form, types, height, model, picture }, stopAt)
+      const { types, mode: stopAt, arriving } = latest.current
+      const lead = arriving ? ABSORB : 0
+      stageHost.show(name, { id: form, types, height, model, picture }, stopAt, lead)
     }
     void prepare()
     return () => {

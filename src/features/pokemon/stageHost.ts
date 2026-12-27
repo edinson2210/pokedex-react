@@ -37,7 +37,12 @@ let covered = false
 let foldedAt = 0
 let timer = 0
 let revealTimer = 0
-let last: { name: string; subject: Subject; stopAt: 'hologram' | 'world' } | null = null
+let last: {
+  name: string
+  subject: Subject
+  stopAt: 'hologram' | 'world'
+  lead: number
+} | null = null
 let placement: Placement = { x: 0, y: 0, zoom: 1 }
 let progress = 0
 
@@ -86,8 +91,8 @@ function reveal(delay: number) {
 
 function project() {
   if (!stage || !last) return
-  const { name, subject, stopAt } = last
-  void stage.show(subject, { stopAt })
+  const { name, subject, stopAt, lead } = last
+  void stage.show(subject, { stopAt, lead })
   update({ shown: name })
   refreshPause()
 }
@@ -128,8 +133,9 @@ export const stageHost = {
     timer = window.setTimeout(() => stage?.pause(true), FOLDS_IN)
   },
 
-  show(name: string, subject: Subject, stopAt: 'hologram' | 'world') {
-    last = { name, subject, stopAt }
+  /** lead: seconds for the picture of the list to go into the projector */
+  show(name: string, subject: Subject, stopAt: 'hologram' | 'world', lead: number) {
+    last = { name, subject, stopAt, lead }
     project()
   },
 

@@ -24,6 +24,8 @@ const HOLD = 0.3
 export class Track {
   position = EMPTY
   goal = EMPTY
+  /** Seconds to wait on the empty projector before the next way up */
+  lead = 0
   private held = 0
 
   /** Moves towards the goal without going over `limit`, which is as far as what has loaded allows. */
@@ -32,6 +34,12 @@ export class Track {
     let left = seconds
     while (left > 0 && this.position !== goal) {
       const up = goal > this.position
+      if (up && this.position === EMPTY && this.lead > 0) {
+        const wait = Math.min(left, this.lead)
+        this.lead -= wait
+        left -= wait
+        continue
+      }
       if (up && this.position === HOLOGRAM && this.held < HOLD) {
         const wait = Math.min(left, HOLD - this.held)
         this.held += wait
@@ -112,13 +120,14 @@ export class Sequence<S, F, W> {
    * Resolves when the subject gets where it was told to stop, and also when another call takes over
    * or when it cannot be loaded (phase 'error'), so that callers never hang or need a catch.
    */
-  show(subject: S, stop: Stop = 'world'): Promise<void> {
+  show(subject: S, stop: Stop = 'world', lead = 0): Promise<void> {
     this.release()
     this.stop = stop
     if (this.wanted === null || !this.crew.same(this.wanted, subject)) {
       this.wanted = subject
       this.ready = this.failed = this.fetching = false
       this.track.goal = EMPTY
+      this.track.lead = lead
       void this.load(++this.turn, subject)
     } else this.aim()
     this.refresh()

@@ -289,9 +289,56 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   width: 100%;
   height: 100%;
   object-fit: contain;
+  view-transition-name: dex-subject;
+}
+/* A picture is not the hologram: it goes into the projector as light, and the model comes out.
+   Lasts as long as ABSORB in useStage.ts. */
+.poke:not([data-phase='loading'], [data-still]) .projection:not([data-swap]) {
+  opacity: 0;
+  transition: opacity 0.05s linear 0.45s;
+}
+.poke:not([data-phase='loading'], [data-still]) .projection:not([data-swap]) img {
+  mask-image: linear-gradient(transparent 48%, #000 52%);
+  mask-size: 100% 210%;
+  animation: absorb 0.45s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+@keyframes absorb {
+  from {
+    filter: brightness(1);
+    mask-position: 0 100%;
+  }
+  35% {
+    filter: brightness(1.5) sepia(1) hue-rotate(155deg) saturate(3);
+  }
+  to {
+    filter: brightness(2.6) sepia(1) hue-rotate(155deg) saturate(3);
+    mask-position: 0 0;
+  }
+}
+/* The line that reads it, at the edge of what is left */
+.projection-line {
+  position: absolute;
+  inset: 0 -6%;
+  opacity: 0;
+  background: linear-gradient(var(--holo), var(--holo)) top / 100% 3px no-repeat;
+  filter: drop-shadow(0 0 10px var(--holo));
+}
+.poke:not([data-phase='loading'], [data-still]) .projection:not([data-swap]) .projection-line {
+  animation: read 0.45s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+@keyframes read {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(96%);
+  }
+}
+.poke[data-still] .projection img {
   filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3.4) brightness(1.05);
   mask-image: repeating-linear-gradient(0deg, #000 0 3px, rgb(0 0 0 / 0.45) 3px 5px);
-  view-transition-name: dex-subject;
 }
 .projection .stand-disc {
   --light: var(--holo);
