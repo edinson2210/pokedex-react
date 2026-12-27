@@ -28,3 +28,4 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 - **L4** (owner) "Si. Sigue.. Y si, que no aparezca en Google". noindex published (e2c1e41). The 24 missing gigamax are painted (`scripts/paint/recipes`), checked on sheets next to their pictures. Next: Alola and Galar, megas, and the 69 species. Red gigamax clouds are left for the app (T3), over all of them.
 - **L5** Every one of the 69 species has a colourless file: 854, 964, 1012, 1013 and 1024 as form 11; 931 as 11; 863, 864, 866 and 867 as 00_31. Alola is form 61, Galar variant 31.
 - **L6** The 16 missing Alola and Galar forms are painted and checked next to their pictures. Next: the megas, then the 69 species.
+- **L7** The 32 missing megas (new ones of Leyendas: Z-A) have no colourless file in the collection either: they keep their picture unless another source appears. T4 goes on with the 69 species.
