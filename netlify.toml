@@ -21,3 +21,10 @@
   for = "/draco/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+# Sitio personal: que los buscadores no lo muestren. No se bloquea en robots.txt, porque entonces no
+# llegarian a leer este aviso.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noimageindex"
