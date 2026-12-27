@@ -56,7 +56,7 @@ export default async (page) => {
     ids = (process.env.IDS ?? '10202,10206,10205').split(',')
   for (const id of ids) {
     await page.send('Page.navigate', {
-      url: `http://localhost:5195/scripts/paint/show.html?f=/${D}${id}.glb&face=${FACES[id]}`,
+      url: `http://localhost:5195/scripts/paint/show.html?f=/${D}${id}.glb&face=${FACES[id] ?? (await import(`./recipes/${id}.mjs`)).default.look}`,
     })
     await page.wait(500)
     await page.until('window.done===true')

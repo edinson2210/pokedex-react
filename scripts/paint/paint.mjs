@@ -158,9 +158,28 @@ export function partsOf(document) {
   return parts
 }
 
-/** pose: { turn: { bone: [x, y, z] degrees }, move: { bone: [x, y, z] }, scale: { bone: n } } */
-function setPose(document, { turn, move, scale }) {
-  if (turn) turnNamed(document, turn)
+/**
+ * pose: { turn: { bone: [x, y, z] degrees }, move: { bone: [x, y, z] }, scale: { bone: n } }
+ * whole: some files hang each bone from a node called tr<bone>, and the next bone from that node:
+ * with it, what hangs from a bone goes with it.
+ */
+function setPose(document, { turn, move, scale: sizes, whole }) {
+  const names = new Set(
+    document
+      .getRoot()
+      .listNodes()
+      .map((node) => node.getName()),
+  )
+  const real = (list) =>
+    list &&
+    Object.fromEntries(
+      Object.entries(list).map(([name, by]) => [
+        whole && names.has(`tr${name}`) ? `tr${name}` : name,
+        by,
+      ]),
+    )
+  const scale = real(sizes)
+  if (turn) turnNamed(document, real(turn))
   if (move) moveNamed(document, move)
   for (const [name, by] of Object.entries(scale ?? {})) {
     const bone = document
@@ -186,6 +205,20 @@ export function measure(parts) {
   const ruler = (p) => p.sub(from).divideScalar(tall)
   all.forEach(ruler)
   return ruler
+}
+
+/** The same part on the other side of a plane at x */
+function reflect(part, x) {
+  const flip = (by) => (p) => new Vector3(by * 2 - p.x, p.y, p.z)
+  const index = part.index.slice()
+  for (let n = 0; n < index.length; n += 3) [index[n], index[n + 1]] = [index[n + 1], index[n]]
+  return {
+    ...part,
+    index,
+    at: part.at.map(flip(x)),
+    normal: part.normal.map(flip(0)),
+    uv: part.uv.map((uv) => uv.slice()),
+  }
 }
 
 /** Leaves out the triangles that are whole where `gone` says */
@@ -308,6 +341,9 @@ export async function paint(recipe, file) {
     }
   }
   parts = parts.filter((part) => !recipe.drop?.(part))
+  // For bodies whose other side is hidden or changed in the file
+  if (recipe.mirror)
+    parts.push(...parts.filter(recipe.mirror.part).map((part) => reflect(part, recipe.mirror.x)))
   if (recipe.cut) for (const part of parts) cut(part, (p) => recipe.cut(part, p))
   parts = parts.filter(({ index }) => index.length > 0)
   const document = new Document()
