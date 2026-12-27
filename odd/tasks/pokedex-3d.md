@@ -8,15 +8,31 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **S2** "quiero ahcerlo genial, si podemos en 3D, fluido y demás", first delivery chosen: "Lista y ficha 3D (recomendado)": "La base completa: lista rápida, transición, ficha 3D y datos nuevos; los extras vienen después".
 - **S3** "con toda la información que nos da pokeapi".
 - **S4** Extras after the base: "Comparador en 3D", "Armador de equipos", "¿Quién es ese Pokémon?", "Realidad aumentada".
+- **S5** Style: "Combinemoslos por favor", over the proposal: "La Pokédex holográfica sería la entrada: elegís un Pokémon, aparece como holograma y se escanea hasta tomar color. Después se abre su mundo alrededor." and "Los 57 sin modelo 3D se proyectarían como imagen holográfica, así no parecen incompletos."
+- **S6** Proposed and accepted list: "los 1025 cargados al instante, con búsqueda por nombre o número, filtros combinables y una transición continua hacia la ficha. La lista usaría imágenes y el 3D quedaría para el Pokémon elegido, así no se traba en celulares."
+- **S7** Proposed and accepted data: "movimientos, evoluciones con sus condiciones, hábitat, captura, crianza, formas y descripciones en español."
+- **S8** Defects to fix: Deoxys and Wormadam fail from the evolution chain, search stops at 60 without saying so, going back loses the place, a failed type request leaves skeletons for ever, primary type order lost.
+- **S9** Models belong to Nintendo, Creatures and GAME FREAK: "Pondría los créditos visibles y nada de publicidad ni cobros."
+
+## Contract
+
+`src/data/types.ts` (generated data) and `src/three/types.ts` (stage and worlds). Data comes from the PokeAPI CSV files at build time, never from the API at runtime. UI text in Spanish (rioplatense, voseo); code and docs in English; commits in Spanish without co-author, as in the existing history.
 
 ## Tasks
 
-- [ ] T1 (S1) Interactive prototype of both styles in `prototypes/look/`; owner picks one. Inline.
-- [ ] T2 (S2, S3) Plan and build list and 3D detail in the chosen style. Split after T1.
-- [ ] T3 (S4) Extras. Planned after T2.
+- [x] T1 (S1) Interactive prototype of both styles in `prototypes/look/`. Commit c1083f9.
+- [ ] T2 (S7, S8) Data generator: `scripts/data/`, `public/data/`. Worker.
+- [ ] T3 (S2, S5) Stage engine: projector, hologram, scan, world opening, picture fallback, quality levels, and the four prototype worlds ported. `src/three/`. Worker, parallel with T2.
+- [ ] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
+- [ ] T5 (S5) The other fourteen worlds, one per type. After T3.
+- [ ] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
+- [ ] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
+- [ ] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
+- [ ] T9 (S4) Extras, each planned on its own after T8.
 
 ## Log
 
 - **L1** (owner) "Quiero retomar este proyecto, que está en este repo https://github.com/edinson2210/pokedex-react Y, si no estoy mal está en esta dirección https://pokedexedi.netlify.app/ Creo que podemos manipular y publicar netlify, mi cuenta está logueada en Chrome, no se si puedes por rest o que, ahora, en esta carpeta quiero clonar de nuevo este repo y ver que mejoras podemos hacerle, con toda la información que nos da pokeapi, quiero ahcerlo genial, si podemos en 3D, fluido y demás usando todo lo que hemos aprendido estos días.. Podemos hacerlo?"
 - **L2** (owner) Style: "No me decido entre mundos vivos y pokedex holografica. Puedes mostrarme como quedaría cads una oara decidir? Siento que no rengo suficiente información". Start: "Lista y ficha 3D (recomendado)". Extras: all four.
 - **L3** Models: Pokemon-3D-api/assets at a363e1b8e30102bdb8ec295f27644b867366aa8e through jsDelivr, 968/1025 species, 134 animated, CORS open.
+- **L4** (owner) "Me encantó. Se que es un trabajo arduo, pero gracias por darme la opción de no tener que elegir entre ambos. Combinemoslos por favor"
