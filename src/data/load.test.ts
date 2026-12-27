@@ -58,6 +58,33 @@ describe('loaders', () => {
     await expect(load.loadDetail(9999)).rejects.toThrow('p/9999.json: missing')
   })
 
+  const books = (files: Record<string, () => Response>) =>
+    fetchMock.mockImplementation(async (url) => {
+      const name = String(url).slice('/data/'.length)
+      return files[name]?.() ?? new Response('', { status: 404 })
+    })
+
+  it('gives the species, the forms and the painted ones in one book', async () => {
+    books({
+      'models.json': () => answer({ 6: { url: 'six', bytes: 1 } }),
+      'form-models.json': () => answer({ 10034: { url: 'mega', bytes: 2 } }),
+      'painted-models.json': () => answer({ 10202: { url: 'giant', bytes: 3 } }),
+    })
+    const book = await load.loadModels()
+    expect(Object.keys(book)).toEqual(['6', '10034', '10202'])
+    expect(book[10202].url).toBe('giant')
+    await load.loadModels()
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('goes on without the forms when their books fail, and asks for them again', async () => {
+    const species = () => answer({ 6: { url: 'six', bytes: 1 } })
+    books({ 'models.json': species, 'form-models.json': () => new Response('', { status: 503 }) })
+    await expect(load.loadModels()).resolves.toEqual({ 6: { url: 'six', bytes: 1 } })
+    books({ 'form-models.json': () => answer({ 10034: { url: 'mega', bytes: 2 } }) })
+    expect(Object.keys(await load.loadModels())).toEqual(['6', '10034'])
+  })
+
   it('does not hide other failures of the models', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
     await expect(load.loadModels()).rejects.toThrow('models.json: 503')

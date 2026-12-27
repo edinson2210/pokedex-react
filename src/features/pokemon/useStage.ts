@@ -4,6 +4,7 @@ import { loadModels } from '../../data/load'
 import type { PokemonTypeName } from '../../lib/pokemonTypes'
 import type { Phase } from '../../three/types'
 import { useMedia } from '../../ui/hooks'
+import { floats, isGiant, turned } from './bodies'
 import { firstPicture, modelFor, picturesOf } from './pictures'
 import { placeSubject, projectionBox, WIDE } from './placement'
 import { stageHost } from './stageHost'
@@ -11,14 +12,17 @@ import { stageHost } from './stageHost'
 export type Mode = 'hologram' | 'world'
 
 interface Wanted {
-  species: number
   /** Id of the form, or of the species itself */
   form: number
+  /** Name of the form, or null for the usual one */
+  slug: string | null
   types: PokemonTypeName[]
   height: number
   shiny: boolean
   /** Its picture came flying from the list and stands on the projector */
   arriving: boolean
+  /** False while the form that the address asks for is not known yet: nobody else is shown */
+  known: boolean
 }
 
 /** Seconds that the picture takes to become light. The same as `absorb` in pokemon.css. */
@@ -37,7 +41,7 @@ interface Staged {
 /** Keeps the stage showing what the page is about. */
 export function useStage(wanted: Wanted, mode: Mode): Staged {
   const state = useSyncExternalStore(stageHost.subscribe, stageHost.read)
-  const { species, form, shiny, height } = wanted
+  const { form, slug, shiny, height, known } = wanted
   const name = `${form}${shiny ? ' shiny' : ''}`
   const [found, setFound] = useState({ name: '', picture: false, missing: false })
   const latest = useRef({ types: wanted.types, mode, arriving: wanted.arriving })
@@ -52,10 +56,11 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
   })
 
   useEffect(() => {
+    if (!known) return
     let gone = false
     const prepare = async () => {
       const book = await loadModels().catch(() => ({}))
-      const model = form === species ? modelFor(book, species, shiny) : null
+      const model = turned(modelFor(book, form, shiny), slug)
       const pictures = picturesOf(form, shiny)
       const picture = model ? pictures[0] : await firstPicture(pictures)
       if (gone) return
@@ -63,17 +68,19 @@ export function useStage(wanted: Wanted, mode: Mode): Staged {
       if (picture === null) return
       const { types, mode: stopAt, arriving } = latest.current
       const lead = arriving ? ABSORB : 0
-      stageHost.show(name, { id: form, types, height, model, picture }, { stopAt, lead })
+      const body = slug ? { giant: isGiant(slug), floats: floats(slug) } : {}
+      const subject = { id: form, types, height, model, picture, ...body }
+      stageHost.show(name, subject, { stopAt, lead })
     }
     void prepare()
     return () => {
       gone = true
     }
-  }, [species, form, shiny, height, name])
+  }, [form, slug, shiny, height, name, known])
 
   useEffect(() => stageHost.go(mode), [mode])
 
-  const live = state.shown === name ? state.phase : 'loading'
+  const live = known && state.shown === name ? state.phase : 'loading'
   const still = state.status === 'unavailable' || live === 'error'
   const played = useStillPhase(still, name, mode)
   return {

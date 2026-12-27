@@ -89,7 +89,10 @@ export type MoveBook = Record<
 /** public/data/abilities.json, keyed by id */
 export type AbilityBook = Record<number, { name: string; text: string }>
 
-/** public/data/models.json, keyed by species id. A missing key means there is no usable model. */
+/**
+ * public/data/models.json (species), form-models.json (forms) and painted-models.json (either),
+ * keyed by PokeAPI id. A missing key means there is no usable model.
+ */
 export type ModelBook = Record<number, ModelEntry>
 
 export interface ModelEntry {

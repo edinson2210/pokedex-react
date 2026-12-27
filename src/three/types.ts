@@ -10,6 +10,10 @@ export interface Subject {
   model: ModelEntry | null
   /** Official HOME render, 512 x 512, transparent */
   picture: string
+  /** As big as a building, with the clouds of the gigamax over its head */
+  giant?: boolean
+  /** It has no feet, or it flies: it stays over the ground */
+  floats?: boolean
 }
 
 /** hologram: on the projector. scan: colour rises. world: its habitat has opened. */

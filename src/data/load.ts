@@ -32,11 +32,26 @@ export const loadDetail = (id: number) => load<DexDetail>(`p/${id}.json`)
 export const loadMoves = () => load<MoveBook>('moves.json')
 export const loadAbilities = () => load<AbilityBook>('abilities.json')
 
-/** Without its file there are no models, and every Pokemon falls back to its picture. */
-export const loadModels = () =>
-  once('models.json', () =>
-    read<ModelBook>('models.json').catch((error: unknown) => {
+const book = (name: string) =>
+  once(name, () =>
+    read<ModelBook>(name).catch((error: unknown): ModelBook => {
       if (error instanceof MissingFile) return {}
       throw error
     }),
   )
+/** The one that fails is left out this time, and asked for again the next */
+const spare = (name: string) => book(name).catch((): ModelBook => ({}))
+
+/**
+ * One book for the three files: species, forms and the ones we have painted. They never repeat a
+ * number: species go up to 1025 and forms start at 10001, so its keys are not only species. Whoever
+ * is not in it falls back to a picture.
+ */
+export async function loadModels(): Promise<ModelBook> {
+  const [species, forms, painted] = await Promise.all([
+    book('models.json'),
+    spare('form-models.json'),
+    spare('painted-models.json'),
+  ])
+  return { ...species, ...forms, ...painted }
+}

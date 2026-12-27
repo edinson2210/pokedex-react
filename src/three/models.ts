@@ -13,20 +13,26 @@ import type { BufferGeometry } from 'three'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { ModelEntry } from '../data/types'
+import { createClouds, crownOf } from './clouds'
 import { isMesh, sceneSize } from './figure'
 import type { Figure } from './figure'
 import { addHologram, hologramUniforms } from './hologram'
-import type { Subject } from './types'
+import type { Quality, Subject } from './types'
 
 /** Three quarters view: how the subject stands when its file faces the camera */
 const POSE = 0.35
+/** From here on, the numbers of PokeAPI are of forms */
+const LAST_SPECIES = 10_000
+const isPainted = ({ model }: Pick<Subject, 'model'>) =>
+  model?.url.startsWith('/models/painted/') === true
+const PAINT = 0.8
 
 export interface ModelLoader {
   load(subject: Subject, entry: ModelEntry): Promise<Figure>
   dispose(): void
 }
 
-export function createModelLoader(): ModelLoader {
+export function createModelLoader(quality: Quality = 'high'): ModelLoader {
   const draco = new DRACOLoader().setDecoderPath('/draco/')
   const loader = new GLTFLoader().setDRACOLoader(draco)
   return {
@@ -49,13 +55,17 @@ export function createModelLoader(): ModelLoader {
       const size = box.getSize(new Vector3())
       const middle = box.getCenter(new Vector3())
       const wide = Math.max(size.x, size.z)
-      const scale = sceneSize(subject.height, wide, size.y) / Math.max(wide, size.y)
+      const longest = sceneSize(subject.height, wide, size.y, subject.giant)
+      const scale = longest / Math.max(wide, size.y)
       body.position.sub(new Vector3(middle.x, box.min.y, middle.z))
       const scaled = new Group()
       scaled.scale.setScalar(scale)
       scaled.add(body)
       const root = new Group()
       root.add(scaled)
+      const crown = subject.giant ? crownOf(pointsOf(root, body)) : undefined
+      const clouds = crown && createClouds(quality, crown)
+      if (clouds) root.add(clouds.mesh)
       return {
         root,
         height: size.y * scale,
@@ -64,6 +74,8 @@ export function createModelLoader(): ModelLoader {
         hologram,
         materials,
         mixer: clip && mixer,
+        clouds,
+        crown,
       }
     },
     dispose() {
@@ -78,6 +90,22 @@ export function createModelLoader(): ModelLoader {
  */
 const versioned = ({ url, bytes }: ModelEntry) =>
   url.startsWith('/') && bytes ? `${url}?v=${bytes}` : url
+
+/** Places of its vertices in the root, in its pose. Some are enough to know its shape. */
+function pointsOf(root: Group, body: Group): number[] {
+  root.updateMatrixWorld(true)
+  const points: number[] = []
+  const at = new Vector3()
+  body.traverse((o) => {
+    if (!isMesh(o)) return
+    const { count } = o.geometry.attributes.position
+    const step = Math.max(1, Math.floor(count / 3000))
+    for (let i = 0; i < count; i += step) {
+      points.push(...o.getVertexPosition(i, at).applyMatrix4(o.matrixWorld).toArray())
+    }
+  })
+  return points
+}
 
 /** Every material becomes a standard one, so that all the subjects take the light of their world */
 function convertMaterials(
@@ -102,6 +130,8 @@ function convertMaterials(
     m.metalness = Math.min(m.metalness, 0.2)
     m.flatShading = false
     m.userData.transparent = m.transparent
+    // Painted with the white of the pictures, which no light of a world leaves with its folds
+    if (isPainted(subject)) m.color.multiplyScalar(PAINT)
     const fire = colourful && grey.get(source) === true && isFireMask(source.name, subject)
     addHologram(m, hologram, fire ? 'fire' : 'plain')
     done.set(source, m)
@@ -146,8 +176,16 @@ function standard(source: Material): MeshStandardMaterial {
  * The flames of the games have no colour in their texture: it holds a black and white mask that a
  * special shader coloured and moved. The files only kept the mask (FireCoreA, FireStenA and many
  * unnamed ones), so any viewer shows grey flames. Grey eyes, glass and bodies are left alone.
+ *
+ * Only in the species: their files were looked at one by one with this rule. The forms were made
+ * grey or coloured on purpose, and what we have painted never lost its colours.
  */
-function isFireMask(name: string, { types }: Subject): boolean {
+export function isFireMask(
+  name: string,
+  subject: Pick<Subject, 'id' | 'types' | 'model'>,
+): boolean {
+  const { id, types } = subject
+  if (id > LAST_SPECIES || isPainted(subject)) return false
   if (/eye|iris|glass|shade|body|mouth/i.test(name)) return false
   return /fire|flame/i.test(name) || types.includes('fire')
 }

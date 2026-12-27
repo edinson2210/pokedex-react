@@ -1,7 +1,8 @@
 import type { ModelBook } from '../../data/types'
 import type { Subject } from '../../three/types'
 
-const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other'
+const ICONS = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
+const SPRITES = `${ICONS}/other`
 const CRIES = 'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest'
 
 /** Best first. The id can be of a species or of a form. */
@@ -9,6 +10,9 @@ export const picturesOf = (id: number, shiny = false): [string, string] => {
   const file = `${shiny ? 'shiny/' : ''}${id}.png`
   return [`${SPRITES}/home/${file}`, `${SPRITES}/official-artwork/${file}`]
 }
+
+/** The one of the games, 96 pixels wide and hardly a kilobyte */
+export const iconOf = (id: number) => `${ICONS}/${id}.png`
 
 export const cryOf = (id: number) => `${CRIES}/${id}.ogg`
 
@@ -28,7 +32,7 @@ export async function firstPicture(urls: string[]): Promise<string | null> {
   return null
 }
 
-/** The model of a species, if it has one as asked. Forms never do. */
+/** The model of a species or of a form, if it has one as asked. */
 export function modelFor(book: ModelBook, id: number, shiny: boolean): Subject['model'] {
   const model = book[id]
   if (!model) return null

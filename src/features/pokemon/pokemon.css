@@ -219,6 +219,50 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
 .poke-info .types {
   margin: 16px 0;
 }
+/* The forms at hand. The one on stage has the ring of light. */
+.rail {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.rail button {
+  position: relative;
+  display: grid;
+  flex: 0 1 64px;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: calc(var(--corner) * 0.8);
+  background: #0a0e18;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: none;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--ease);
+}
+.rail button[data-kind='mega'] {
+  background: linear-gradient(140deg, #16505c, #3d2a6e 55%, #7a2a5c);
+}
+.rail button[data-kind='gmax'] {
+  background: radial-gradient(circle at 50% 12%, #d81f55, #7d0f38 46%, #2c0616);
+}
+.rail button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #0a0e18,
+    0 0 0 6px var(--light);
+}
+.rail button:active {
+  transform: scale(0.94);
+}
+.rail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.2s var(--ease);
+}
 .poke-text {
   max-width: 40ch;
   min-height: 3em;
@@ -556,6 +600,12 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   transition:
     opacity 0.3s,
     transform 0.3s var(--ease);
+}
+/* Over what the dock has to say */
+@media (min-width: 900px) {
+  .poke:has(.dock-note) .news {
+    bottom: 134px;
+  }
 }
 .news[data-on] {
   opacity: 1;
@@ -948,6 +998,7 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   margin-top: 30px;
 }
 .forms button {
+  position: relative;
   width: 100%;
   height: 100%;
   padding: 10px 8px 14px;
@@ -955,6 +1006,23 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
 }
 .forms button[aria-pressed='true'] {
   background: var(--raised);
+  box-shadow: inset 0 0 0 3px var(--light);
+}
+.forms-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 10px;
+  border-radius: var(--corner);
+  background: #0a0e18;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.forms-tag.is-shown {
+  background: var(--light);
+  color: #0a0d16;
 }
 .forms .step-name {
   font-size: 19px;
@@ -968,6 +1036,9 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   .forms button:hover img,
   .turns a:hover img {
     transform: translateY(-7px);
+  }
+  .rail button:hover img {
+    transform: translateY(-4px) scale(1.06);
   }
 }
 
@@ -1280,6 +1351,9 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     top: 78px;
     bottom: auto;
   }
+  .poke:has(.dock-note) .news {
+    top: 122px;
+  }
   .lid a {
     width: 200px;
     height: 60px;
@@ -1343,6 +1417,17 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   .poke-size {
     margin-top: 10px;
   }
+  /* The forms take the place of the words, which are also in Textos, and not of the Pokemon */
+  .rail {
+    gap: 7px;
+    margin: 14px 0 12px;
+  }
+  .rail button {
+    flex-basis: 58px;
+  }
+  .rail ~ .poke-text {
+    display: none;
+  }
   .poke-size dt {
     font-size: 15px;
   }
@@ -1380,7 +1465,12 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     right: 12px;
     bottom: auto;
     left: auto;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
     transform: none;
+    /* The longest one in one line, down to screens of 360 */
+    font-size: clamp(14px, (100vw - 50px) / 22.3, 16px);
+    line-height: 1.35;
   }
 
   .poke-window {
@@ -1577,6 +1667,10 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   }
   .poke-size {
     gap: 18px;
+  }
+  /* A weight that nobody knows would run into the way to the data */
+  .poke-size .is-unknown {
+    display: none;
   }
   .evolution[data-shape='split'] .paths .step-how,
   .forms .step-how {

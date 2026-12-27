@@ -17,7 +17,7 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 
 - [x] T1 (S2, S4) Look at every existing form model, fix, pose and compress: `scripts/models/`, `public/models/forms/`, `public/data/form-models.json`. Worker.
 - [x] T2 (S3, S4) Pilot: paint the colourless models of Gengar, Snorlax and Eevee gigamax. `scripts/paint/`. By the parent.
-- [ ] T3 (S2) The app shows them. After the game (`quien-es.md`), which touches the same files.
+- [x] T3 (S2) The app shows them. After the game (`quien-es.md`), which touches the same files.
 - [x] T4 (S3) The rest of the missing ones, if the owner likes the pilot.
 
 ## Log
@@ -35,3 +35,4 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 - **L11** (owner) "Está genial el juego. Esperemos las formas y sale todo junto. Ok?" The game is approved; it is published together with the forms in 3D.
 - **L12** T4: 24 more species painted (883 to 963), checked on sheets. 21 left (964 to 1025). A recipe may give `turn` for the app (Inteleon gigamax shows its back: value to come from T3).
 - **L13** T4: the last 21 species painted (964 to 1025) and checked on sheets: all 1025 species have a model now. Several files come taken apart for their attacks (Iron Bundle, Scovillain, Wugtrio, Rabsca, Pecharunt...): the recipes put them together.
+- **L14** T3 finished by a second worker after the session of the first one was closed. Checked by the parent on sheets (giants on both sizes, 24 painted species): tsc, lint, 381 tests; by the worker: build, `prototypes/checks/forms.mjs` 12/12, memory flat after 24 changes (46 MB). Inteleon gigamax turns with `TURNS` in `bodies.ts`. Known: one unexplained hang of `forms.mjs` in `shiny`, not seen again; Palafin has the water at its eyes; Mega Diancie, Alolan Marowak and Hisuian Typhlosion glow too much. Not tried on a real phone nor Safari.

@@ -16,10 +16,13 @@ import {
 } from './game'
 import type { Game } from './game'
 import index from '../../../public/data/index.json'
-import book from '../../../public/data/models.json'
+import species from '../../../public/data/models.json'
+import forms from '../../../public/data/form-models.json'
+import painted from '../../../public/data/painted-models.json'
 
 const entries = index as unknown as DexEntry[]
-const models = book as unknown as ModelBook
+// As the app gets it: with forms among its keys
+const models = { ...species, ...forms, ...painted } as unknown as ModelBook
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 
 /** mulberry32: the same numbers for the same seed */
@@ -40,7 +43,7 @@ const games = (region: number, count: number) => {
 describe('the pool', () => {
   it('has every species with a model when no region is chosen', () => {
     const pool = makePool(entries, models, ALL)
-    expect(pool).toHaveLength(Object.keys(models).length)
+    expect(pool.map(({ id }) => id)).toEqual(entries.map(({ id }) => id).filter((id) => models[id]))
     expect(new Set(pool.map(({ gen }) => gen)).size).toBe(9)
   })
 

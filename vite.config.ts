@@ -44,6 +44,7 @@ export default defineConfig({
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'dex-data',
+              // Una ficha por especie, los tres libros de modelos y los indices: unos 1031
               expiration: { maxEntries: 1100, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [200] },
             },
@@ -56,7 +57,8 @@ export default defineConfig({
             options: {
               cacheName: 'dex-models',
               expiration: {
-                maxEntries: 150,
+                // De 80 a 180 KB cada uno, segun la carpeta: unos 30 MB con todo lleno
+                maxEntries: 250,
                 maxAgeSeconds: 60 * 60 * 24 * 60,
                 purgeOnQuotaError: true,
               },
@@ -71,7 +73,8 @@ export default defineConfig({
             options: {
               cacheName: 'dex-pictures',
               expiration: {
-                maxEntries: 1500,
+                // Con las formas son unas 1300 grandes, mas las chicas de los botones, de 1 KB
+                maxEntries: 1800,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
                 purgeOnQuotaError: true,
               },

@@ -1,4 +1,5 @@
 import type { AnimationMixer, Group, Mesh, MeshStandardMaterial } from 'three'
+import type { Clouds, Crown } from './clouds'
 import type { HologramUniforms } from './hologram'
 import type { Subject } from './types'
 import { disposeTree } from './worlds/kit'
@@ -16,15 +17,21 @@ export interface Figure {
   materials: MeshStandardMaterial[]
   /** Absent when it has no animation of its own: then it breathes */
   mixer?: AnimationMixer
+  /** Only for giants */
+  clouds?: Clouds
+  crown?: Crown
 }
 
 /**
  * Longest side in scene metres. Real sizes go from 0.1 to 20 m: this keeps the order between them
  * and everything within the frame. Wide ones (wings, tails) get more, or their body looks tiny.
  */
-export function sceneSize(metres: number, wide: number, high: number): number {
-  const size = 2.12 + 0.63 * Math.log(Math.max(0.1, metres || 1))
-  return Math.min(3.3, Math.max(1.4, size) * Math.min(1.25, Math.max(1, (wide / high) ** 0.6)))
+export function sceneSize(metres: number, wide: number, high: number, giant = false): number {
+  const known = Math.log(Math.max(0.1, metres || 1))
+  const stretch = Math.min(giant ? 1.4 : 1.25, Math.max(1, (wide / high) ** 0.6))
+  // Worlds are made for somebody of up to 3.3. A giant does not fit: that is how it is a giant.
+  if (giant) return Math.min(9.4, (5.2 + 0.6 * known) * stretch)
+  return Math.min(3.3, Math.max(1.4, 2.12 + 0.63 * known) * stretch)
 }
 
 /** The projector has a fixed width, so there every subject is fitted to it */

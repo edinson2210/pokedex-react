@@ -1,4 +1,13 @@
-import { Color, MathUtils, NeutralToneMapping, PMREMGenerator, Vector3, WebGLRenderer } from 'three'
+import {
+  Color,
+  DirectionalLight,
+  MathUtils,
+  NeutralToneMapping,
+  PMREMGenerator,
+  PointLight,
+  Vector3,
+  WebGLRenderer,
+} from 'three'
 import type { Scene, WebGLRenderTarget } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { TYPE_THEME } from '../lib/pokemonTypes'
@@ -24,6 +33,14 @@ export class StageUnavailable extends Error {
 
 const MODELS_KEPT = 4
 const WORLDS_KEPT = 2
+/** Metres over the ground of whoever floats, and how much it goes up and down */
+const HOVER = { lift: 0.4, giant: 0.9, float: 0.07 }
+/** So much white so near would cover its own drawing with light */
+const GIANT_BLOOM = 0.6
+/** Metres over the ground of whoever looks at a giant */
+const GIANT_EYE = 1.2
+/** Worlds are lit for somebody of the usual size. A giant needs their lights this many times wider. */
+const GIANT_LIGHT = 2.1
 /** The one in disguise turns to one side and the other, never so far that it hides its shape */
 const TURNS = 0.75
 /** Seconds that it takes to go and come back */
@@ -40,6 +57,8 @@ interface Shown {
   figure: Figure
   color: Color
   disguised: boolean
+  giant: boolean
+  floats: boolean
 }
 interface Place {
   key: string
@@ -64,7 +83,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const pipeline = new Pipeline(renderer, quality)
   const rig = new Rig(canvas)
   const projector = createProjector(quality)
-  const models = createModelLoader()
+  const models = createModelLoader(quality)
   let environment = createEnvironment(renderer)
   projector.scene.environment = environment.texture
 
@@ -79,7 +98,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     async figure({ subject, disguised }) {
       const key = figureKey(subject)
       const figure = await figures.get(key, () => loadFigure(subject))
-      return { key, figure, color: glow(subject), disguised }
+      return shownAs(subject, figure, disguised)
     },
     async world({ subject }) {
       const key = worldFor(subject.types[0] ?? 'normal')
@@ -94,12 +113,12 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   })
 
   async function loadFigure(subject: Subject): Promise<Figure> {
-    if (!subject.model) return loadPicture(subject)
+    if (!subject.model) return loadPicture(subject, quality)
     try {
       return await models.load(subject, subject.model)
     } catch (error) {
       console.warn(`The model of ${subject.id} failed, showing its picture`, error)
-      return loadPicture(subject)
+      return loadPicture(subject, quality)
     }
   }
 
@@ -184,17 +203,13 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       }
     }
 
-    const base = lerp(PROJECTOR_LIFT, world?.lift ?? 0, open)
+    const { lift, float } = standing(shown, world)
+    const base = lerp(PROJECTOR_LIFT, lift, open)
     // The camera comes closer while a secret is told, and its light swells
     const drama = shown?.disguised && !calm ? track.colour : 0
-    rig.update(
-      shotFor(shown?.figure ?? null, world, open, ease(drama) * 0.15),
-      width,
-      height,
-      delta,
-      calm,
-    )
-    if (shown) pose(shown, base, world, open, delta, calm)
+    rig.update(shotFor(shown, world, lift, open, ease(drama) * 0.15), width, height, delta, calm)
+    if (shown) pose(shown, base, float, open, delta, calm)
+    if (world) spreadLights(world.scene, shown?.giant ? GIANT_LIGHT : 1)
 
     const scanning = shown !== null && track.colour > 0 && track.colour < 1
     projector.update(
@@ -207,7 +222,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const { camera } = rig
     if (shown?.disguised && track.colour < 1) disguise(shown.figure)
     const bloom =
-      lerp(PROJECTOR_BLOOM, world?.bloom ?? 0, open) + Math.sin(Math.PI * drama ** 2) * 0.8
+      lerp(PROJECTOR_BLOOM, (world?.bloom ?? 0) * (shown?.giant ? GIANT_BLOOM : 1), open) +
+      Math.sin(Math.PI * drama ** 2) * 0.8
     if (shown && world && open > 0 && open < 1) {
       feet.set(0, base, 0)
       pipeline.drawOpening(
@@ -255,9 +271,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   }
 
   function pose(
-    { figure, disguised }: Shown,
+    { figure, disguised, giant }: Shown,
     base: number,
-    world: World | null,
+    float: number,
     open: number,
     delta: number,
     calm: boolean,
@@ -266,7 +282,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const { track } = sequence
     const t = time.value
     const scale = lerp(projectorScale(figure), 1, open)
-    root.position.y = base + (calm ? 0 : Math.sin(t * 1.3) * lerp(0.05, world?.float ?? 0, open))
+    root.position.y = base + (calm ? 0 : Math.sin(t * 1.3) * lerp(0.05, float, open))
     root.rotation.y = turn === null ? rig.azimuth : turn
     if (disguised) {
       if (track.colour === 0 && !calm) turning += delta
@@ -279,14 +295,17 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     }
     root.scale.setScalar(scale)
     if (!calm) {
-      if (mixer) mixer.update(delta)
+      // Somebody so heavy moves slowly
+      const pace = giant ? lerp(1, 0.55, open) : 1
+      if (mixer) mixer.update(delta * pace)
       else {
-        const breath = Math.sin(t * 2)
+        const breath = Math.sin(t * (giant ? 1.1 : 2))
         root.scale.multiply(
           breathing.set(1 + breath * 0.004, 1 + breath * 0.012, 1 + breath * 0.004),
         )
       }
     }
+    figure.clouds?.gather(ease(Math.min(1, Math.max(0, open * 1.5 - 0.5))))
     const hologramOn = track.colour < 1
     hologram.uOn.value = hologramOn ? 1 : 0
     hologram.uShow.value = track.presence
@@ -332,7 +351,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       void loadWorld(worldFor(subject.types[0] ?? 'normal')).catch(() => {})
       const figure = await figures.get(key, () => loadFigure(subject))
       if (disposed) return
-      await prepare({ key, figure, color: glow(subject), disguised: false }, null)
+      await prepare(shownAs(subject, figure, false), null)
     },
     go: (phase) => sequence.go(phase),
     scroll: (progress) => {
@@ -376,7 +395,13 @@ function enter(scene: Scene, { root }: Figure): void {
 }
 
 /** closer: how much of the distance to the projector the camera leaves out */
-function shotFor(figure: Figure | null, world: World | null, open: number, closer: number): Shot {
+function shotFor(
+  shown: Shown | null,
+  world: World | null,
+  lift: number,
+  open: number,
+  closer: number,
+): Shot {
   // It has to fit the projector (radius 1.8), not only the subject
   const projected: Shot = {
     y: 0.95,
@@ -385,21 +410,83 @@ function shotFor(figure: Figure | null, world: World | null, open: number, close
     azimuth: 0.061,
     wide: 3.5 * (1 - closer),
     high: 0,
+    rise: 0,
+    top: { y: 0, z: 0 },
+    eye: 0,
+    lens: 0,
   }
-  if (!figure || !world || open === 0) return projected
+  if (!shown || !world || open === 0) return projected
+  const { figure, giant, floats } = shown
+  // Whoever floats is shown with the ground and the shadow under it
+  const under = floats ? lift * 0.8 : 0
+  const usual: Shot = {
+    y: Math.max(0.9, lift + figure.height / 2 - under / 2),
+    distance: 6.4,
+    elevation: 0.055,
+    azimuth: 0.078,
+    wide: figure.wide,
+    high: figure.height + under,
+    rise: 0,
+    top: projected.top,
+    eye: 0,
+    lens: 0,
+  }
+  if (!giant) return mixShots(projected, usual, open)
+  // From near the ground, over its grass, looking up. Its clouds are part of the picture.
+  const { x, y, z, radius } = figure.crown ?? { x: 0, y: figure.height, z: 0, radius: 0 }
+  const turn = figure.turn ?? 0
+  const near = z * Math.cos(turn) - x * Math.sin(turn)
+  const top = { y: lift + y + radius * 0.1, z: near + radius * 0.6 }
   return mixShots(
     projected,
-    {
-      y: Math.max(0.9, world.lift + figure.height / 2),
-      distance: 6.4,
-      elevation: 0.055,
-      azimuth: 0.078,
-      wide: figure.wide,
-      high: figure.height,
-    },
+    { ...usual, distance: 7, rise: 1, top, eye: GIANT_EYE, lens: 10 },
     open,
   )
 }
+
+/** Where the feet are in its world, and how much it goes up and down */
+function standing(shown: Shown | null, world: World | null): Pick<World, 'lift' | 'float'> {
+  const { lift, float } = world ?? { lift: 0, float: 0 }
+  if (!shown?.floats) return { lift, float }
+  const hover = shown.giant ? HOVER.giant : HOVER.lift
+  return { lift: Math.max(0, lift) + hover, float: Math.max(float, HOVER.float) }
+}
+
+const shadeOf = new WeakMap<Scene, number>()
+
+/**
+ * Moves the lights of a world `times` farther from its middle than they were made for, with the
+ * same light on whoever stands there. A giant would swallow the near ones, or burn against them.
+ */
+function spreadLights(scene: Scene, times: number): void {
+  const now = shadeOf.get(scene) ?? 1
+  if (now === times) return
+  shadeOf.set(scene, times)
+  const by = times / now
+  scene.traverse((o) => {
+    if (o instanceof PointLight) {
+      o.position.multiplyScalar(by)
+      o.distance *= by
+      o.intensity *= by ** o.decay
+    }
+    if (!(o instanceof DirectionalLight) || !o.castShadow) return
+    const { camera } = o.shadow
+    // Only its direction gives light: its place is where its shadows start
+    o.position.multiplyScalar(by)
+    for (const side of ['left', 'right', 'top', 'bottom', 'far'] as const) camera[side] *= by
+    camera.updateProjectionMatrix()
+    o.shadow.normalBias *= by
+  })
+}
+
+const shownAs = (subject: Subject, figure: Figure, disguised: boolean): Shown => ({
+  key: figureKey(subject),
+  figure,
+  color: glow(subject),
+  disguised,
+  giant: subject.giant === true,
+  floats: subject.floats === true,
+})
 
 /** The colour of its type, saturated: it is light, not paint */
 function glow({ types }: Subject): Color {

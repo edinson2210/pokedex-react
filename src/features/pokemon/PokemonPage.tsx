@@ -8,8 +8,8 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom'
-import { loadAbilities, loadDetail, loadMoves } from '../../data/load'
-import type { DexEntry } from '../../data/types'
+import { loadAbilities, loadDetail, loadModels, loadMoves } from '../../data/load'
+import type { DexEntry, DexForm, ModelBook } from '../../data/types'
 import { TYPE_THEME } from '../../lib/pokemonTypes'
 import { dexNumber } from '../../lib/text'
 import { DeviceHeader } from '../../ui/DeviceHeader'
@@ -24,8 +24,10 @@ import { lookOf } from '../dex/looks'
 import { register, useRegister } from '../register/useRegister'
 import { CornerLid } from './CornerLid'
 import { Dock } from './Dock'
+import { FormRail } from './FormRail'
 import { News } from './News'
 import { picturesOf } from './pictures'
+import { WIDE } from './placement'
 import { Abilities } from './sections/Abilities'
 import { Defences } from './sections/Defences'
 import { Evolution } from './sections/Evolution'
@@ -90,6 +92,7 @@ export function PokemonPage() {
 }
 
 const RARITY = { legendary: 'legendario', mythical: 'mítico', baby: 'bebé' }
+const NO_MODELS: ModelBook = {}
 const detailKey = (id: number) => `detail ${id}`
 
 interface PokemonProps {
@@ -117,23 +120,28 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
   const { data: detail, failed, retry } = useData(detailKey(id), () => loadDetail(id))
   const abilityBook = useData('abilities', loadAbilities)
   const moveBook = useData('moves', loadMoves)
+  const models = useData('model book', loadModels)
 
   const view = useMemo(() => viewOf(entry, detail, asked), [entry, detail, asked])
   const shiny = shinyOf === view.id
   // Only the first one comes flying from the list. Any other, whatever the way to it (its evolution,
   // a form, shiny, the dock), finds somebody on the projector, who has to leave first.
-  const shows = `${view.id} ${shiny}`
-  const [landed] = useState(shows)
+  // An address with a form waits for it: nobody goes to the projector only to leave
+  const known = asked === null || detail !== null || failed
+  const shows = known ? `${view.id} ${shiny}` : null
+  const [landed, setLanded] = useState(shows)
   const [arriving, setArriving] = useState(true)
-  if (arriving && shows !== landed) setArriving(false)
+  if (landed === null && shows !== null) setLanded(shows)
+  else if (arriving && shows !== null && shows !== landed) setArriving(false)
   const { phase, still, picture, missing } = useStage(
     {
-      species: id,
       form: view.id,
+      slug: view.form?.slug ?? null,
       types: view.types,
       height: view.height,
       shiny,
       arriving,
+      known,
     },
     mode,
   )
@@ -193,6 +201,10 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     '--rim': TYPE_THEME[second].light,
     '--letters': name.length,
   } as CSSProperties
+  const choose = (form: DexForm | null) => {
+    const search = form ? { forma: form.slug } : undefined
+    setSearch(search, { replace: true, preventScrollReset: true, state })
+  }
   const voice = open ? 'world' : 'hologram'
   const back = wayBack()
 
@@ -200,7 +212,9 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     ? 'No hay imagen shiny de esta forma'
     : shiny && picture
       ? 'Su shiny no tiene modelo 3D: es una imagen'
-      : null
+      : view.form && picture
+        ? 'Esta forma no tiene modelo 3D: es una imagen'
+        : null
   const arrived = open || (mode === 'hologram' && phase === 'hologram')
   const where = open ? (still ? 'a color' : 'en su mundo') : 'en holograma'
   const status = note ?? (arrived ? `${full}${shiny ? ' shiny' : ''}, ${where}` : '')
@@ -228,7 +242,9 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       data-still={still || undefined}
     >
       <div className="poke-backdrop" aria-hidden="true" />
-      <Projection key={shows} species={id} id={view.id} shiny={shiny} swap={!arriving} />
+      {shows !== null && (
+        <Projection key={shows} species={id} id={view.id} shiny={shiny} swap={!arriving} />
+      )}
       {game ? (
         <CornerLid
           to="/quien-es"
@@ -253,13 +269,23 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
             </p>
             {view.form && <p className="poke-form">{view.form.name}</p>}
             <TypeNames types={view.types} />
+            {detail && (
+              <FormRail
+                entry={entry}
+                forms={detail.forms}
+                book={models.data ?? NO_MODELS}
+                selected={view.form}
+                onSelect={choose}
+                onMore={() => goTo('formas')}
+              />
+            )}
             <p className="poke-text">{detail && introduction(detail.texts)}</p>
             <dl className="poke-size">
               <div>
                 <dt>Altura</dt>
                 <dd>{metres(view.height)}</dd>
               </div>
-              <div>
+              <div className={view.weight ? undefined : 'is-unknown'}>
                 <dt>Peso</dt>
                 <dd>{kilos(view.weight)}</dd>
               </div>
@@ -315,10 +341,11 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
                 <Forms
                   entry={entry}
                   forms={detail.forms}
+                  book={models.data}
                   selected={view.form}
                   onSelect={(form) => {
-                    const search = form ? { forma: form.slug } : undefined
-                    setSearch(search, { replace: true, preventScrollReset: true, state })
+                    choose(form)
+                    if (window.innerWidth < WIDE) toStage()
                   }}
                 />
               </div>
@@ -351,6 +378,12 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       </main>
     </div>
   )
+}
+
+/** On phones the data covers the stage: whoever chooses a form there wants to see it. */
+function toStage() {
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' })
 }
 
 /** Scrolls to a section and leaves the focus on its title. */

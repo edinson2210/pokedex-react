@@ -7,17 +7,18 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three'
+import { createClouds, crownOf } from './clouds'
 import type { Figure } from './figure'
 import { sceneSize } from './figure'
 import { addHologram, hologramUniforms } from './hologram'
-import type { Subject } from './types'
+import type { Quality, Subject } from './types'
 
 const GRID = 96
 /** How far the middle comes forward, as a fraction of the longest side */
 const RELIEF = 0.13
 
 /** A subject without a model: its picture, puffed up like a balloon so that it has some volume */
-export async function loadPicture(subject: Subject): Promise<Figure> {
+export async function loadPicture(subject: Subject, quality: Quality = 'high'): Promise<Figure> {
   const map = await new TextureLoader().setCrossOrigin('anonymous').loadAsync(subject.picture)
   map.colorSpace = SRGBColorSpace
   map.minFilter = LinearMipmapLinearFilter
@@ -28,15 +29,18 @@ export async function loadPicture(subject: Subject): Promise<Figure> {
 
   const w = x1 - x0
   const h = y1 - y0
-  const longest = sceneSize(subject.height, w, h)
+  const longest = sceneSize(subject.height, w, h, subject.giant)
   const unit = longest / Math.max(w, h)
   const geometry = new PlaneGeometry(1, 1, 72, 72)
   const at = geometry.attributes.position
   const uv = geometry.attributes.uv
+  const drawn: number[] = []
   for (let i = 0; i < at.count; i++) {
     const u = x0 + uv.getX(i) * w
     const v = y0 + (1 - uv.getY(i)) * h
-    at.setXYZ(i, (u - (x0 + x1) / 2) * unit, (y1 - v) * unit, sample(puff, u, v) * RELIEF * longest)
+    const thick = sample(puff, u, v)
+    at.setXYZ(i, (u - (x0 + x1) / 2) * unit, (y1 - v) * unit, thick * RELIEF * longest)
+    if (thick > 0.05) drawn.push(at.getX(i), at.getY(i), 0)
     uv.setXY(i, u, 1 - v)
   }
   geometry.computeVertexNormals()
@@ -60,6 +64,9 @@ export async function loadPicture(subject: Subject): Promise<Figure> {
   mesh.frustumCulled = false
   const root = new Group()
   root.add(mesh)
+  const crown = subject.giant ? crownOf(drawn) : undefined
+  const clouds = crown && createClouds(quality, crown)
+  if (clouds) root.add(clouds.mesh)
   return {
     root,
     height: h * unit,
@@ -67,6 +74,8 @@ export async function loadPicture(subject: Subject): Promise<Figure> {
     turn: null,
     hologram,
     materials: [material],
+    clouds,
+    crown,
   }
 }
 
