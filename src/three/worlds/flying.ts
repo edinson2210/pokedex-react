@@ -213,7 +213,7 @@ function earth(): MeshStandardMaterial {
         normal=normalize(normal+(viewMatrix*vec4(dent,0.)).xyz*.7*(1.-green));
         diffuseColor.rgb*=mix(.5,1.,smoothstep(.25,1.6,length(wp.xz)));
         // Light that comes back from the clouds
-        totalEmissiveRadiance+=stone*vec3(.30,.42,.62)*(1.-green)*smoothstep(.4,-.8,wn.y)*.9;`,
+        totalEmissiveRadiance+=stone*vec3(.30,.42,.62)*(1.-green)*(1.-smoothstep(-.8,.4,wn.y))*.9;`,
       )
   }
   material.customProgramCacheKey = () => 'flying earth'

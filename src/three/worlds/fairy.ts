@@ -55,12 +55,12 @@ function dusk(): Mesh {
       fragmentShader: `varying vec3 d;uniform float time;uniform vec3 moon;${NOISE}${AIR}
       float stars(vec2 p,float s,float keep){vec2 q=p*s,i=floor(q);float r=hash(i);vec2 f=fract(q)-.5-(hash2(i+3.)-.5)*.6;
         float four=max(0.,1.-abs(f.x*f.y)*420.)*exp(-length(f)*9.);
-        return step(keep,r)*(smoothstep(.09,.0,length(f))+four*.7)*(.6+.4*sin(time*(.4+fract(r*77.))+r*200.));}
+        return step(keep,r)*((1.-smoothstep(.0,.09,length(f)))+four*.7)*(.6+.4*sin(time*(.4+fract(r*77.))+r*200.));}
       void main(){vec3 v=normalize(d);float h=v.y;vec3 c=air(h);vec2 p=vec2(atan(v.x,-v.z),v.y);
         c+=(stars(p,24.,.8)*1.5*vec3(1.,.9,.8)+stars(p+5.,60.,.88)*.8*vec3(.8,.85,1.))*smoothstep(.03,.14,h)*smoothstep(.06,.075,distance(v,moon));
         vec3 side=normalize(cross(moon,vec3(0.,1.,0.))),up=cross(side,moon);
         vec2 m=vec2(dot(v,side),dot(v,up))/.052;float front=step(0.,dot(v,moon));
-        float disc=smoothstep(1.02,.98,length(m)),bite=smoothstep(.86,.9,length(m-vec2(.42,.2)));
+        float disc=(1.-smoothstep(.98,1.02,length(m))),bite=smoothstep(.86,.9,length(m-vec2(.42,.2)));
         float n=fbm(vec2(p.x*3.+time*.004,p.y*16.)+fbm(p*5.)*.8);
         float cloud=smoothstep(.48,.8,n)*smoothstep(.0,.05,h)*(1.-smoothstep(.2,.42,h));
         c=mix(c,mix(vec3(.75,.3,.42),vec3(.33,.16,.44),smoothstep(.02,.2,h)),cloud*.6);
@@ -424,7 +424,7 @@ function crystals(): InstancedMesh {
         float f=pow(1.-max(dot(m,-v),0.),2.);vec3 r=reflect(v,m);
         vec3 c=mix(vec3(.1,.5,.62),vec3(.62,.3,.8),smoothstep(0.,1.1,y+id*.5-.2));
         c*=.35+.9*pow(.5+.5*dot(r,normalize(vec3(.3,.6,.7))),2.);
-        c+=vec3(.3,.8,.95)*smoothstep(.7,-.1,y)*(.5+.12*sin(time*.7+id*20.));c+=vec3(1.,.8,1.)*f*.5;
+        c+=vec3(.3,.8,.95)*(1.-smoothstep(-.1,.7,y))*(.5+.12*sin(time*.7+id*20.));c+=vec3(1.,.8,1.)*f*.5;
         c+=vec3(1.4)*pow(max(dot(r,normalize(vec3(.4,.6,.6))),0.),30.);
         gl_FragColor=vec4(mix(c,air(v.y),1.-exp(-pow(d*.03,2.))),1.);}`,
     }),
@@ -507,7 +507,7 @@ function petals(quality: Quality): InstancedMesh {
       vertexShader: `attribute vec4 spot;uniform float time;varying float y;varying float k;
       mat2 spin(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
       void main(){y=uv.y;k=spot.w;float t=fract(spot.x+time*(.022+spot.y*.02));float size=.045+.05*spot.z;
-        vec3 p=position*size*smoothstep(0.,.06,t)*smoothstep(1.,.94,t);p.yz=spin(time*(.7+spot.y)+spot.x*40.)*p.yz;p.xy=spin(time*.5+spot.w*40.)*p.xy;
+        vec3 p=position*size*smoothstep(0.,.06,t)*(1.-smoothstep(.94,1.,t));p.yz=spin(time*(.7+spot.y)+spot.x*40.)*p.yz;p.xy=spin(time*.5+spot.w*40.)*p.xy;
         float a=3.1416*(.86+spot.z*1.28),r=1.5+spot.w*8.;
         p+=vec3(cos(a)*r+sin(time*.7+spot.y*30.)*.4+(t-.5)*1.8,4.4-t*4.5,sin(a)*r+cos(time*.6+spot.x*30.)*.3);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -534,7 +534,7 @@ const create: CreateWorld = (quality) => {
     height,
     '#1f4a48',
     `diffuseColor.rgb*=.6+.8*fbm(wp.xz*1.6);
-      float shore=smoothstep(${(POND.level + 0.12).toFixed(2)},${(POND.level - 0.02).toFixed(2)},wp.y);
+      float shore=(1.-smoothstep(${(POND.level - 0.02).toFixed(2)},${(POND.level + 0.12).toFixed(2)},wp.y));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.22,.34),shore);`,
   )
   const lawn = grass(quality)

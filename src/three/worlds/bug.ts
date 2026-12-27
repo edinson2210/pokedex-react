@@ -46,7 +46,7 @@ function blur(): Mesh {
         for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=i+vec2(x,y);vec2 h=hash2(g);
           float r=.28+.4*h.x;float l=length(g+.5+(h-.5)*.8+vec2(sin(time*.2+h.y*40.),cos(time*.17+h.x*40.))*.06-q);
           float on=step(keep,hash(g+5.))*(.6+.4*sin(time*(.3+h.x*.5)+h.y*30.));
-          c+=mix(vec3(.5,.62,.1),vec3(.9,.85,.4),h.y)*on*smoothstep(r,r-.07,l)*(.55+.45*smoothstep(r-.25,r,l));}
+          c+=mix(vec3(.5,.62,.1),vec3(.9,.85,.4),h.y)*on*(1.-smoothstep(r-.07,r,l))*(.55+.45*smoothstep(r-.25,r,l));}
         return c;}
       void main(){vec3 v=normalize(d);vec2 p=vec2(atan(v.x,-v.z),v.y);
         vec3 c=air(v);
@@ -82,7 +82,7 @@ function leaf(dark: string, light: string, bend: string, veins: number): ShaderM
     void main(){vec3 eye=wp-cameraPosition;float d=length(eye);vec3 v=eye/d;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;
       vec3 sun=normalize(vec3(.42,.5,-1.));
       float x=abs(at.x-.5)*2.;
-      float vein=smoothstep(.09,.02,x);
+      float vein=(1.-smoothstep(.02,.09,x));
       float side=smoothstep(.75,1.,abs(fract(at.y*${veins.toFixed(1)}-x*1.6)-.5)*2.);
       vec3 c=mix(dark,light,.3+.5*noise(vec2(at.x*7.+id*30.,at.y*9.))+.2*id);
       float front=.42+.6*max(dot(m,normalize(vec3(.4,.6,.7))),0.);
@@ -275,7 +275,7 @@ function dew(quality: Quality): InstancedMesh {
     new ShaderMaterial({
       vertexShader: `varying vec3 n,wp;void main(){vec4 w=instanceMatrix*vec4(position,1.);wp=w.xyz;n=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader: `varying vec3 n,wp;${AIR}void main(){vec3 m=normalize(n),v=normalize(wp-cameraPosition);float f=pow(1.-max(dot(m,-v),0.),3.);
-        vec3 t=refract(v,m,.72);t.y=-t.y;vec3 c=air(normalize(t))*mix(.45,2.1,smoothstep(.3,-.7,m.y));
+        vec3 t=refract(v,m,.72);t.y=-t.y;vec3 c=air(normalize(t))*mix(.45,2.1,(1.-smoothstep(-.7,.3,m.y)));
         c+=air(reflect(v,m))*f*1.6;c+=vec3(2.4,2.4,2.)*pow(max(dot(m,normalize(vec3(-.35,.75,.55))),0.),90.);
         c+=vec3(.9,.95,.6)*pow(max(dot(m,normalize(vec3(.3,-.75,.35))),0.),9.)*.55;gl_FragColor=vec4(c,1.);}`,
     }),
@@ -296,7 +296,7 @@ function dew(quality: Quality): InstancedMesh {
 /** Parachute of a seed: fine hairs drawn on a square that opens towards y */
 const HAIRS = /* glsl */ `
 float hairs(vec2 p,float many){float r=length(p),a=atan(p.y,p.x)/6.2832*many;float k=hash(vec2(floor(a),many));
-  float w=fwidth(p.x)*1.2+.012;float line=smoothstep(w,0.,abs(fract(a)-.5)/many*6.2832*r);
+  float w=fwidth(p.x)*1.2+.012;float line=(1.-smoothstep(0.,w,abs(fract(a)-.5)/many*6.2832*r));
   return line*smoothstep(.62+.38*k,.5+.38*k,r)*smoothstep(0.,.08,r);}
 `
 
@@ -346,7 +346,7 @@ function dandelion(quality: Quality): Group {
         vec4 w=instanceMatrix*vec4(position,1.);vec3 o=normalize(mat3(instanceMatrix)*vec3(0.,1.,0.));
         lit=.55+.45*dot(o,normalize(vec3(.42,.5,-1.)));gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader: `varying float r;varying vec2 at;varying float lit;${NOISE}${HAIRS}
-      void main(){float a=r>.5?.5:hairs(at,22.)*.8+.1*smoothstep(1.,.2,length(at));
+      void main(){float a=r>.5?.5:hairs(at,22.)*.8+.1*(1.-smoothstep(.2,1.,length(at)));
         gl_FragColor=vec4(mix(vec3(.62,.66,.48),vec3(1.25,1.2,.85),lit),a);}`,
     }),
     count,
@@ -402,9 +402,9 @@ function seeds(quality: Quality): InstancedMesh {
         p*=.2+.3*spot.w;p.yz=spin(sin(time*.6+spot.y*30.)*.35+.25)*p.yz;p.xy=spin(sin(time*.5+spot.z*30.)*.35)*p.xy;p.xz=spin(time*.2+spot.x*20.)*p.xz;
         // From the dandelion to the left, always behind the subject
         p+=vec3(mix(13.,-13.,t),.7+spot.z*3.4+sin(time*.35+spot.x*30.)*.35,-1.9-spot.w*8.-pow(abs(t-.5)*2.,2.)*-1.5);
-        a=smoothstep(0.,.08,t)*smoothstep(1.,.92,t);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+        a=smoothstep(0.,.08,t)*(1.-smoothstep(.92,1.,t));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader: `varying float k;varying vec2 at;varying float a;${NOISE}${HAIRS}
-      void main(){float o=k<.5?hairs(at,20.)*.9+.07*smoothstep(1.,.2,length(at)):k<1.5?.75:1.;
+      void main(){float o=k<.5?hairs(at,20.)*.9+.07*(1.-smoothstep(.2,1.,length(at))):k<1.5?.75:1.;
         gl_FragColor=vec4(k<1.5?vec3(1.15,1.15,.95):vec3(.2,.12,.05),o*a);}`,
     }),
     count,
@@ -426,7 +426,7 @@ function beams(): InstancedMesh {
       uniforms: { time },
       vertexShader: `varying vec2 at;varying float id;void main(){at=uv;id=float(gl_InstanceID);gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}`,
       fragmentShader: `varying vec2 at;varying float id;uniform float time;void main(){float x=abs(at.x-.5)*2.;
-        float a=pow(max(1.-x,0.),1.6)*smoothstep(0.,.35,at.y)*smoothstep(1.,.6,at.y);
+        float a=pow(max(1.-x,0.),1.6)*smoothstep(0.,.35,at.y)*(1.-smoothstep(.6,1.,at.y));
         gl_FragColor=vec4(vec3(.95,.95,.42),a*(.13+.06*sin(time*.3+id*2.)));}`,
     }),
     count,

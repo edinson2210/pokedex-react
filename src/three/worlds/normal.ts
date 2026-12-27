@@ -75,7 +75,7 @@ function afternoon(): Mesh {
       // Rows of clouds with a flat base: how dense at this angle and height
       float heap(vec2 p,float k){float b=.035+k*.055;float y=(p.y-b)/(.055+k*.03);
         float n=fbm(vec2(p.x*(5.4-k*1.4)+k*9.+time*.006,p.y*(13.-k*3.)));
-        return n*1.25-.45-max(y,0.)*.3-smoothstep(0.,-.22,y)*2.;}
+        return n*1.25-.45-max(y,0.)*.3-(1.-smoothstep(-.22,0.,y))*2.;}
       void main(){vec3 v=normalize(d);float h=v.y;vec2 p=vec2(atan(v.x,-v.z),h);vec3 low=air(v);
         vec3 c=mix(low,vec3(.2,.42,.68),smoothstep(0.,.2,h));c=mix(c,vec3(.075,.22,.55),smoothstep(.15,.6,h));
         float a=acos(clamp(dot(v,${SUN}),-1.,1.));
@@ -88,7 +88,7 @@ function afternoon(): Mesh {
         for(int i=0;i<3;i++){float k=float(i);
           float top=.052-k*.015+(noise(vec2(p.x*(3.4+k*1.3)+k*7.,k))-.5)*.05+(noise(vec2(p.x*(11.+k*4.),k+3.))-.5)*.012;
           vec3 hill=mix(vec3(.3,.42,.56),vec3(.24,.33,.2),k/2.);
-          c=mix(c,mix(hill,low,.42-k*.1),smoothstep(px,-px,h-top));}
+          c=mix(c,mix(hill,low,.42-k*.1),(1.-smoothstep(-px,px,h-top)));}
         gl_FragColor=vec4(c,1.);}`,
     }),
   )
@@ -168,7 +168,7 @@ function wheat(quality: Quality): Mesh {
         c=mix(c,vec3(.2,.25,.05),step(k,.16)*.75);
         c*=mix(.72,1.14,wave*y);c*=mix(.42,1.,sh);
         // The shadow of a cloud rests on the left, where the page writes
-        float shadow=smoothstep(.0,.5,noise(wp.xz*.09+vec2(time*.012,3.))-.25+smoothstep(-1.,-7.,wp.x)*.45);c*=1.-.5*shadow;
+        float shadow=smoothstep(.0,.5,noise(wp.xz*.09+vec2(time*.012,3.))-.25+(1.-smoothstep(-7.,-1.,wp.x))*.45);c*=1.-.5*shadow;
         // The sun shines through the ears
         c+=vec3(.9,.5,.13)*pow(max(dot(v,${SUN}),0.),5.)*smoothstep(.5,.9,y)*.75;
         gl_FragColor=vec4(mix(c,air(v),1.-exp(-pow(d*.019,2.))),1.);}`,

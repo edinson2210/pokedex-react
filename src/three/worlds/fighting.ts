@@ -71,10 +71,10 @@ function peaks(): Mesh {
           rock+=(noise(vec2(x*60.,h*90.-x*30.))-.5)*.05*k*.5;
           rock+=warm*exp(-a*3.)*.22;
           rock=mix(mist,rock,smoothstep(-.03,.02+top*.55,h+(noise(vec2(x*8.+time*.02*(k+1.),k*3.))-.5)*.045));
-          c=mix(c,rock,smoothstep(px,-px,h-top));}
+          c=mix(c,rock,(1.-smoothstep(-px,px,h-top)));}
         // The sea of mist below
         float w=fbm(vec2(x*7.+time*.012,h*34.+3.));
-        c=mix(c,mist*(.86+.3*w),smoothstep(.02,-.05,h+(w-.5)*.05));
+        c=mix(c,mist*(.86+.3*w),(1.-smoothstep(-.05,.02,h+(w-.5)*.05)));
         gl_FragColor=vec4(c,1.);}`,
     }),
   )
@@ -141,7 +141,7 @@ function arena(): Mesh {
         vec3 c=vec3(.235,.205,.19)*(.7+.4*hash(vec2(slab,ring)))*(.62+.62*stone+.16*fine);
         // Paint, rubbed off where the feet have been
         float worn=smoothstep(.34,.56,fbm(op.xz*2.3+3.)+.12*fine);
-        float band=smoothstep(px,-px,abs(r-3.36)-.1)+smoothstep(px,-px,abs(r-1.42)-.035);
+        float band=(1.-smoothstep(-px,px,abs(r-3.36)-.1))+(1.-smoothstep(-px,px,abs(r-1.42)-.035));
         c=mix(c,vec3(.36,.025,.015)*(.7+.6*stone),band*worn*.9);
         c=mix(c*.32,c,joint);
         c=mix(c,vec3(.09,.12,.04),smoothstep(.6,.8,fbm(op.xz*1.7+9.))*(1.-joint*.75)*step(.5,on.y));
@@ -273,12 +273,12 @@ function banners(): Group {
       fragmentShader: `uniform vec3 inks[2];uniform vec3 fog;varying vec2 at;varying float ink;varying float fold;varying float d;${NOISE}
       void main(){vec3 c=ink<.5?inks[0]:inks[1];vec3 paper=vec3(.86,.76,.6);
         vec2 p=(at-vec2(.5,.74))*vec2(.86,3.1);float r=length(p),px=fwidth(r)+.002;
-        float mark=smoothstep(px,-px,abs(r-.25)-.028);
+        float mark=(1.-smoothstep(-px,px,abs(r-.25)-.028));
         // Three strokes inside the circle
-        for(int i=0;i<3;i++){float a=float(i)*2.0944+.3;vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*p;mark=max(mark,smoothstep(px,-px,max(abs(q.x)-.03,abs(q.y-.11)-.085)));}
+        for(int i=0;i<3;i++){float a=float(i)*2.0944+.3;vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*p;mark=max(mark,(1.-smoothstep(-px,px,max(abs(q.x)-.03,abs(q.y-.11)-.085))));}
         // Bands and a row of diamonds under it
-        float strokes=smoothstep(px,-px,abs(at.y-.3)*3.1-.05)+smoothstep(px,-px,abs(at.y-.12)*3.1-.05);
-        vec2 q=vec2(abs(fract(at.x*3.)-.5)/3.*.86,abs(at.y-.21)*3.1);strokes+=smoothstep(px,-px,q.x+q.y-.1);
+        float strokes=(1.-smoothstep(-px,px,abs(at.y-.3)*3.1-.05))+(1.-smoothstep(-px,px,abs(at.y-.12)*3.1-.05));
+        vec2 q=vec2(abs(fract(at.x*3.)-.5)/3.*.86,abs(at.y-.21)*3.1);strokes+=(1.-smoothstep(-px,px,q.x+q.y-.1));
         float hem=step(.94,at.y)+step(at.y,.03);
         c=mix(c,paper,max(max(mark,strokes),min(hem,1.)));
         c*=.7+.4*fold;c+=c*vec3(1.,.6,.3)*.35;

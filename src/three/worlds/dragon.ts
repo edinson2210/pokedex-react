@@ -64,7 +64,7 @@ function vortex(): Mesh {
         float big=fbm(w*4.2+3.);float fine=fbm(w*11.+big*2.4);float n=big*.68+fine*.42;
         vec3 sky=mix(vec3(.40,.20,.30),vec3(.085,.045,.19),smoothstep(0.,.20,h));sky=mix(sky,vec3(.022,.014,.07),smoothstep(.15,.7,h));
         vec3 dark=vec3(.035,.018,.085);vec3 lit=mix(vec3(1.,.44,.10),vec3(.36,.13,.50),smoothstep(.10,.58,q));
-        lit*=.75+.6*smoothstep(.5,.2,n);vec3 k=mix(lit,dark,smoothstep(.36,.58,n));
+        lit*=.75+.6*(1.-smoothstep(.2,.5,n));vec3 k=mix(lit,dark,smoothstep(.36,.58,n));
         vec3 a=mix(sky,k,smoothstep(.0,.08,h+n*.05)*.94);
         a+=vec3(1.,.60,.22)*exp(-q*9.)*.62*(.4+.9*(1.-n));
         a+=vec3(1.,.86,.55)*(1.-smoothstep(.015,.085,q))*.95;

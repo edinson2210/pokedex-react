@@ -148,7 +148,7 @@ function rings(quality: Quality): { group: Group; turn: (t: number) => void } {
     // Lit edges, and a light that travels around each ring
     `float q=abs(fract(at.y*4.)-.5),face=step(.02,abs(fract(at.y*2.)-.5));
      float sweep=pow(.5+.5*sin(at.x*12.566-time*.7),6.);
-     c+=(vec3(1.4,.6,1.2)*sweep*smoothstep(.3,.0,q)*.55+vec3(.8,.36,.95)*smoothstep(.38,.45,q)*(.5+sweep))*face;`,
+     c+=(vec3(1.4,.6,1.2)*sweep*(1.-smoothstep(.0,.3,q))*.55+vec3(.8,.36,.95)*smoothstep(.38,.45,q)*(.5+sweep))*face;`,
   )
   const hoops = [5.1, 3.9, 2.8].map((radius, i) => {
     const thick = 0.09

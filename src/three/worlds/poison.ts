@@ -58,9 +58,9 @@ function slime(): Mesh {
       vec3 bubbles(vec2 p,float s){vec2 q=p*s,i=floor(q);vec2 h=hash2(i);float t=fract(time*(.12+h.x*.14)+h.y);
         vec2 c=(h-.5)*.5;float size=.24*smoothstep(0.,.75,t);float d=length(fract(q)-.5-c);float on=step(.62,hash(i+31.));
         float alive=1.-smoothstep(.78,.8,t);
-        float skin=smoothstep(size,size-.02,d)*alive;float rim=smoothstep(.05,0.,abs(d-size*.9))*alive;
-        float ring=smoothstep(.03,0.,abs(d-.24-(t-.78)*.9))*smoothstep(.78,.8,t)*(1.-smoothstep(.85,1.,t));
-        float shine=smoothstep(.05,.0,length(fract(q)-.5-c-vec2(-.35,-.35)*size))*alive;
+        float skin=(1.-smoothstep(size-.02,size,d))*alive;float rim=(1.-smoothstep(0.,.05,abs(d-size*.9)))*alive;
+        float ring=(1.-smoothstep(0.,.03,abs(d-.24-(t-.78)*.9)))*smoothstep(.78,.8,t)*(1.-smoothstep(.85,1.,t));
+        float shine=(1.-smoothstep(.0,.05,length(fract(q)-.5-c-vec2(-.35,-.35)*size)))*alive;
         return vec3(skin*.5+rim,ring,shine)*on;}
       void main(){vec2 p=wp.xz;float far=length(cameraPosition-wp);
         vec2 w=vec2(fbm(p*.5+time*.05),fbm(p*.5+vec2(4.,-time*.04)));float n=fbm(p*.9+w*2.6);
@@ -184,7 +184,7 @@ function mushrooms(quality: Quality): InstancedMesh<BufferGeometry, Material>[] 
     patched(
       color(0.42),
       `vec2 q=normalize(op.xz+1e-5)*acos(clamp((op.y-.84)/.27,-.6,1.))*2.7+id*40.;vec2 i=floor(q);float spot=0.;
-       for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=i+vec2(x,y);vec2 h=hash2(g);float s=.16+.3*h.x*h.y*1.6;spot=max(spot,smoothstep(s,s-.07,length(g+h*.8+.1-q)));}
+       for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=i+vec2(x,y);vec2 h=hash2(g);float s=.16+.3*h.x*h.y*1.6;spot=max(spot,(1.-smoothstep(s-.07,s,length(g+h*.8+.1-q))));}
        vec3 skin=mix(vec3(.2,.035,.42),vec3(.42,.05,.4),id);skin*=mix(.45,1.2,smoothstep(.78,1.12,op.y));
        diffuseColor.rgb=mix(skin,vec3(.55,.9,.3),spot);
        totalEmissiveRadiance+=vec3(.3,.85,.12)*spot*(.3+.16*sin(time*.8+id*30.));`,
@@ -362,7 +362,7 @@ const create: CreateWorld = (quality) => {
       '#2e2338',
       `diffuseColor.rgb*=(.55+.9*fbm(wp.xz*2.6))*mix(.45,1.,smoothstep(.15,1.3,length(wp.xz)));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.1,.03),smoothstep(.5,.75,fbm(wp.xz*1.1+4.))*.7);
-      float shore=smoothstep(.13,0.,wp.y-(${POOL.toFixed(2)}))*smoothstep(1.4,2.4,length(wp.xz));
+      float shore=(1.-smoothstep(0.,.13,wp.y-(${POOL.toFixed(2)})))*smoothstep(1.4,2.4,length(wp.xz));
       totalEmissiveRadiance+=vec3(.04,.24,.02)*shore*shore*(.8+.2*sin(time*.6+wp.x));`,
     ),
     slime(),

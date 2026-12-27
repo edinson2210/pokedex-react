@@ -83,8 +83,8 @@ function eclipse(): Mesh {
           vec3 wall=mix(air(vec3(v.x,.02,v.z)),vec3(.012,.004,.012),.42+k*.36);
           vec2 w=vec2(x*(34.-k*13.)*5.,h*330.);float lit=step(.93,hash(floor(w)+b.y))*step(.3,fract(w.x))*step(.4,fract(w.y));
           wall+=vec3(.9,.22,.1)*lit*step(h,top-.004)*(.35+.15*sin(time*.5+hash(floor(w))*40.));
-          c=mix(c,wall,smoothstep(px,-px,h-top));}
-        c=mix(c,vec3(.33,.02,.032),smoothstep(.03,-.02,h)*.85);
+          c=mix(c,wall,(1.-smoothstep(-px,px,h-top)));}
+        c=mix(c,vec3(.33,.02,.032),(1.-smoothstep(-.02,.03,h))*.85);
         gl_FragColor=vec4(c,1.);}`,
     }),
   )
@@ -304,7 +304,7 @@ function ash(quality: Quality): InstancedMesh {
         p.yz=spin(time*(.8+spot.y)+spot.x*40.)*p.yz;p.xy=spin(time*.6+spot.w*40.)*p.xy;
         float g=3.1416*(.8+spot.z*17.31-floor(spot.z*17.31)*1.)*1.35,r=1.3+spot.w*9.;
         p+=vec3(cos(g)*r+(t-.5)*3.+sin(time*.5+spot.y*30.)*.5,5.-t*5.2,sin(g)*r+cos(time*.4+spot.x*30.)*.4);
-        a=smoothstep(0.,.08,t)*smoothstep(1.,.92,t);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+        a=smoothstep(0.,.08,t)*(1.-smoothstep(.92,1.,t));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
       fragmentShader: `varying vec2 at;varying float k,a;void main(){float e=length(at*vec2(1.,1.2));
         vec3 c=mix(vec3(.05,.04,.055),vec3(.17,.13,.16),fract(k*7.));c=mix(c,vec3(2.2,.45,.12),step(.78,fract(k*13.))*smoothstep(.15,.45,e));
         gl_FragColor=vec4(c,a*(1.-smoothstep(.46,.54,e)));}`,
@@ -391,7 +391,7 @@ const create: CreateWorld = (quality) => {
       vec3 up=normalize(vec3(w.x*.07,1.,w.y*.12));vec3 r=reflect(eye,up);
       float f=.06+.94*pow(1.-max(dot(up,-eye),0.),3.);
       float near=1.-smoothstep(.0,.2,distance(normalize(vec2(r.x,-r.z)),normalize(vec2(.1417,.9797))));
-      vec3 sky=mix(vec3(.24,.014,.024),vec3(.05,.006,.02),smoothstep(0.,.3,r.y))+vec3(1.3,.2,.11)*near*smoothstep(.36,.08,abs(r.y-.16));
+      vec3 sky=mix(vec3(.24,.014,.024),vec3(.05,.006,.02),smoothstep(0.,.3,r.y))+vec3(1.3,.2,.11)*near*(1.-smoothstep(.08,.36,abs(r.y-.16)));
       diffuseColor.rgb*=1.-.75*sheet;
       totalEmissiveRadiance+=sky*f*sheet*.6+vec3(.05,.004,.008)*(1.-sheet)*ripple;
       float foot=mix(.3,1.,smoothstep(.15,1.35,length(wp.xz)));diffuseColor.rgb*=foot;totalEmissiveRadiance*=foot;`,

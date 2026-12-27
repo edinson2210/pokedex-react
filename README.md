@@ -7,6 +7,7 @@ Sitio: https://pokedexedi.netlify.app
 ## Qué tiene
 
 - **Lista**: los 1025 a la vez, con búsqueda por nombre o número, filtros que se combinan, orden por cualquier estadística y saltos por región. El estado queda en la dirección.
+- **Registro**: los que todavía no escaneaste son siluetas. Al ver su mundo quedan registrados, a color.
 - **Ficha 3D**: holograma, escaneo y mundo propio del tipo. Estadísticas, defensas, habilidades, evoluciones con sus condiciones, formas, movimientos, crianza, lugares y textos, en español.
 - **Sin modelo 3D**: unas 70 especies se proyectan con su imagen.
 - **Sin conexión**: lo que ya viste queda guardado.
@@ -39,7 +40,7 @@ pnpm models   # public/data/models.json y public/models (ver scripts/models/READ
 | `src/data` | Tipos y carga de los datos generados |
 | `scripts` | Generadores de datos y modelos |
 
-`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos.
+`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome.
 
 ## Créditos
 

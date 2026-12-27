@@ -20,9 +20,17 @@ export default async (page) => {
       `<svg width="480" height="34"><rect width="480" height="34"/><text x="10" y="24" fill="#fff" font-size="20" font-family="Arial">${at} ${phase}</text></svg>`,
     )
     const small = await sharp(Buffer.from(data, 'base64')).resize(480).toBuffer()
-    shots.push(await sharp(small).composite([{ input: label, gravity: 'south' }]).toBuffer())
+    shots.push(
+      await sharp(small)
+        .composite([{ input: label, gravity: 'south' }])
+        .toBuffer(),
+    )
     if (phase === 'world' || at > 9000) break
   }
   console.log(shots.length, 'frames')
-  await page.sheet(`arrive-${slug}`, shots.map((s) => `data:,${s.toString('base64')}`), 5)
+  await page.sheet(
+    `arrive-${slug}`,
+    shots.map((s) => `data:,${s.toString('base64')}`),
+    5,
+  )
 }
