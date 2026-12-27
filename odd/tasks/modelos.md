@@ -12,7 +12,7 @@ The forms that are still a picture: 32 megas of Legends: Z-A and 64 others. Bran
 - [x] T1 (S1, S2) The trial: `pikachu-original-cap` (10094) and `dragonite-mega` (10281), with `scripts/forge`. By the parent.
 - [x] T2 First batch, 26 forms: the other seven caps (`scripts/forge/cap.py`) and 19 painted from colourless files: Wooper of Paldea, three Castform, two Wormadam, seven Minior, two Tatsugiri, three Squawkabilly and the original Magearna.
 - [x] T3 The other 30 forms that have a colourless file (L5).
-- [ ] T4 The 31 megas, modelled out of their base.
+- [x] T4 The 31 megas, modelled out of their base.
 - [ ] T5 Without any file: the six Pikachu in costume and Terapagos, stellar form.
 
 ## Log
@@ -25,3 +25,4 @@ The forms that are still a picture: 32 megas of Legends: Z-A and 64 others. Bran
 - **L6** T2 checked on sheets, 12 of them in the app, tsc, lint and 581 tests. `run.mjs all --keep` takes nearly five minutes: run it in the background. Waits for the owner before publishing.
 - **L7** (owner) "Si por favor", to publishing each batch as soon as the parent has checked it, without waiting, and showing its sheet.
 - **L8** T3: 30 painted, 20 of them seen in the app; tsc, lint, 581 tests and build; no older model changed. `roll` and `hang` in `paint.mjs` put in place tails and arms that files bring stretched. The last colours of Zarude, Urshifu and Eternatus are of this batch.
+- **L9** T3 published (982dbb8). T4: the 31 megas, with a box of pieces (`scripts/forge/shapes.py`: leaves, tubes, spikes, plates) and new tools in `forge.py` (`still`, `split`, `copy`, `apart`, `guest`). Seen in the app, 30 of 31 (female Meowstic is the same as the male). They stand still: their bases had no animation, or it was left out. Freer than the official ones: Dragalge, Drampa and Falinks in their pose, Heatran in its feet, Meowstic in its face (its eyes are open). The ones without feet float (`bodies.ts`).

@@ -17,26 +17,42 @@ export function kindOf(slug: string): FormKind {
 
 /**
  * Forms that stay in the air: they have no feet, or their model is flying. Chosen by looking at
- * every model (L8 of odd/tasks/formas-3d.md), plus the forms with the same body that have none.
+ * every model (L8 of odd/tasks/formas-3d.md, L9 of modelos.md), plus the forms with the same body that have none.
  */
 export const FLOATING: ReadonlySet<string> = new Set([
+  'aegislash-blade',
   'basculin-blue-striped',
   'basculin-white-striped',
   'braviary-hisui',
   'butterfree-gmax',
+  'chandelure-mega',
+  'chimecho-mega',
   'darkrai-mega',
   'diancie-mega',
+  'dragalge-mega',
   'eelektross-mega',
+  'eternatus-eternamax',
   'floette-eternal',
   'floette-mega',
   'giratina-origin',
   'glalie-mega',
+  'glimmora-mega',
   'kyogre-primal',
   'latias-mega',
   'latios-mega',
   'malamar-mega',
+  'meowstic-female-mega',
+  'meowstic-male-mega',
   'metagross-mega',
+  'minior-blue',
+  'minior-green',
+  'minior-indigo',
+  'minior-orange',
+  'minior-red',
+  'minior-violet',
+  'minior-yellow',
   'necrozma-dawn',
+  'necrozma-ultra',
   'qwilfish-hisui',
   'rayquaza-mega',
   'rotom-fan',
@@ -46,6 +62,7 @@ export const FLOATING: ReadonlySet<string> = new Set([
   'rotom-wash',
   'salamence-mega',
   'sharpedo-mega',
+  'thundurus-therian',
   'wishiwashi-school',
   'zygarde-mega',
 ])

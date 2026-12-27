@@ -13,9 +13,12 @@ def arguments():
 
 
 class Forge:
-    """A model, posed at a frame. Every place is of the world at that frame: Z up, looks at -Y."""
+    """A model, posed at a frame. Every place is of the world at that frame: Z up, looks at -Y.
 
-    def __init__(self, source, frame=1):
+    `still` is for those without animation: its skeleton is left out, and its places are in heights of
+    the model, with its feet at 0 and its middle at 0."""
+
+    def __init__(self, source, frame=1, still=False, turn=0):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=source)
         self.scene = bpy.context.scene
@@ -24,10 +27,34 @@ class Forge:
             if o.name.startswith('Icosphere'):
                 bpy.data.objects.remove(o)
         self.scene.frame_set(frame)
-        self.arm = next(o for o in self.scene.objects if o.type == 'ARMATURE')
+        self.arm = next((o for o in self.scene.objects if o.type == 'ARMATURE'), None)
         self.meshes = [o for o in self.scene.objects if o.type == 'MESH']
+        if still:
+            self.freeze(turn)
         for o in self.meshes:
             weld(o)
+
+    def freeze(self, turn):
+        graph = bpy.context.evaluated_depsgraph_get()
+        fixed = []
+        for o in self.meshes:
+            data = bpy.data.meshes.new_from_object(o.evaluated_get(graph), depsgraph=graph)
+            data.transform(Matrix.Rotation(turn, 4, 'Z') @ o.matrix_world)
+            fixed.append((o.name, data))
+        for o in list(self.scene.objects):
+            bpy.data.objects.remove(o)
+        for action in list(bpy.data.actions):
+            bpy.data.actions.remove(action)
+        self.arm, self.meshes = None, []
+        places = np.array([v.co for _, data in fixed for v in data.vertices])
+        low, high = places.min(0), places.max(0)
+        size = Matrix.Scale(1 / (high[2] - low[2]), 4)
+        middle = Vector(((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]))
+        for name, data in fixed:
+            data.transform(size @ Matrix.Translation(-middle))
+            o = bpy.data.objects.new(name, data)
+            self.scene.collection.objects.link(o)
+            self.meshes.append(o)
 
     def carries(self, bone):
         """How a bone moves what hangs from it, from its rest to this frame"""
@@ -37,6 +64,13 @@ class Forge:
 
     def reshape(self, change):
         """`change(place, weights by bone, object, vertex)` gives its new place, or None to leave it"""
+        if not self.arm:
+            for o in self.meshes:
+                for v in o.data.vertices:
+                    place = change(v.co.copy(), {}, o, v)
+                    if place is not None:
+                        v.co = place
+            return
         moves = {b.name: self.carries(b.name) for b in self.arm.pose.bones}
         for o in self.meshes:
             names = [g.name for g in o.vertex_groups]
@@ -70,6 +104,140 @@ class Forge:
             body.to_mesh(o.data)
             body.free()
 
+    def islands(self):
+        """The loose parts of the body: (object, indices of its vertices), ..."""
+        found = []
+        for o in self.meshes:
+            up = list(range(len(o.data.vertices)))
+
+            def top(i):
+                while up[i] != i:
+                    up[i] = up[up[i]]
+                    i = up[i]
+                return i
+
+            for edge in o.data.edges:
+                a, b = (top(i) for i in edge.vertices)
+                up[a] = b
+            parts = {}
+            for i in range(len(up)):
+                parts.setdefault(top(i), []).append(i)
+            found += [(o, part) for part in parts.values()]
+        return found
+
+    def close(self, where=lambda p: True):
+        """Covers the holes that are left where something was taken away"""
+        for o in self.meshes:
+            body = bmesh.new()
+            body.from_mesh(o.data)
+            old = set(body.faces)
+            edges = [edge for edge in body.edges if edge.is_boundary and where(edge.verts[0].co)]
+            made = bmesh.ops.holes_fill(body, edges=edges, sides=0)['faces']
+            made = bmesh.ops.triangulate(body, faces=made)['faces']
+            layer = body.loops.layers.uv.active
+            for face in made:
+                for loop in face.loops:
+                    near = next((one for one in loop.vert.link_loops if one.face in old), None)
+                    if near and layer:
+                        loop[layer].uv = near[layer].uv
+                        face.material_index = near.face.material_index
+                face.smooth = True
+            body.to_mesh(o.data)
+            body.free()
+
+    def split(self, share, move):
+        """Cuts the body where `share(place)` of its faces changes, and moves each share by `move`"""
+        for o in self.meshes:
+            body = bmesh.new()
+            body.from_mesh(o.data)
+            kinds = {face: share(face.calc_center_median(), o.data.materials[face.material_index].name) for face in body.faces}
+            cut = [e for e in body.edges if len({kinds[face] for face in e.link_faces}) > 1]
+            kinds = {face.index: kind for face, kind in kinds.items()}
+            body.faces.ensure_lookup_table()
+            bmesh.ops.split_edges(body, edges=cut)
+            done = set()
+            for face in body.faces:
+                by = move(kinds[face.index])
+                for vertex in face.verts:
+                    if by is not None and vertex not in done:
+                        done.add(vertex)
+                        vertex.co += by
+            body.to_mesh(o.data)
+            body.free()
+
+    def copy(self, chosen, matrix):
+        """Another one of a part of the body, somewhere else"""
+        for o in list(self.meshes):
+            data = o.data.copy()
+            body = bmesh.new()
+            body.from_mesh(data)
+            bmesh.ops.delete(body, geom=[v for v in body.verts if not chosen(v.co)], context='VERTS')
+            body.transform(matrix)
+            if matrix.determinant() < 0:
+                bmesh.ops.reverse_faces(body, faces=body.faces)
+            body.to_mesh(data)
+            body.free()
+            if data.vertices:
+                self.scene.collection.objects.link(bpy.data.objects.new(f'{o.name}-copy', data))
+
+    def apart(self, chosen, suffix):
+        """Gives the faces for which `chosen(place)` is true their own copy of their picture. Bodies
+        use the same piece of it at both sides, and only so they can have different colours."""
+        for o in self.meshes:
+            copies = {}
+            for face in o.data.polygons:
+                if not chosen(face.center):
+                    continue
+                slot = face.material_index
+                if slot not in copies:
+                    material = o.data.materials[slot].copy()
+                    material.name = f'{o.data.materials[slot].name}{suffix}'
+                    for node in material.node_tree.nodes:
+                        if node.type == 'TEX_IMAGE' and node.image:
+                            node.image = node.image.copy()
+                    o.data.materials.append(material)
+                    copies[slot] = len(o.data.materials) - 1
+                face.material_index = copies[slot]
+
+    def clear(self):
+        """Leaves nothing of the body: for those that are made of copies of it"""
+        for o in self.meshes:
+            bpy.data.objects.remove(o)
+        self.meshes = []
+
+    def guest(self, source, long, matrix):
+        """Another model, still, `long` from its front to its back"""
+        before = set(self.scene.objects)
+        bpy.ops.import_scene.gltf(filepath=source)
+        came = [o for o in self.scene.objects if o not in before]
+        graph = bpy.context.evaluated_depsgraph_get()
+        fixed = []
+        for o in came:
+            if o.type == 'MESH' and not o.name.startswith('Icosphere'):
+                data = bpy.data.meshes.new_from_object(o.evaluated_get(graph), depsgraph=graph)
+                data.transform(o.matrix_world)
+                fixed.append(data)
+        for o in came:
+            bpy.data.objects.remove(o)
+        places = np.array([v.co for data in fixed for v in data.vertices])
+        low, high = places.min(0), places.max(0)
+        middle = Vector(((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]))
+        put = matrix @ Matrix.Scale(long / (high[1] - low[1]), 4) @ Matrix.Translation(-middle)
+        for data in fixed:
+            data.transform(put)
+            self.scene.collection.objects.link(bpy.data.objects.new('Guest', data))
+
+    def without(self, *names):
+        """Takes away the faces of some materials"""
+        for o in self.meshes:
+            slots = {i for i, m in enumerate(o.data.materials) if m.name in names}
+            body = bmesh.new()
+            body.from_mesh(o.data)
+            faces = [face for face in body.faces if face.material_index in slots]
+            bmesh.ops.delete(body, geom=faces, context='FACES')
+            body.to_mesh(o.data)
+            body.free()
+
     def repaint(self, change):
         """`change(material, colours, places)` gives the new colours of the points of a picture, both
         as rows of three. Its places are of the world; NaN for the points that no face uses."""
@@ -93,7 +261,9 @@ class Forge:
                 shape.calc_loop_triangles()
                 for face in shape.loop_triangles:
                     if face.material_index in slots:
-                        corners = np.array([uv[i].uv for i in face.loops]) * (wide, tall) - 0.5
+                        corners = np.array([uv[i].uv for i in face.loops])
+                        # Some files repeat their picture
+                        corners = (corners - np.floor(corners.mean(0))) * (wide, tall) - 0.5
                         fill(places, corners, at[list(face.vertices)])
                 seen.to_mesh_clear()
             pixels = np.empty(wide * tall * 4, dtype=np.float32)
@@ -103,8 +273,10 @@ class Forge:
             image.pixels.foreach_set(pixels.ravel())
             image.pack()
 
-    def hang(self, piece, bone):
+    def hang(self, piece, bone=None):
         """A piece made in the world follows a bone from now on"""
+        if not self.arm:
+            return piece
         back = self.carries(bone).inverted()
         piece.data.transform(back @ piece.matrix_world)
         piece.matrix_world = Matrix()

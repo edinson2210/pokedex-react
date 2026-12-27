@@ -1,0 +1,22 @@
+"""Mega Tatsugiri, stretchy: the three of them, served on a leaf"""
+# base: 978
+import math
+import os
+import sys
+
+import numpy as np
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(__file__))
+from forge import Forge, arguments, rgb
+from shapes import *
+
+source, target, pictures = arguments()
+forge = Forge(source, still=True)
+
+import sushi
+
+sushi.serve(forge, 'droopy', 'stretchy', 'curly')
+
+forge.save(target)
+forge.draw(pictures, {'front': (0, 0), 'q': (30, 10), 'side': (90, 0), 'back': (180, 12)})
