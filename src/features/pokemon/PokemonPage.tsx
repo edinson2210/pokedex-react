@@ -138,7 +138,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     mode,
   )
   const open = phase === 'world'
-  usePlacement(page)
+  usePlacement(page, detail !== null)
 
   // Seen to the end of its scan, whatever the way that led here
   const { latest, seen } = useRegister()

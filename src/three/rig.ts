@@ -14,6 +14,8 @@ export interface Shot {
 }
 
 const TURN_LIMIT = 1.1
+/** Pixels to the side after which a finger is turning the subject, and may also tilt it */
+const SIDEWAYS = 8
 const { clamp, damp, lerp, smoothstep } = MathUtils
 
 export function mixShots(a: Shot, b: Shot, t: number): Shot {
@@ -35,7 +37,7 @@ export class Rig {
   private readonly canvas: HTMLCanvasElement
   private readonly drag = { turn: 0, tilt: 0 }
   private readonly dragGoal = { turn: 0, tilt: 0 }
-  private pointer: { id: number; x: number; y: number } | null = null
+  private pointer: { id: number; x: number; y: number; sideways: number } | null = null
   private scrolled = 0
   private scrollGoal = 0
   private readonly place = { x: 0, y: 0, zoom: 1 }
@@ -46,7 +48,8 @@ export class Rig {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
     this.touchAction = canvas.style.touchAction
-    // Vertical gestures stay with the page: the browser cancels ours when it takes one
+    // The page keeps the gestures that start up or down: the browser cancels ours when it takes one.
+    // Those that start to the side are ours to the end, in every direction.
     canvas.style.touchAction = 'pan-y'
     canvas.addEventListener('pointerdown', this.down)
     canvas.addEventListener('pointermove', this.move)
@@ -118,7 +121,7 @@ export class Rig {
 
   private readonly down = (event: PointerEvent) => {
     if (!event.isPrimary || event.button !== 0) return
-    this.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    this.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, sideways: 0 }
     this.canvas.setPointerCapture(event.pointerId)
   }
 
@@ -128,8 +131,8 @@ export class Rig {
     const side = Math.min(this.canvas.clientWidth, 900) || 1
     const turn = dragGoal.turn - ((event.clientX - pointer.x) / side) * 2.6
     dragGoal.turn = clamp(turn, -TURN_LIMIT, TURN_LIMIT)
-    // With a finger, up and down belongs to the page
-    if (event.pointerType !== 'touch') {
+    pointer.sideways += Math.abs(event.clientX - pointer.x)
+    if (event.pointerType !== 'touch' || pointer.sideways > SIDEWAYS) {
       const tilt = dragGoal.tilt + ((event.clientY - pointer.y) / side) * 1.6
       dragGoal.tilt = clamp(tilt, -0.1, 0.6)
     }

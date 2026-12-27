@@ -102,8 +102,9 @@ function useStillPhase(on: boolean, name: string, mode: Mode): Phase {
 /**
  * Moves the camera with the scroll, and leaves in CSS variables of the page where the subject is.
  * Runs before the first paint, because the picture of the list flies there.
+ * filled: the data is in the page, with its windows.
  */
-export function usePlacement(page: RefObject<HTMLElement | null>) {
+export function usePlacement(page: RefObject<HTMLElement | null>, filled: boolean) {
   useLayoutEffect(() => {
     const root = page.current!
     let frame = 0
@@ -140,18 +141,22 @@ export function usePlacement(page: RefObject<HTMLElement | null>) {
     }
   }, [page])
 
-  // On phones the data covers everything between its windows: nobody would see what is drawn
+  // On phones the data covers everything between its windows: nobody would see what is drawn.
+  // The windows come with the data, later than the page. They wake it up a little before showing.
   useEffect(() => {
     const seen = new Set<Element>()
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) seen.add(target)
-        else seen.delete(target)
-      }
-      stageHost.cover(seen.size === 0 && window.innerWidth < WIDE)
-    })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) seen.add(target)
+          else seen.delete(target)
+        }
+        stageHost.cover(seen.size === 0 && window.innerWidth < WIDE)
+      },
+      { rootMargin: '160px 0px' },
+    )
     const windows = page.current!.querySelectorAll('.poke-hero, .poke-window')
     for (const element of windows) observer.observe(element)
     return () => observer.disconnect()
-  }, [page])
+  }, [page, filled])
 }
