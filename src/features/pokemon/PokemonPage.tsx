@@ -20,7 +20,10 @@ import { Notice } from '../../ui/Notice'
 import { StripNav } from '../../ui/StripNav'
 import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
+import { lookOf } from '../dex/looks'
+import { register, useRegister } from '../register/useRegister'
 import { Dock } from './Dock'
+import { News } from './News'
 import { picturesOf } from './pictures'
 import { Abilities } from './sections/Abilities'
 import { Defences } from './sections/Defences'
@@ -133,6 +136,13 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
   )
   const open = phase === 'world'
   usePlacement(page)
+
+  // Seen to the end of its scan, whatever the way that led here
+  const { latest, seen } = useRegister()
+  useEffect(() => {
+    if (open) register.add(id)
+  }, [open, id])
+
   const full = !view.form
     ? name
     : view.form.name.includes(name)
@@ -215,7 +225,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       data-still={still || undefined}
     >
       <div className="poke-backdrop" aria-hidden="true" />
-      <Projection key={shows} id={view.id} shiny={shiny} swap={!arriving} />
+      <Projection key={shows} species={id} id={view.id} shiny={shiny} swap={!arriving} />
       <header className="lid">
         <Link viewTransition {...back} aria-label="Pokédex, volver a la lista">
           <Icon name="left" />
@@ -258,6 +268,13 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
         <p className="sr-only" role="status">
           {status}
         </p>
+        <News
+          text={
+            open && latest === id
+              ? `Nuevo registro: ${name}, ${seen.size} de ${entries.length}`
+              : ''
+          }
+        />
         <Dock
           entry={entry}
           form={view.id}
@@ -338,28 +355,43 @@ function goTo(id: string) {
   section?.scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' })
 }
 
+interface ProjectionProps {
+  species: number
+  /** Of the form, or of the species itself */
+  id: number
+  shiny: boolean
+  swap: boolean
+}
+
 /**
  * The picture that arrives from the list, in its colours, and stands on the projector until the
  * model is ready. Then it turns into light and goes in: only the model is ever a hologram.
  * Without 3D it stays as the subject.
+ *
+ * One that is not registered arrives as the silhouette it was in the list: the hologram is what
+ * finds out who it is.
  */
-function Projection({ id, shiny, swap }: { id: number; shiny: boolean; swap: boolean }) {
+function Projection({ species, id, shiny, swap }: ProjectionProps) {
   const [failed, setFailed] = useState(0)
+  const [veiled] = useState(() => lookOf(species, register.read()) === 'unknown')
   const source = picturesOf(id, shiny)[failed]
   return (
     <div className="projection" data-swap={swap || undefined} aria-hidden="true">
       <span className="stand-disc" />
       {source && (
-        <img
-          crossOrigin="anonymous"
-          src={source}
-          alt=""
-          width={512}
-          height={512}
-          decoding="sync"
-          draggable={false}
-          onError={() => setFailed(failed + 1)}
-        />
+        <span className="projection-body" data-veiled={veiled || undefined}>
+          <img
+            crossOrigin="anonymous"
+            src={source}
+            alt=""
+            width={512}
+            height={512}
+            decoding="sync"
+            draggable={false}
+            onError={() => setFailed(failed + 1)}
+          />
+          {veiled && <span style={{ maskImage: `url("${source}")` }} />}
+        </span>
       )}
       <span className="projection-line" />
     </div>

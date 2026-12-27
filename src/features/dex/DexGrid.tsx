@@ -3,9 +3,11 @@ import type { RefObject } from 'react'
 import { loadDetail } from '../../data/load'
 import type { DexEntry } from '../../data/types'
 import { regionName } from '../../lib/regions'
+import type { Registered } from '../register/register'
 import { DexCell } from './DexCell'
+import { countSeen, lookOf, showsNames } from './looks'
 import { keepSubject, lastSubject } from './place'
-import type { SortKey } from './query'
+import type { DexQuery } from './query'
 import { sortedValue } from './select'
 import { positionOf } from './window'
 import type { DexLayout } from './window'
@@ -13,14 +15,19 @@ import type { DexLayout } from './window'
 interface DexGridProps {
   frame: RefObject<HTMLDivElement | null>
   entries: DexEntry[]
-  sort: SortKey
+  query: DexQuery
+  seen: Registered['seen']
+  /** All in colour, registered or not */
+  all: boolean
   headings: boolean
   layout: DexLayout
   range: { start: number; end: number }
   wait: boolean
 }
 
-export function DexGrid({ frame, entries, sort, headings, layout, range, wait }: DexGridProps) {
+export function DexGrid(props: DexGridProps) {
+  const { frame, entries, query, seen, all, headings, layout, range, wait } = props
+  const named = showsNames(query)
   const [subject, setSubject] = useState(lastSubject)
   const [focused, setFocused] = useState<number | null>(null)
   const open = useCallback((id: number) => {
@@ -49,9 +56,13 @@ export function DexGrid({ frame, entries, sort, headings, layout, range, wait }:
         top={top}
         left={Math.round((column - layout.columns / 2) * layout.cellWidth)}
         width={layout.cellWidth}
-        value={sortedValue(entry, sort)}
+        value={sortedValue(entry, query.sort)}
         wait={wait}
         subject={entry.id === subject}
+        look={lookOf(entry.id, { seen, all })}
+        marked={all}
+        named={named}
+        askedTypes={query.types}
         onOpen={open}
         onNear={near}
       />
@@ -78,7 +89,7 @@ export function DexGrid({ frame, entries, sort, headings, layout, range, wait }:
             <h2 key={name} className="dex-heading" style={{ top, height: layout.headHeight }}>
               {name}
               <span>
-                {count} Pokémon, del {first + 1} al {first + count}
+                {countSeen(entries.slice(first, first + count), seen)} de {count} registrados
               </span>
             </h2>
           ))}

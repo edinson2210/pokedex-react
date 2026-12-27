@@ -25,9 +25,15 @@ export function sortedValue(entry: DexEntry, sort: SortKey): string | null {
   return `${SORTS[sort].label} ${value}`
 }
 
-function matcher(text: string): (entry: DexEntry) => boolean {
+/** The number a search asks for, such as "6", "#6" or "N.º 0006". Null when it asks for a name. */
+export function numberIn(text: string): number | null {
   const number = /^\s*(?:#|n\.?\s*º)?\s*(\d+)\s*$/i.exec(text)
-  if (number) return (entry) => entry.id === Number(number[1])
+  return number && Number(number[1])
+}
+
+function matcher(text: string): (entry: DexEntry) => boolean {
+  const number = numberIn(text)
+  if (number !== null) return (entry) => entry.id === number
   const wanted = fold(text)
   return (entry) => fold(entry.name).includes(wanted) || fold(entry.slug).includes(wanted)
 }

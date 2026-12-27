@@ -19,6 +19,8 @@
   --data-dim: #9cc3d4;
   --ink: #0a0d16;
   --well: #0b1826;
+  /* A Pokemon that is not registered: its shape, lit from the projector under it */
+  --shape: linear-gradient(0deg, #2f8ab6 8%, #16506f 80%);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -26,7 +28,7 @@
   html {
     color-scheme: dark;
     background: var(--room);
-    scroll-padding: 140px 0 40px;
+    scroll-padding: 140px 0 64px;
     -webkit-tap-highlight-color: transparent;
   }
   html:has(dialog[open]) {

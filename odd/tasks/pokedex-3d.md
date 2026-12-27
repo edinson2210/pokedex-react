@@ -30,8 +30,8 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - [x] T5 (S5) The other fourteen worlds, one per type. After T3.
 - [x] T6 (S2, S6, S8) List in the holographic style: instant, virtualised, search, combinable filters kept in the address, return to the same place. After T2.
 - [x] T7 (S2, S5, S7, S9) Detail page over the stage with scroll and all the data, transition from the list, credits. After T3 and T6.
-- [ ] T10 (S10) The list as a Pokedex: register and device. Worker.
-- [ ] T11 (S11) Pass over the eyes and poses of all the models. Worker, parallel with T10.
+- [x] T10 (S10) The list as a Pokedex: register and device. Worker.
+- [x] T11 (S11) Pass over the eyes and poses of all the models. Worker, parallel with T10.
 - [ ] T8 Offline caching, reduced motion, accessibility, phones, remove the prototype and dead code, ask to publish.
 - [ ] T9 (S4) Extras, each planned on its own after T8.
 
@@ -51,3 +51,4 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **L12** (owner) "Los ojos de Charmander siguen igual pero es cosa del modelado que usamos.. Modelar los 1025 pokemons sería imposible.. Algo mal que vi es cuando selecciono una evolución dentro del detalle de un pokemon porque lo pone arriba mientras el holograma desaparece. La 3 parecía interesante pero es verdad que para la idea de una Pokedex no queda tan bien.. Vamos con la 1 y 2". The evolution is fixed: the picture only flies in from the list (`prototypes/checks/evolve.mjs`).
 - **L13** T5: the fourteen worlds checked on contact sheets. For T8: several shaders use `smoothstep` with its limits reversed, undefined in the GLSL spec.
 - **L14** Native review of 13451c0..004b5c5 (reliability): approved, three non-blocking findings for T8: reversed `smoothstep` limits in the world shaders; `prototypes/checks/evolve.mjs` asserts nothing, so the arriving rule needs a real test; `quiet.sh` measures without warning when its wait expires (goes away with the prototypes).
+- **L15** T11: 956 faces looked at, 78 species changed (eyes, tails, poses), 397 copies, 37 MB; still wrong: 329, 442, 343, 893, 758. T10: register and device checked on contact sheets. Our models are asked with `?v=<bytes>`, so corrected ones reach whoever had the old ones.

@@ -6,9 +6,11 @@ import { DeviceHeader } from '../../ui/DeviceHeader'
 import { useMedia, usePageTitle } from '../../ui/hooks'
 import { Icon } from '../../ui/Icon'
 import { Notice } from '../../ui/Notice'
+import { register, useRegister } from '../register/useRegister'
 import { DexGrid } from './DexGrid'
 import { FilterPanel } from './FilterPanel'
 import { FilterSheet } from './FilterSheet'
+import { countSeen } from './looks'
 import { keepAddress } from './place'
 import { activeFilters, EMPTY_QUERY, isFiltered, parseQuery, writeQuery } from './query'
 import type { DexQuery } from './query'
@@ -21,6 +23,9 @@ import { useGridWindow } from './useGridWindow'
 import './dex.css'
 
 const title = <h1 className="device-title">Pokédex</h1>
+const NOBODY: ReadonlySet<number> = new Set()
+/** The page transition brings back the last one as it left: its colours come after */
+const LANDED = 520
 const amount = (count: number) => `${count} Pokémon`
 
 export function DexPage() {
@@ -35,7 +40,8 @@ export function DexPage() {
   }
   return (
     <>
-      <DeviceHeader title={title} />
+      {/* While it loads, an empty line keeps the title where it will be */}
+      <DeviceHeader title={title} note={!failed && '\u00a0'} />
       <main id="contenido" className="dex-main">
         {failed ? (
           <Notice title="No pudimos cargar la Pokédex">
@@ -59,6 +65,29 @@ export function DexPage() {
   )
 }
 
+/**
+ * What the list shows as registered. The ones registered since it was last seen join a moment after
+ * it opens, so that the visitor sees them get their colours.
+ */
+function useSeen() {
+  const { seen, all } = useRegister()
+  const [held, setHeld] = useState(register.fresh)
+  const calm = useMedia('(prefers-reduced-motion: reduce)')
+  useEffect(() => {
+    const land = () => {
+      register.settle()
+      setHeld(NOBODY)
+    }
+    const timer = window.setTimeout(land, calm ? 0 : LANDED)
+    return () => window.clearTimeout(timer)
+  }, [calm])
+  const shown = useMemo(
+    () => (held.size && !calm ? new Set([...seen].filter((id) => !held.has(id))) : seen),
+    [seen, held, calm],
+  )
+  return { seen: shown, all, none: !seen.size }
+}
+
 function useDelayed<T>(value: T, delay: number): T {
   const [late, setLate] = useState(value)
   useEffect(() => {
@@ -79,6 +108,9 @@ function Dex({ entries, visit, place }: DexProps) {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const main = useRef<HTMLElement>(null)
   const wide = useMedia('(min-width: 900px)')
+
+  const { seen, all, none } = useSeen()
+  const registered = countSeen(entries, seen)
 
   const found = useMemo(() => selectDex(entries, query), [entries, query])
   const filters = activeFilters(query)
@@ -133,6 +165,7 @@ function Dex({ entries, visit, place }: DexProps) {
     <>
       <DeviceHeader
         title={title}
+        note={`Registrados: ${registered} de ${entries.length}`}
         strip={
           <>
             {byRegion ? (
@@ -206,10 +239,20 @@ function Dex({ entries, visit, place }: DexProps) {
         <p className="sr-only" role="status">
           {announcement}
         </p>
+        <div className="dex-aside" data-headed={byRegion || undefined}>
+          {none && <p>Entrá a un Pokémon para escanearlo y registrarlo.</p>}
+          {registered < entries.length && found.length > 0 && (
+            <button type="button" onClick={() => register.showAll(!all)}>
+              {all ? 'Volver a las siluetas' : 'Ver todos a color'}
+            </button>
+          )}
+        </div>
         <DexGrid
           frame={grid.frame}
           entries={found}
-          sort={query.sort}
+          query={query}
+          seen={seen}
+          all={all}
           headings={byRegion}
           layout={grid.layout}
           range={grid.range}

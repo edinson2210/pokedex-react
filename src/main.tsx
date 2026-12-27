@@ -4,7 +4,9 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { DexPage } from './features/dex/DexPage.tsx'
+import { Lid } from './ui/Lid.tsx'
 import { MissingPage } from './ui/MissingPage.tsx'
+import { opensLid } from './ui/opening.ts'
 
 // The list puts the scroll back itself, once its height is known
 window.history.scrollRestoration = 'manual'
@@ -39,8 +41,15 @@ const router = createBrowserRouter([
   },
 ])
 
+const lid = opensLid(
+  () => window.localStorage,
+  window.location.pathname === '/' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RouterProvider router={router} />
+    {lid && <Lid />}
   </StrictMode>,
 )

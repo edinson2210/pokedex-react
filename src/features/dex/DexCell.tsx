@@ -1,9 +1,11 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { DexEntry } from '../../data/types'
 import { TYPE_THEME } from '../../lib/pokemonTypes'
+import type { PokemonTypeName } from '../../lib/pokemonTypes'
 import { dexNumber } from '../../lib/text'
+import type { Look } from './looks'
 import { Picture } from './Picture'
 import type { RarityName } from './query'
 
@@ -24,6 +26,12 @@ interface DexCellProps {
   value: string | null
   wait: boolean
   subject: boolean
+  look: Look
+  /** With all of them in colour, the registered ones carry a mark */
+  marked: boolean
+  /** What the visitor knows already of one that is not registered, from asking for it */
+  named: boolean
+  askedTypes: PokemonTypeName[]
   onOpen: (id: number) => void
   /** The visitor is about to open it */
   onNear: (id: number) => void
@@ -31,13 +39,22 @@ interface DexCellProps {
 
 export const DexCell = memo(function DexCell(props: DexCellProps) {
   const { entry, position, total, top, left, width, value, wait, subject, onOpen, onNear } = props
+  const { look, marked, named, askedTypes } = props
+  const veiled = look === 'unknown'
+  const [before, setBefore] = useState(look)
+  const [filling, setFilling] = useState(false)
+  if (before !== look) {
+    setBefore(look)
+    setFilling(before === 'unknown' && look === 'registered')
+  }
   const [first, second = first] = entry.types
   const style = {
     top,
     left: `calc(50% + ${left}px)`,
     width,
-    '--light': TYPE_THEME[first].light,
-    '--rim': TYPE_THEME[second].light,
+    // The colours of the light would tell its types
+    '--light': veiled ? 'var(--holo)' : TYPE_THEME[first].light,
+    '--rim': veiled ? 'var(--holo)' : TYPE_THEME[second].light,
   } as CSSProperties
 
   const open = (event: MouseEvent) => {
@@ -46,7 +63,15 @@ export const DexCell = memo(function DexCell(props: DexCellProps) {
   }
 
   return (
-    <li className="dex-cell" style={style} aria-setsize={total} aria-posinset={position}>
+    <li
+      className="dex-cell"
+      style={style}
+      data-look={look}
+      data-filling={filling || undefined}
+      aria-setsize={total}
+      aria-posinset={position}
+      onAnimationEnd={({ animationName }) => animationName === 'dex-fill' && setFilling(false)}
+    >
       <Link
         className="dex-link"
         to={`/pokemon/${entry.slug}`}
@@ -56,21 +81,34 @@ export const DexCell = memo(function DexCell(props: DexCellProps) {
       >
         <span className="dex-stand">
           <span className="dex-beam" />
-          <span className="dex-disc" data-rare={entry.rarity ?? undefined} />
-          <Picture key={entry.id} id={entry.id} wait={wait} subject={subject} />
+          <span className="dex-disc" data-rare={(!veiled && entry.rarity) || undefined} />
+          <Picture
+            key={entry.id}
+            id={entry.id}
+            wait={wait}
+            subject={subject}
+            veiled={veiled}
+            filling={filling}
+          />
         </span>
         <span className="dex-number">
+          {marked && look === 'registered' && <span className="dex-mark" />}
           N.º {dexNumber(entry.id)}
           {value && <b>{value}</b>}
         </span>
-        <span className="dex-name">{entry.name}</span>
+        {veiled && !named ? (
+          <span className="dex-blank" style={{ '--letters': entry.name.length } as CSSProperties} />
+        ) : (
+          <span className="dex-name">{entry.name}</span>
+        )}
         <span className="dex-types">
-          {entry.types.map((type) => (
+          {(veiled ? askedTypes : entry.types).map((type) => (
             <span key={type} style={{ color: TYPE_THEME[type].light }}>
               {TYPE_THEME[type].label}
             </span>
           ))}
-          {entry.rarity && <span className="sr-only">{RARITY_NOTE[entry.rarity]}</span>}
+          {!veiled && entry.rarity && <span className="sr-only">{RARITY_NOTE[entry.rarity]}</span>}
+          {look !== 'registered' && <span className="sr-only">Sin registrar</span>}
         </span>
       </Link>
     </li>
