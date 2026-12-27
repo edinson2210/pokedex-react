@@ -24,6 +24,7 @@ The files come from [Pokemon-3D-api/assets](https://github.com/Pokemon-3D-api/as
 | `cut`                | `{ y: [low, high] }`: removes what is out of that range, on any axis                    |
 | `clean`              | Removes invisible parts and coarse copies drawn over the good one                       |
 | `opaque`             | Names of materials saved as transparent by mistake, or `true` for all                   |
+| `iris`               | `{ part, from, to, size }`: resizes or moves an iris painted on its own layer            |
 | `uncolour`           | Ignores the colours of the points                                                       |
 | `copy`               | Makes a copy only to drop lights, glass or instances                                    |
 | `texture`, `quality` | Limits for its textures, 1024 pixels and 82 when missing                                |

@@ -10,6 +10,7 @@ import {
   keepClip,
   makeOpaque,
   removeParts,
+  resizeIris,
 } from './edit.mjs'
 import { compress, readGlb, writeGlb } from './glb.mjs'
 import { lowerArms, moveNamed, turnNamed, turnWhole } from './pose.mjs'
@@ -20,7 +21,7 @@ export const HEAVY = 1_000_000
 export const LIMIT = 1_500_000
 
 const EDITS =
-  'remove clean pieces cut opaque uncolour move freeze loop arms bones whole as copy'.split(' ')
+  'remove clean pieces cut opaque uncolour move freeze loop arms bones whole as copy iris'.split(' ')
 
 /** Whether a file can be used as it comes from the collection */
 export const needsCopy = (decision, bytes) =>
@@ -34,6 +35,7 @@ export function applyDecision(document, decision) {
   if (decision.pieces) dropPieces(document, decision.pieces)
   if (decision.cut) cut(document, decision.cut)
   if (decision.opaque) makeOpaque(document, decision.opaque)
+  if (decision.iris) resizeIris(document, decision.iris)
   if (decision.uncolour) dropColours(document)
   if (decision.freeze) freeze(document, decision.freeze)
   keepClip(document, decision.clip, decision.loop, decision.as)

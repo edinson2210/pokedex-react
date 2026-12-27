@@ -94,6 +94,26 @@ export function makeOpaque(document, materials) {
   }
 }
 
+/**
+ * Makes an iris bigger, or moves it over the eye, when it is painted on a layer of its own.
+ * from: where its middle is in the picture, to: where on the eye it goes, both as u and v.
+ */
+export function resizeIris(document, { part, from, to = from, size = 1 }) {
+  const found = primitivesOf(document).filter(({ name }) => name === part)
+  if (found.length === 0) throw new Error(`It has no part ${part}`)
+  for (const { primitive } of found) {
+    const old = primitive.getAttribute('TEXCOORD_0')
+    const values = Float32Array.from({ length: old.getCount() * 2 }, (_, n) => {
+      const axis = n % 2
+      return from[axis] + (old.getElement(Math.floor(n / 2), [])[axis] - to[axis]) / size
+    })
+    primitive.setAttribute(
+      'TEXCOORD_0',
+      document.createAccessor().setBuffer(old.getBuffer()).setType('VEC2').setArray(values),
+    )
+  }
+}
+
 /** Some files bring data for the effects of a game where the colours of the points should be */
 export function dropColours(document) {
   for (const { primitive } of primitivesOf(document)) primitive.setAttribute('COLOR_0', null)

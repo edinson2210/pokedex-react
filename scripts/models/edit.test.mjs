@@ -9,6 +9,7 @@ import {
   keepClip,
   makeOpaque,
   removeParts,
+  resizeIris,
   sampleTimes,
   valueAt,
 } from './edit.mjs'
@@ -179,5 +180,32 @@ describe('clips', () => {
     const { document, bone } = animated('jump')
     freeze(document, { clip: 'jump', at: 0.5 })
     expect(bone.getTranslation()).toEqual([0, 2, 0])
+  })
+})
+
+describe('resizeIris', () => {
+  const eye = () => {
+    const document = newDocument()
+    const at = document
+      .createAccessor()
+      .setType('VEC2')
+      .setArray(new Float32Array([0.5, 0.5, 0.9, 0.5, 0.5, 0.1]))
+    const primitive = addPart(document, 'eye', [0])
+    primitive.setAttribute('TEXCOORD_0', at)
+    const read = () => [0, 1, 2].map((n) => primitive.getAttribute('TEXCOORD_0').getElement(n, []))
+    return { document, read }
+  }
+
+  it('shows a smaller piece of the picture, centred where it was asked', () => {
+    const { document, read } = eye()
+    resizeIris(document, { part: 'eye#0', from: [0.5, 0.5], to: [0.9, 0.5], size: 2 })
+    expect(read()[1][0]).toBeCloseTo(0.5)
+    expect(read()[0][0]).toBeCloseTo(0.3)
+    expect(read()[2][1]).toBeCloseTo(0.3)
+  })
+
+  it('says when the part does not exist', () => {
+    const { document } = eye()
+    expect(() => resizeIris(document, { part: 'nose#0', from: [0, 0] })).toThrow('nose#0')
   })
 })

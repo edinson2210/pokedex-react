@@ -6,6 +6,10 @@
     "why": "idle clip closed so that it does not jump; its shiny file is another model, badly placed: left out"
   },
   "4": { "arms": 45, "why": "stood with its arms spread" },
+  "5": {
+    "iris": { "part": "Charmeleon#4", "from": [0.575, -1.487], "to": [0.6, -1.47], "size": 1.35 },
+    "why": "its iris was small and seemed to float inside of the eye"
+  },
   "6": {
     "clip": "Chariard_dizzy",
     "shiny": { "clip": "pm0006_00_00_00000_defaultwait01_loop" },
