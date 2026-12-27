@@ -24,6 +24,7 @@ export function Stand({ id, types, className = '' }: StandProps) {
       <span className="stand-disc" />
       {source ? (
         <img
+          crossOrigin="anonymous"
           key={source}
           src={source}
           alt=""

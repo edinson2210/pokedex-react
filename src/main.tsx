@@ -15,6 +15,11 @@ if (!window.history.state?.key) {
   window.history.replaceState({ ...window.history.state, key: name }, '')
 }
 
+// Caches of the previous version. Its pictures were kept without CORS and are useless as textures.
+if ('caches' in window) {
+  for (const old of ['pokemon-sprites', 'pokeapi-data']) void caches.delete(old).catch(() => {})
+}
+
 // A data router, because the plain one ignores viewTransition
 const router = createBrowserRouter([
   {

@@ -25,6 +25,7 @@ export function Picture({ id, wait, subject }: PictureProps) {
       {source === 'none' && <span className="dex-lost">Sin imagen</span>}
       {asked && source !== 'none' && (
         <img
+          crossOrigin="anonymous"
           className="dex-image"
           src={source === 'sprite' ? `${SPRITES}/${id}.png` : `${SPRITES}/other/home/${id}.png`}
           alt=""

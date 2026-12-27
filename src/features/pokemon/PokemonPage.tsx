@@ -336,6 +336,7 @@ function Projection({ id, shiny, swap }: { id: number; shiny: boolean; swap: boo
       <span className="stand-disc" />
       {source && (
         <img
+          crossOrigin="anonymous"
           src={source}
           alt=""
           width={512}
