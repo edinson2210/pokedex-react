@@ -21,7 +21,7 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 ## Tasks
 
 - [x] T1 (S1) Interactive prototype of both styles in `prototypes/look/`. Commit c1083f9.
-- [ ] T2 (S7, S8) Data generator: `scripts/data/`, `public/data/`. Worker.
+- [x] T2 (S7, S8) Data generator: `scripts/data/`, `public/data/`. Worker.
 - [ ] T3 (S2, S5) Stage engine: projector, hologram, scan, world opening, picture fallback, quality levels, and the four prototype worlds ported. `src/three/`. Worker, parallel with T2.
 - [ ] T4 (S2) Model book: look at every model, exclude broken ones, facing, clips, compress heavy ones. `scripts/models/`, `public/data/models.json`, `public/models/`. After T2.
 - [ ] T5 (S5) The other fourteen worlds, one per type. After T3.
@@ -36,3 +36,4 @@ Revive the published Pokedex as a fluid 3D experience using much more PokeAPI da
 - **L2** (owner) Style: "No me decido entre mundos vivos y pokedex holografica. Puedes mostrarme como quedaría cads una oara decidir? Siento que no rengo suficiente información". Start: "Lista y ficha 3D (recomendado)". Extras: all four.
 - **L3** Models: Pokemon-3D-api/assets at a363e1b8e30102bdb8ec295f27644b867366aa8e through jsDelivr, 968/1025 species, 134 animated, CORS open.
 - **L4** (owner) "Me encantó. Se que es un trabajo arduo, pero gracias por darme la opción de no tener que elegir entre ambos. Combinemoslos por favor"
+- **L5** T2 checked by the parent: 1025 entries, no English fallbacks, place names partly hand-written (may differ from the official ones). 228 forms without their own PokeAPI id (Arceus types, Vivillon, Unown) are left out. Moves prefer a main game over Legends.

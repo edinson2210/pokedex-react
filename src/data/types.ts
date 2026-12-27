@@ -13,7 +13,7 @@ export interface DexEntry {
   types: PokemonTypeName[]
   gen: number
   rarity: Rarity
-  /** Metres and kilograms */
+  /** Metres and kilograms. A weight of 0 means unknown (Gigantamax forms). */
   height: number
   weight: number
   /** HP, attack, defence, special attack, special defence, speed */
@@ -31,7 +31,7 @@ export interface DexDetail {
   /** Percentage of females, or null when genderless */
   female: number | null
   eggGroups: string[]
-  /** Steps to hatch */
+  /** Steps to hatch, as counted by the current games (128 by cycle) */
   hatch: number
   growth: string
   happiness: number
@@ -39,14 +39,17 @@ export interface DexDetail {
   /** Effort values given, same order as stats */
   effort: DexEntry['stats']
   abilities: { id: number; hidden: boolean }[]
-  /** Moves from the newest game that has data. level is set for 'level' only. */
+  /** Moves from the newest main game that has data, or from a Legends game when no other has it. level is set for 'level' only, and 0 means on evolving. */
   moves: { id: number; how: 'level' | 'machine' | 'egg' | 'tutor'; level?: number }[]
   movesFrom: string
   items: { name: string; rarity: number }[]
   forms: DexForm[]
   /** Root of the evolution tree this species belongs to */
   evolution: EvolutionNode
-  /** Places by game, newest first. Empty when PokeAPI has none. */
+  /**
+   * Places by game, newest first. Empty when PokeAPI has none. Up to twelve by game: when there are
+   * more, the last one is a count such as "y 5 más".
+   */
   places: { game: string; areas: string[] }[]
 }
 
