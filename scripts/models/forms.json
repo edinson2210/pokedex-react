@@ -1,0 +1,681 @@
+{
+  "10001": {
+    "slug": "deoxys-attack",
+    "file": "multiform/386-1",
+    "shiny": "multiShinyForm/Deoxys_Attack_Form"
+  },
+  "10002": {
+    "slug": "deoxys-defense",
+    "file": "multiform/386-2",
+    "shiny": "multiShinyForm/Deoxys_Defense_Form"
+  },
+  "10003": {
+    "slug": "deoxys-speed",
+    "file": "multiform/386-3",
+    "shiny": "multiShinyForm/Deoxys_Speed_Form"
+  },
+  "10006": {
+    "slug": "shaymin-sky",
+    "file": "multiform/ShayminSky"
+  },
+  "10007": {
+    "slug": "giratina-origin",
+    "file": "origin/487"
+  },
+  "10008": {
+    "slug": "rotom-heat",
+    "file": "multiform/RotomHeat",
+    "shiny": "multiform/RotomHeat"
+  },
+  "10010": {
+    "slug": "rotom-frost",
+    "file": "multiform/RotomFrost",
+    "shiny": "multiform/RotomFrost"
+  },
+  "10011": {
+    "slug": "rotom-fan",
+    "file": "multiform/RotomFan",
+    "shiny": "multiform/RotomFan"
+  },
+  "10012": {
+    "slug": "rotom-mow",
+    "file": "multiform/RotomMow",
+    "shiny": "multiform/RotomMow"
+  },
+  "10016": {
+    "slug": "basculin-blue-striped",
+    "file": "multiform/BasculinBlueStripe"
+  },
+  "10022": {
+    "slug": "kyurem-black",
+    "file": "fusion/Black_Kyurem",
+    "shiny": "fusionShiny/Black_Kyurem"
+  },
+  "10023": {
+    "slug": "kyurem-white",
+    "file": "fusion/White_Kyurem",
+    "shiny": "fusionShiny/White_Kyurem"
+  },
+  "10025": {
+    "slug": "meowstic-female",
+    "species": 678
+  },
+  "10027": {
+    "slug": "pumpkaboo-small",
+    "species": 710
+  },
+  "10028": {
+    "slug": "pumpkaboo-large",
+    "species": 710
+  },
+  "10029": {
+    "slug": "pumpkaboo-super",
+    "species": 710
+  },
+  "10030": {
+    "slug": "gourgeist-small",
+    "species": 711
+  },
+  "10031": {
+    "slug": "gourgeist-large",
+    "species": 711
+  },
+  "10032": {
+    "slug": "gourgeist-super",
+    "species": 711
+  },
+  "10033": {
+    "slug": "venusaur-mega",
+    "file": "mega/3"
+  },
+  "10034": {
+    "slug": "charizard-mega-x",
+    "file": "x/6"
+  },
+  "10035": {
+    "slug": "charizard-mega-y",
+    "file": "y/6"
+  },
+  "10036": {
+    "slug": "blastoise-mega",
+    "file": "y/9",
+    "shiny": "megaShiny/9"
+  },
+  "10037": {
+    "slug": "alakazam-mega",
+    "file": "mega/65"
+  },
+  "10038": {
+    "slug": "gengar-mega",
+    "file": "mega/94"
+  },
+  "10039": {
+    "slug": "kangaskhan-mega",
+    "file": "mega/115"
+  },
+  "10040": {
+    "slug": "pinsir-mega",
+    "file": "mega/127"
+  },
+  "10041": {
+    "slug": "gyarados-mega",
+    "file": "mega/130"
+  },
+  "10042": {
+    "slug": "aerodactyl-mega",
+    "file": "mega/142"
+  },
+  "10043": {
+    "slug": "mewtwo-mega-x",
+    "file": "x/150"
+  },
+  "10044": {
+    "slug": "mewtwo-mega-y",
+    "file": "y/150"
+  },
+  "10045": {
+    "slug": "ampharos-mega",
+    "file": "mega/181"
+  },
+  "10046": {
+    "slug": "scizor-mega",
+    "file": "mega/212",
+    "shiny": "megaShiny/212"
+  },
+  "10047": {
+    "slug": "heracross-mega",
+    "file": "mega/214"
+  },
+  "10048": {
+    "slug": "houndoom-mega",
+    "file": "mega/229"
+  },
+  "10049": {
+    "slug": "tyranitar-mega",
+    "file": "mega/248"
+  },
+  "10050": {
+    "slug": "blaziken-mega",
+    "file": "mega/257",
+    "shiny": "megaShiny/257"
+  },
+  "10051": {
+    "slug": "gardevoir-mega",
+    "file": "mega/282"
+  },
+  "10052": {
+    "slug": "mawile-mega",
+    "file": "mega/303"
+  },
+  "10053": {
+    "slug": "aggron-mega",
+    "file": "mega/306"
+  },
+  "10054": {
+    "slug": "medicham-mega",
+    "file": "mega/308"
+  },
+  "10055": {
+    "slug": "manectric-mega",
+    "file": "mega/310",
+    "shiny": "megaShiny/310"
+  },
+  "10056": {
+    "slug": "banette-mega",
+    "file": "mega/354"
+  },
+  "10057": {
+    "slug": "absol-mega",
+    "file": "mega/359",
+    "shiny": "megaShiny/359"
+  },
+  "10058": {
+    "slug": "garchomp-mega",
+    "file": "mega/445"
+  },
+  "10059": {
+    "slug": "lucario-mega",
+    "file": "mega/448"
+  },
+  "10060": {
+    "slug": "abomasnow-mega",
+    "file": "mega/460"
+  },
+  "10062": {
+    "slug": "latias-mega",
+    "file": "mega/380"
+  },
+  "10063": {
+    "slug": "latios-mega",
+    "file": "mega/381"
+  },
+  "10064": {
+    "slug": "swampert-mega",
+    "file": "mega/260",
+    "shiny": "megaShiny/260"
+  },
+  "10065": {
+    "slug": "sceptile-mega",
+    "file": "mega/254"
+  },
+  "10066": {
+    "slug": "sableye-mega",
+    "file": "mega/302"
+  },
+  "10067": {
+    "slug": "altaria-mega",
+    "file": "mega/334"
+  },
+  "10068": {
+    "slug": "gallade-mega",
+    "file": "mega/475"
+  },
+  "10069": {
+    "slug": "audino-mega",
+    "file": "mega/531"
+  },
+  "10070": {
+    "slug": "sharpedo-mega",
+    "file": "mega/319"
+  },
+  "10071": {
+    "slug": "slowbro-mega",
+    "file": "mega/80"
+  },
+  "10072": {
+    "slug": "steelix-mega",
+    "file": "mega/208"
+  },
+  "10073": {
+    "slug": "pidgeot-mega",
+    "file": "mega/18"
+  },
+  "10074": {
+    "slug": "glalie-mega",
+    "file": "mega/362"
+  },
+  "10075": {
+    "slug": "diancie-mega",
+    "file": "mega/719"
+  },
+  "10076": {
+    "slug": "metagross-mega",
+    "file": "mega/376"
+  },
+  "10077": {
+    "slug": "kyogre-primal",
+    "file": "primal/382"
+  },
+  "10078": {
+    "slug": "groudon-primal",
+    "file": "primal/383"
+  },
+  "10079": {
+    "slug": "rayquaza-mega",
+    "file": "mega/384",
+    "shiny": "megaShiny/384"
+  },
+  "10086": {
+    "slug": "hoopa-unbound",
+    "file": "mega/720"
+  },
+  "10087": {
+    "slug": "camerupt-mega",
+    "file": "mega/323"
+  },
+  "10088": {
+    "slug": "lopunny-mega",
+    "file": "mega/428"
+  },
+  "10089": {
+    "slug": "salamence-mega",
+    "file": "mega/373"
+  },
+  "10090": {
+    "slug": "beedrill-mega",
+    "file": "mega/15"
+  },
+  "10091": {
+    "slug": "rattata-alola",
+    "file": "alolan/19"
+  },
+  "10100": {
+    "slug": "raichu-alola",
+    "file": "alolan/26"
+  },
+  "10103": {
+    "slug": "vulpix-alola",
+    "file": "alolan/37"
+  },
+  "10104": {
+    "slug": "ninetales-alola",
+    "file": "alolan/38"
+  },
+  "10105": {
+    "slug": "diglett-alola",
+    "file": "alolan/50"
+  },
+  "10106": {
+    "slug": "dugtrio-alola",
+    "file": "alolan/51"
+  },
+  "10107": {
+    "slug": "meowth-alola",
+    "file": "shiny/52"
+  },
+  "10108": {
+    "slug": "persian-alola",
+    "file": "alolan/53"
+  },
+  "10112": {
+    "slug": "grimer-alola",
+    "file": "alolan/88"
+  },
+  "10114": {
+    "slug": "exeggutor-alola",
+    "file": "alolan/103"
+  },
+  "10115": {
+    "slug": "marowak-alola",
+    "file": "alolan/105"
+  },
+  "10117": {
+    "slug": "greninja-ash",
+    "file": "unique/658",
+    "shiny": "unique/658"
+  },
+  "10120": {
+    "slug": "zygarde-complete",
+    "file": "multiform/718_3",
+    "shiny": "multiShinyForm/718_3"
+  },
+  "10126": {
+    "slug": "lycanroc-midnight",
+    "file": "multiform/LycanrocMidnightForm",
+    "shiny": "shiny/745"
+  },
+  "10127": {
+    "slug": "wishiwashi-school",
+    "file": "multiform/WishiwashiSchool",
+    "shiny": "multiShinyForm/746_school"
+  },
+  "10152": {
+    "slug": "lycanroc-dusk",
+    "file": "multiform/LycanrocDuskForm"
+  },
+  "10155": {
+    "slug": "necrozma-dusk",
+    "file": "fusion/Dusk_Mane",
+    "shiny": "fusionShiny/Dusk_Mane"
+  },
+  "10156": {
+    "slug": "necrozma-dawn",
+    "file": "fusion/Dawn_Wings",
+    "shiny": "fusionShiny/Dawn_Wings"
+  },
+  "10157": {
+    "slug": "necrozma-ultra",
+    "file": "unique/800"
+  },
+  "10161": {
+    "slug": "meowth-galar",
+    "file": "galar/52"
+  },
+  "10164": {
+    "slug": "slowpoke-galar",
+    "file": "galar/79"
+  },
+  "10165": {
+    "slug": "slowbro-galar",
+    "file": "galar/80"
+  },
+  "10169": {
+    "slug": "articuno-galar",
+    "file": "galar/144"
+  },
+  "10170": {
+    "slug": "zapdos-galar",
+    "file": "galar/145"
+  },
+  "10171": {
+    "slug": "moltres-galar",
+    "file": "galar/146"
+  },
+  "10172": {
+    "slug": "slowking-galar",
+    "file": "galar/199"
+  },
+  "10174": {
+    "slug": "zigzagoon-galar",
+    "file": "galar/263"
+  },
+  "10175": {
+    "slug": "linoone-galar",
+    "file": "galar/264"
+  },
+  "10177": {
+    "slug": "darmanitan-galar-standard",
+    "file": "galar/555"
+  },
+  "10181": {
+    "slug": "zygarde-10",
+    "file": "multiform/718_1",
+    "shiny": "multiShinyForm/718_1"
+  },
+  "10185": {
+    "slug": "eiscue-noice",
+    "file": "multiform/875",
+    "shiny": "multiShinyForm/875"
+  },
+  "10187": {
+    "slug": "morpeko-hangry",
+    "species": 877
+  },
+  "10188": {
+    "slug": "zacian-crowned",
+    "species": 888
+  },
+  "10189": {
+    "slug": "zamazenta-crowned",
+    "species": 889
+  },
+  "10190": {
+    "slug": "eternatus-eternamax",
+    "file": "unique/890"
+  },
+  "10193": {
+    "slug": "calyrex-ice",
+    "file": "fusion/Ice_Rider",
+    "shiny": "fusionShiny/Ice_Rider"
+  },
+  "10194": {
+    "slug": "calyrex-shadow",
+    "file": "fusion/Shadow_Rider",
+    "shiny": "fusionShiny/Shadow_Rider"
+  },
+  "10195": {
+    "slug": "venusaur-gmax",
+    "file": "gmax/3"
+  },
+  "10196": {
+    "slug": "charizard-gmax",
+    "file": "gmax/6"
+  },
+  "10197": {
+    "slug": "blastoise-gmax",
+    "file": "gmax/9"
+  },
+  "10198": {
+    "slug": "butterfree-gmax",
+    "file": "gmax/12"
+  },
+  "10199": {
+    "slug": "pikachu-gmax",
+    "file": "gmax/25"
+  },
+  "10200": {
+    "slug": "meowth-gmax",
+    "file": "gmax/52"
+  },
+  "10201": {
+    "slug": "machamp-gmax",
+    "file": "gmax/68"
+  },
+  "10204": {
+    "slug": "lapras-gmax",
+    "file": "gmax/131"
+  },
+  "10216": {
+    "slug": "flapple-gmax",
+    "file": "gmax/842"
+  },
+  "10217": {
+    "slug": "appletun-gmax",
+    "file": "gmax/842"
+  },
+  "10229": {
+    "slug": "growlithe-hisui",
+    "file": "hisuian/58"
+  },
+  "10230": {
+    "slug": "arcanine-hisui",
+    "file": "hisuian/59"
+  },
+  "10231": {
+    "slug": "voltorb-hisui",
+    "file": "hisuian/100"
+  },
+  "10232": {
+    "slug": "electrode-hisui",
+    "file": "hisuian/101"
+  },
+  "10233": {
+    "slug": "typhlosion-hisui",
+    "file": "hisuian/157"
+  },
+  "10234": {
+    "slug": "qwilfish-hisui",
+    "file": "hisuian/211"
+  },
+  "10235": {
+    "slug": "sneasel-hisui",
+    "file": "hisuian/215"
+  },
+  "10236": {
+    "slug": "samurott-hisui",
+    "file": "hisuian/503"
+  },
+  "10237": {
+    "slug": "lilligant-hisui",
+    "file": "hisuian/549"
+  },
+  "10238": {
+    "slug": "zorua-hisui",
+    "file": "hisuian/570"
+  },
+  "10239": {
+    "slug": "zoroark-hisui",
+    "file": "hisuian/571"
+  },
+  "10240": {
+    "slug": "braviary-hisui",
+    "file": "hisuian/628"
+  },
+  "10241": {
+    "slug": "sliggoo-hisui",
+    "file": "hisuian/705"
+  },
+  "10242": {
+    "slug": "goodra-hisui",
+    "file": "hisuian/706"
+  },
+  "10243": {
+    "slug": "avalugg-hisui",
+    "file": "hisuian/713"
+  },
+  "10244": {
+    "slug": "decidueye-hisui",
+    "file": "hisuian/724"
+  },
+  "10245": {
+    "slug": "dialga-origin",
+    "file": "origin/483"
+  },
+  "10246": {
+    "slug": "palkia-origin",
+    "file": "origin/484"
+  },
+  "10249": {
+    "slug": "enamorus-therian",
+    "file": "multiform/EnamorusTherian"
+  },
+  "10250": {
+    "slug": "tauros-paldea-combat-breed",
+    "file": "multiform/128-3"
+  },
+  "10251": {
+    "slug": "tauros-paldea-blaze-breed",
+    "file": "multiform/128-2"
+  },
+  "10252": {
+    "slug": "tauros-paldea-aqua-breed",
+    "file": "multiform/128-1"
+  },
+  "10254": {
+    "slug": "oinkologne-female",
+    "file": "regular/916-F"
+  },
+  "10255": {
+    "slug": "dudunsparce-three-segment",
+    "species": 982
+  },
+  "10263": {
+    "slug": "gimmighoul-roaming",
+    "file": "multiform/999",
+    "shiny": "multiShinyForm/999"
+  },
+  "10272": {
+    "slug": "ursaluna-bloodmoon",
+    "species": 901
+  },
+  "10280": {
+    "slug": "starmie-mega",
+    "file": "mega/121"
+  },
+  "10283": {
+    "slug": "feraligatr-mega",
+    "file": "mega/160",
+    "shiny": "megaShiny/160"
+  },
+  "10284": {
+    "slug": "skarmory-mega",
+    "file": "mega/227",
+    "shiny": "megaShiny/227"
+  },
+  "10287": {
+    "slug": "excadrill-mega",
+    "file": "mega/530"
+  },
+  "10290": {
+    "slug": "eelektross-mega",
+    "file": "mega/604"
+  },
+  "10292": {
+    "slug": "chesnaught-mega",
+    "file": "mega/652"
+  },
+  "10293": {
+    "slug": "delphox-mega",
+    "file": "mega/655",
+    "shiny": "megaShiny/655"
+  },
+  "10294": {
+    "slug": "greninja-mega",
+    "file": "mega/658",
+    "shiny": "megaShiny/658"
+  },
+  "10296": {
+    "slug": "floette-mega",
+    "file": "mega/670",
+    "shiny": "megaShiny/670"
+  },
+  "10297": {
+    "slug": "malamar-mega",
+    "file": "za/687",
+    "shiny": "sza/687"
+  },
+  "10301": {
+    "slug": "zygarde-mega",
+    "file": "mega/718"
+  },
+  "10304": {
+    "slug": "raichu-mega-x",
+    "file": "x/26",
+    "shiny": "sx/26"
+  },
+  "10305": {
+    "slug": "raichu-mega-y",
+    "file": "y/26",
+    "shiny": "sy/26"
+  },
+  "10309": {
+    "slug": "garchomp-mega-z",
+    "file": "za/445",
+    "shiny": "sza/445"
+  },
+  "10310": {
+    "slug": "lucario-mega-z",
+    "file": "za/448",
+    "shiny": "sza/448"
+  },
+  "10312": {
+    "slug": "darkrai-mega",
+    "file": "mega/491",
+    "shiny": "megaShiny/491"
+  },
+  "10319": {
+    "slug": "zeraora-mega",
+    "file": "mega/807",
+    "shiny": "megaShiny/807"
+  }
+}

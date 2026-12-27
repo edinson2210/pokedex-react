@@ -15,7 +15,7 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 
 ## Tasks
 
-- [ ] T1 (S2, S4) Look at every existing form model, fix, pose and compress: `scripts/models/`, `public/models/forms/`, `public/data/form-models.json`. Worker.
+- [x] T1 (S2, S4) Look at every existing form model, fix, pose and compress: `scripts/models/`, `public/models/forms/`, `public/data/form-models.json`. Worker.
 - [x] T2 (S3, S4) Pilot: paint the colourless models of Gengar, Snorlax and Eevee gigamax. `scripts/paint/`. By the parent.
 - [ ] T3 (S2) The app shows them. After the game (`quien-es.md`), which touches the same files.
 - [ ] T4 (S3) The rest of the missing ones, if the owner likes the pilot.
@@ -29,3 +29,4 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 - **L5** Every one of the 69 species has a colourless file: 854, 964, 1012, 1013 and 1024 as form 11; 931 as 11; 863, 864, 866 and 867 as 00_31. Alola is form 61, Galar variant 31.
 - **L6** The 16 missing Alola and Galar forms are painted and checked next to their pictures. Next: the megas, then the 69 species.
 - **L7** The 32 missing megas (new ones of Leyendas: Z-A) have no colourless file in the collection either: they keep their picture unless another source appears. T4 goes on with the 69 species.
+- **L8** T1 checked on comparison sheets: 158 forms with a model (`public/data/form-models.json`), 143 copies. Floating ones and notes for the app: Rotom, Latias, Latios, Salamence, Rayquaza, Kyogre, Giratina, Butterfree gigamax, Eelektross, Darkrai, Floette, Malamar, Mega Zygarde, Dawn Wings, Diancie, Glalie, Metagross, Braviary, Basculin, Sharpedo, Wishiwashi, Qwilfish. `sceneSize` tops at 6.5 m, so every gigamax gets the same size. The painted ones still have to enter both books.

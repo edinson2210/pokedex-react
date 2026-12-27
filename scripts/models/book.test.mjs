@@ -63,3 +63,28 @@ describe('checkBook', () => {
     ])
   })
 })
+
+describe('checkBook of the forms', () => {
+  const forms = new Map([[10034, {}]])
+  const sizeOf = () => 20
+
+  it('accepts their folder, and the copy of a species', () => {
+    const own = { url: '/models/forms/10034.glb', bytes: 20 }
+    expect(checkBook({ 10034: own }, sizeOf, forms)).toEqual([])
+    expect(checkBook({ 10034: { url: '/models/678.glb', bytes: 20 } }, sizeOf, forms)).toEqual([])
+  })
+
+  it('refuses what is not a form, and copies out of their place', () => {
+    const book = {
+      6: { url: '/models/6.glb', bytes: 20 },
+      10034: { url: '/models/10034.glb', bytes: 20 },
+    }
+    expect(checkBook(book, sizeOf, forms)).toEqual([
+      '6 is not a form',
+      '/models/10034.glb is not a known place',
+    ])
+    expect(checkBook({ 6: { url: '/models/forms/10034.glb', bytes: 20 } }, sizeOf)).toEqual([
+      '/models/forms/10034.glb is not a known place',
+    ])
+  })
+})

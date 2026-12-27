@@ -1,7 +1,18 @@
 import { Document } from '@gltf-transform/core'
-import { MathUtils, Vector3 } from 'three'
+import { MathUtils, Matrix4, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { armTurn, findArms, lowerArms, moveNamed, plainName, turnNamed } from './pose.mjs'
+import {
+  armTurn,
+  findArms,
+  fitBones,
+  lowerArms,
+  lowerLimbs,
+  moveNamed,
+  plainName,
+  restBones,
+  tieChains,
+  turnNamed,
+} from './pose.mjs'
 
 /** A body with its arms spread, as most files come */
 function spread(suffix = '') {
@@ -86,4 +97,104 @@ describe('poses', () => {
     expectPlace(document, 'RHand', [-3, 0, 0])
     expect(() => turnNamed(document, { Tail: [0, 0, 1] })).toThrow('no bone Tail')
   })
+})
+
+/** A straight limb along x with points only at its ends, tied to the first and the last bone */
+function limb(names, length) {
+  const document = new Document()
+  document.createBuffer()
+  const accessor = (type, array) => document.createAccessor().setType(type).setArray(array)
+  const bones = names.map((name, n) => document.createNode(name).setTranslation([n ? 1 : 0, 0, 0]))
+  bones.reduce((parent, bone) => (parent.addChild(bone), bone))
+  const last = names.length - 1
+  const primitive = document
+    .createPrimitive()
+    .setAttribute(
+      'POSITION',
+      accessor('VEC3', new Float32Array([0, 0, 0, 0, 0.1, 0, length, 0, 0])),
+    )
+    .setAttribute(
+      'JOINTS_0',
+      accessor('VEC4', new Uint16Array([0, 0, 0, 0, 0, 0, 0, 0, last, 0, 0, 0])),
+    )
+    .setAttribute(
+      'WEIGHTS_0',
+      accessor('VEC4', new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0])),
+    )
+    .setIndices(accessor('SCALAR', new Uint16Array([0, 1, 2])))
+  const inverse = names.flatMap((_, n) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -n, 0, 0, 1])
+  const skin = document
+    .createSkin()
+    .setInverseBindMatrices(accessor('MAT4', new Float32Array(inverse)))
+  for (const bone of bones) skin.addJoint(bone)
+  const mesh = document.createMesh().addPrimitive(primitive)
+  document
+    .createScene()
+    .addChild(bones[0])
+    .addChild(document.createNode('Limb').setMesh(mesh).setSkin(skin))
+  return { document, primitive, skin }
+}
+
+describe('skeletons that came wrong', () => {
+  it('gives a long limb points for each of its bones', () => {
+    const names = ['A', 'B', 'C', 'D']
+    const { document, primitive } = limb(names, 3)
+    tieChains(document, [{ part: 'Limb#0', bones: names }])
+    const [joints, weights] = ['JOINTS_0', 'WEIGHTS_0'].map((name) => primitive.getAttribute(name))
+    const used = new Set()
+    for (let n = 0; n < joints.getCount(); n++) {
+      const shares = weights.getElement(n, [])
+      expect(shares.reduce((sum, one) => sum + one, 0)).toBeCloseTo(1, 5)
+      joints.getElement(n, []).forEach((joint, slot) => shares[slot] > 0.4 && used.add(joint))
+    }
+    expect([...used].sort()).toEqual([0, 1, 2, 3])
+    expect(() => tieChains(document, [{ part: 'Limb#0', bones: ['Z'] }])).toThrow('no bone Z')
+  })
+
+  it('puts back the bones that lost their place', () => {
+    const { document } = limb(['A', 'B', 'C'], 2)
+    moveNamed(document, { B: [0, 3, 0] })
+    restBones(document)
+    expectPlace(document, 'B', [1, 0, 0])
+    expectPlace(document, 'C', [2, 0, 0])
+  })
+
+  it('makes a skeleton as big as its skin, that stays where it was', () => {
+    const { document, skin } = limb(['A', 'B'], 1)
+    const seen = () => {
+      const world = new Matrix4().fromArray(skin.listJoints()[1].getWorldMatrix())
+      const inverse = skin.getInverseBindMatrices().getElement(1, [])
+      return new Vector3(1, 2, 3).applyMatrix4(world.multiply(new Matrix4().fromArray(inverse)))
+    }
+    const before = seen()
+    fitBones(document, 0.5)
+    expectPlace(document, 'B', [0.5, 0, 0])
+    expect(seen().distanceTo(before)).toBeCloseTo(0, 5)
+  })
+})
+
+it('lowers the arms of a file without bones, and leaves its body alone', () => {
+  const document = new Document()
+  document.createBuffer()
+  const points = [0.5, 0, 0, 3, 0, 0, -3, 0, 0, 3, 5, 0]
+  const primitive = document
+    .createPrimitive()
+    .setAttribute(
+      'POSITION',
+      document.createAccessor().setType('VEC3').setArray(new Float32Array(points)),
+    )
+  const mesh = document.createMesh().addPrimitive(primitive)
+  document.createScene().addChild(document.createNode('Body').setMesh(mesh))
+  lowerLimbs(document, { from: 1, at: 0, y: [-1, 1], soft: 0.5, down: 90 })
+  const at = primitive.getAttribute('POSITION')
+  const expected = [
+    [0.5, 0, 0],
+    [1, -2, 0],
+    [-1, -2, 0],
+    [3, 5, 0],
+  ]
+  expected.forEach((place, n) =>
+    at.getElement(n, []).forEach((one, axis) => expect(one).toBeCloseTo(place[axis], 5)),
+  )
+  expect(() => lowerLimbs(document, { from: 9, at: 0, soft: 1, down: 9 })).toThrow('farther than 9')
 })

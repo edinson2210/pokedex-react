@@ -2,7 +2,7 @@ import { Document } from '@gltf-transform/core'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { needsCopy } from './book.mjs'
-import { clipIris, paint } from './eyes.mjs'
+import { clipIris, paint, swapColours } from './eyes.mjs'
 
 const SIDE = 32
 const drawing = (content) =>
@@ -163,5 +163,32 @@ describe('paint', () => {
   it('says when the part does not exist, and asks for a copy of the file', async () => {
     await expect(paint(newDocument(), { 'nose#0': '' })).rejects.toThrow('nose#0')
     expect(needsCopy({ paint: { 'eye#0': '' } }, 10)).toBe(true)
+  })
+})
+
+describe('swapColours', () => {
+  it('changes a colour with its shades, and keeps the ones that have to stay', async () => {
+    const document = newDocument()
+    const half = `<rect width="16" height="32" fill="#ff0000"/><rect width="8" height="32" fill="#800000"/>`
+    const picture = await drawing(`<rect width="32" height="32" fill="#ffffff"/>${half}`)
+    const body = addSquare(document, 'Body', picture)
+    await swapColours(document, {
+      'Body#0': [
+        ['#ff0000', '#0000ff'],
+        ['#ffffff', '#ffffff'],
+      ],
+    })
+    const [dark, red, white] = await Promise.all([0.1, 0.4, 0.8].map((u) => colourAt(body, u, 0.5)))
+    expect(red[2]).toBeGreaterThan(245)
+    expect(red[0]).toBeLessThan(10)
+    expect(dark[2]).toBeGreaterThan(110)
+    expect(dark[2]).toBeLessThan(150)
+    expect(white.every((one) => one > 245)).toBe(true)
+  })
+
+  it('refuses a part without a picture', async () => {
+    const document = newDocument()
+    addSquare(document, 'Body')
+    await expect(swapColours(document, { 'Body#0': [] })).rejects.toThrow('Body#0 has no picture')
   })
 })

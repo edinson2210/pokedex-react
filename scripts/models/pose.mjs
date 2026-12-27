@@ -1,5 +1,6 @@
 // Changes how a model stands by turning the bones of its skeleton. Its skin follows them on its own.
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three'
+import { partNamed, refine } from './edit.mjs'
 
 const DOWN = new Vector3(0, -1, 0)
 
@@ -154,4 +155,160 @@ export function moveNamed(document, places) {
     if (!node) throw new Error(`It has no part ${name}`)
     setWorld(node, new Matrix4().makeTranslation(...by).multiply(worldOf(node)))
   }
+}
+
+/**
+ * Lowers the arms of a file without bones: all that is farther from the middle than `from`, between
+ * the heights of `y`, turns around the shoulder, that is at `from` and `at`. It bends along `soft`, so
+ * that the shoulder has no fold. down: degrees, and forward: how much it opens to the front after.
+ */
+export function lowerLimbs(
+  document,
+  { from, at, y = [-Infinity, Infinity], soft, down, forward = 0 },
+) {
+  const point = new Vector3()
+  let moved = 0
+  for (const node of nodesOf(document)) {
+    for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
+      const place = worldOf(node)
+      const back = place.clone().invert()
+      const [spots, normals] = ['POSITION', 'NORMAL'].map((name) =>
+        primitive.getAttribute(name)?.clone(),
+      )
+      for (let n = 0; n < spots.getCount(); n++) {
+        point.fromArray(spots.getElement(n, [])).applyMatrix4(place)
+        const beyond = Math.abs(point.x) - from
+        if (beyond <= 0 || point.y < y[0] || point.y > y[1]) continue
+        moved++
+        const side = Math.sign(point.x)
+        const share = MathUtils.smoothstep(beyond, 0, soft)
+        const turn = new Quaternion()
+          .setFromAxisAngle(AXES[1], MathUtils.degToRad(-forward * side * share))
+          .multiply(
+            new Quaternion().setFromAxisAngle(AXES[2], MathUtils.degToRad(-down * side * share)),
+          )
+        const shoulder = new Vector3(from * side, at, 0)
+        point.sub(shoulder).applyQuaternion(turn).add(shoulder).applyMatrix4(back)
+        spots.setElement(n, point.toArray())
+        if (!normals) continue
+        point.fromArray(normals.getElement(n, [])).transformDirection(place)
+        normals.setElement(n, point.applyQuaternion(turn).transformDirection(back).toArray())
+      }
+      primitive.setAttribute('POSITION', spots).setAttribute('NORMAL', normals ?? null)
+    }
+  }
+  if (moved === 0) throw new Error(`It has nothing farther than ${from}`)
+}
+
+/**
+ * Puts every bone where the skin was made for it, in files that lost the place of some. The first bone
+ * stays, and tells how the whole skeleton is turned.
+ */
+export function restBones(document) {
+  for (const skin of document.getRoot().listSkins()) {
+    const inverse = skin.getInverseBindMatrices()
+    const boundOf = (at) => new Matrix4().fromArray(inverse.getElement(at, []))
+    const bones = skin.listJoints().map((node, at) => ({ node, at, depth: depthOf(node) }))
+    // Parents first, since their children move with them
+    bones.sort((a, b) => a.depth - b.depth)
+    const place = worldOf(bones[0].node).multiply(boundOf(bones[0].at))
+    for (const { node, at } of bones) setWorld(node, place.clone().multiply(boundOf(at).invert()))
+  }
+}
+
+/**
+ * Makes the skeleton as big as its skin, in files where they have another scale: standing still nobody
+ * sees it, but the skin breaks when a bone turns. share: how big is the skin, for a skeleton of 1.
+ */
+export function fitBones(document, share) {
+  for (const skin of document.getRoot().listSkins()) {
+    const old = skin.getInverseBindMatrices()
+    const joints = skin.listJoints()
+    const bones = joints.map((node, at) => ({
+      node,
+      depth: depthOf(node),
+      skin: worldOf(node).multiply(new Matrix4().fromArray(old.getElement(at, []))),
+      world: worldOf(node).setPosition(placeOf(node).multiplyScalar(share)),
+    }))
+    for (const { node, world } of bones.toSorted((a, b) => a.depth - b.depth)) setWorld(node, world)
+    const inverse = old.clone()
+    bones.forEach(({ skin: seen, world }, at) =>
+      inverse.setElement(at, world.clone().invert().multiply(seen).toArray()),
+    )
+    skin.setInverseBindMatrices(inverse)
+  }
+}
+
+const depthOf = (node) => {
+  const parent = node.getParentNode()
+  return parent ? 1 + depthOf(parent) : 0
+}
+
+/**
+ * Ties a straight limb to all of its bones. The files lost the points in the middle of long limbs, so
+ * they could not be bent: this adds them back. chains: [{ part, bones: [names, from the body on] }]
+ */
+export function tieChains(document, chains) {
+  for (const { part, bones } of chains) {
+    const primitive = partNamed(document, part)
+    const node = nodesOf(document).find((one) =>
+      one.getMesh()?.listPrimitives().includes(primitive),
+    )
+    const skin = node.getSkin()
+    const joints = skin.listJoints()
+    const chain = bones.map((name) => {
+      const at = joints.findIndex((joint) => joint.getName() === name)
+      if (at < 0) throw new Error(`Its skin has no bone ${name}`)
+      return at
+    })
+    const inverse = skin.getInverseBindMatrices()
+    const places = chain.map((at) =>
+      new Vector3().setFromMatrixPosition(
+        new Matrix4().fromArray(inverse.getElement(at, [])).invert(),
+      ),
+    )
+    const read = (name) => primitive.getAttribute(name)
+    const [spots, owners, shares] = ['POSITION', 'JOINTS_0', 'WEIGHTS_0'].map(read)
+    const depths = Array.from({ length: spots.getCount() }, (_, n) => {
+      const own = owners.getElement(n, [])
+      const part = shares.getElement(n, [])
+      const inside = part.reduce((sum, one, slot) => sum + (chain.includes(own[slot]) ? one : 0), 0)
+      return inside > 0.5 ? alongChain(places, new Vector3(...spots.getElement(n, []))) : null
+    })
+    const all = refine(document, primitive, depths, 0.34)
+    const [joint, weight] = ['JOINTS_0', 'WEIGHTS_0'].map((name) => read(name).clone())
+    const [newJoints, newWeights] = [joint, weight].map((one) =>
+      Float32Array.from(
+        { length: one.getCount() * 4 },
+        (_, n) => one.getElement(n >> 2, [])[n % 4],
+      ),
+    )
+    all.forEach((depth, n) => {
+      if (depth === null) return
+      const first = Math.min(Math.floor(depth), chain.length - 1)
+      const next = Math.min(first + 1, chain.length - 1)
+      // Each bone turns what goes after it, softly around its place
+      const share = MathUtils.smoothstep(depth - first, 0.5, 1) * 0.5
+      const before = Math.max(first - 1, 0)
+      const back = 0.5 - MathUtils.smoothstep(depth - first, 0, 0.5) * 0.5
+      newJoints.set([chain[first], chain[next], chain[before], 0], n * 4)
+      newWeights.set([1 - share - back, share, back, 0], n * 4)
+    })
+    primitive.setAttribute('JOINTS_0', joint.setArray(new Uint16Array(newJoints)))
+    primitive.setAttribute('WEIGHTS_0', weight.setNormalized(false).setArray(newWeights))
+  }
+}
+
+/** How many bones of a chain are before a point, with decimals */
+function alongChain(places, point) {
+  let [best, least] = [0, Infinity]
+  const near = new Vector3()
+  for (let n = 0; n + 1 < places.length; n++) {
+    const way = places[n + 1].clone().sub(places[n])
+    const length = way.lengthSq() || 1e-9
+    const share = MathUtils.clamp(near.copy(point).sub(places[n]).dot(way) / length, 0, 1)
+    const away = near.copy(places[n]).addScaledVector(way, share).distanceToSquared(point)
+    if (away < least - 1e-9) [best, least] = [n + share, away]
+  }
+  return best
 }

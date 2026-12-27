@@ -1,0 +1,1487 @@
+{
+  "10001": {
+    "chains": [
+      {
+        "part": "DeoxysAttack#1",
+        "bones": [
+          "LFeelerA1",
+          "LFeelerA2",
+          "LFeelerA3",
+          "LFeelerA4",
+          "LFeelerA5",
+          "LFeelerA6",
+          "LFeelerA7",
+          "LFeelerA8",
+          "LFeelerA9",
+          "LFeelerA10"
+        ]
+      },
+      {
+        "part": "DeoxysAttack#1",
+        "bones": [
+          "LFeelerB1",
+          "LFeelerB2",
+          "LFeelerB3",
+          "LFeelerB4",
+          "LFeelerB5",
+          "LFeelerB6",
+          "LFeelerB7",
+          "LFeelerB8",
+          "LFeelerB9",
+          "LFeelerB10"
+        ]
+      },
+      {
+        "part": "DeoxysAttack#1",
+        "bones": [
+          "RFeelerA1",
+          "RFeelerA2",
+          "RFeelerA3",
+          "RFeelerA4",
+          "RFeelerA5",
+          "RFeelerA6",
+          "RFeelerA7",
+          "RFeelerA8",
+          "RFeelerA9",
+          "RFeelerA10"
+        ]
+      },
+      {
+        "part": "DeoxysAttack#1",
+        "bones": [
+          "RFeelerB1",
+          "RFeelerB2",
+          "RFeelerB3",
+          "RFeelerB4",
+          "RFeelerB5",
+          "RFeelerB6",
+          "RFeelerB7",
+          "RFeelerB8",
+          "RFeelerB9",
+          "RFeelerB10"
+        ]
+      }
+    ],
+    "bones": {
+      "LFeelerA1": [0, 0, -20],
+      "LFeelerA2": [0, 0, -15],
+      "LFeelerA3": [0, 0, -15],
+      "LFeelerA4": [0, 0, -15],
+      "LFeelerA5": [0, 0, -10],
+      "LFeelerA6": [0, 0, -5],
+      "LFeelerA7": [0, 0, 0],
+      "LFeelerA8": [0, 0, 15],
+      "LFeelerA9": [0, 0, 25],
+      "RFeelerA1": [0, 0, 20],
+      "RFeelerA2": [0, 0, 15],
+      "RFeelerA3": [0, 0, 15],
+      "RFeelerA4": [0, 0, 15],
+      "RFeelerA5": [0, 0, 10],
+      "RFeelerA6": [0, 0, 5],
+      "RFeelerA7": [0, 0, 0],
+      "RFeelerA8": [0, 0, -15],
+      "RFeelerA9": [0, 0, -25],
+      "LFeelerB1": [0, 0, -40],
+      "LFeelerB2": [0, 0, -15],
+      "LFeelerB3": [0, 0, -10],
+      "LFeelerB4": [0, 0, -10],
+      "LFeelerB5": [0, 0, -5],
+      "LFeelerB6": [0, 0, 0],
+      "LFeelerB7": [0, 0, 5],
+      "LFeelerB8": [0, 0, 15],
+      "LFeelerB9": [0, 0, 20],
+      "RFeelerB1": [0, 0, 40],
+      "RFeelerB2": [0, 0, 15],
+      "RFeelerB3": [0, 0, 10],
+      "RFeelerB4": [0, 0, 10],
+      "RFeelerB5": [0, 0, 5],
+      "RFeelerB6": [0, 0, 0],
+      "RFeelerB7": [0, 0, -5],
+      "RFeelerB8": [0, 0, -15],
+      "RFeelerB9": [0, 0, -20]
+    },
+    "shiny": {
+      "whole": [90, 0, 0],
+      "chains": null
+    },
+    "why": "stood with its tentacles spread; its shiny file lies on its back"
+  },
+  "10002": {
+    "bones": {
+      "trLFeelerA1": [0, 0, -28],
+      "trLFeelerB1": [0, 0, -28],
+      "trRFeelerA1": [0, 0, 28],
+      "trRFeelerB1": [0, 0, 28]
+    },
+    "why": "its tentacles were too open"
+  },
+  "10003": {
+    "chains": [
+      {
+        "part": "_001_pm0386_14_00_prefab#0",
+        "bones": [
+          "LFeeler1",
+          "LFeeler2",
+          "LFeeler3",
+          "LFeeler4",
+          "LFeeler5",
+          "LFeeler6",
+          "LFeeler7",
+          "LFeeler8",
+          "LFeeler9",
+          "LFeeler10"
+        ]
+      },
+      {
+        "part": "_001_pm0386_14_00_prefab#0",
+        "bones": [
+          "RFeeler1",
+          "RFeeler2",
+          "RFeeler3",
+          "RFeeler4",
+          "RFeeler5",
+          "RFeeler6",
+          "RFeeler7",
+          "RFeeler8",
+          "RFeeler9",
+          "RFeeler10"
+        ]
+      }
+    ],
+    "bones": {
+      "LFeeler1": [0, 0, -20],
+      "LFeeler2": [0, 0, -15],
+      "LFeeler3": [0, 0, -15],
+      "LFeeler4": [0, 0, -15],
+      "LFeeler5": [0, 0, -10],
+      "LFeeler6": [0, 0, -5],
+      "LFeeler7": [0, 0, 0],
+      "LFeeler8": [0, 0, 15],
+      "LFeeler9": [0, 0, 25],
+      "trRFeeler1": [0, 0, 20],
+      "trRFeeler2": [0, 0, 15],
+      "trRFeeler3": [0, 0, 15],
+      "trRFeeler4": [0, 0, 15],
+      "trRFeeler5": [0, 0, 10],
+      "trRFeeler6": [0, 0, 5],
+      "trRFeeler7": [0, 0, 0],
+      "trRFeeler8": [0, 0, -15],
+      "trRFeeler9": [0, 0, -25]
+    },
+    "why": "stood with its tentacles spread"
+  },
+  "10007": {
+    "turn": -0.65,
+    "why": "the file looks to another side"
+  },
+  "10008": {
+    "swap": {
+      "_006_pm0479_12_00_prefab#0": [
+        ["#ff4572", "#ff8a1f"],
+        ["#d0584e", "#e2404e"],
+        ["#ecc8a8", "#d9455c"],
+        ["#595556", "#2c2c30"],
+        ["#ffffff", "#ffffff"],
+        ["#9aa09c", "#9aa09c"]
+      ],
+      "_007_pm0479_12_00_prefab#0": [
+        ["#ff4572", "#ff8a1f"],
+        ["#ffffff", "#ffffff"],
+        ["#8a4a55", "#8a4a2a"]
+      ]
+    },
+    "outline": {
+      "_001_pm0479_12_00_prefab#0": "#d9455c"
+    },
+    "shiny": {
+      "swap": null,
+      "outline": {
+        "_001_pm0479_12_00_prefab#0": "#ecc8a8"
+      }
+    },
+    "why": "the file is the shiny one, so its colours are changed back; its plasma was a veil over it"
+  },
+  "10010": {
+    "swap": {
+      "_002_pm0479_14_00_prefab#0": [
+        ["#ff4572", "#ff8a1f"],
+        ["#595556", "#2c2c30"],
+        ["#ffffff", "#ffffff"],
+        ["#9a94d8", "#9a94d8"]
+      ],
+      "_005_pm0479_14_00_prefab#0": [
+        ["#ff4572", "#ff8a1f"],
+        ["#ffffff", "#ffffff"]
+      ]
+    },
+    "outline": {
+      "_001_pm0479_14_00_prefab#0": "#8f8ad6"
+    },
+    "colour": {
+      "_000_pm0479_14_00_prefab#0": "#8f8ad6"
+    },
+    "opaque": true,
+    "shiny": {
+      "swap": null,
+      "outline": {
+        "_001_pm0479_14_00_prefab#0": "#ecc8a8"
+      },
+      "colour": {
+        "_000_pm0479_14_00_prefab#0": "#ecc8a8"
+      }
+    },
+    "why": "the file is the shiny one, so its colours are changed back; its plasma was a veil over it"
+  },
+  "10011": {
+    "swap": {
+      "_001_pm0479_15_00_prefab#0": [
+        ["#ff4572", "#ff8a1f"],
+        ["#ecc8a8", "#ffcf3a"],
+        ["#595556", "#2c2c30"],
+        ["#ffffff", "#ffffff"],
+        ["#e8a030", "#f0b020"]
+      ],
+      "_002_pm0479_15_00_prefab#0": [
+        ["#ff4572", "#ff8a1f"],
+        ["#ffffff", "#ffffff"]
+      ]
+    },
+    "outline": {
+      "_006_pm0479_15_00_prefab#0": "#ffcf3a"
+    },
+    "opaque": true,
+    "shiny": {
+      "swap": null,
+      "outline": {
+        "_006_pm0479_15_00_prefab#0": "#ecc8a8"
+      }
+    },
+    "why": "the file is the shiny one, so its colours are changed back; its plasma was a veil over it"
+  },
+  "10012": {
+    "swap": {
+      "_000_pm0479_16_00_prefab#0": [
+        ["#ff4672", "#ff8a1f"],
+        ["#ecc4ac", "#76c41c"],
+        ["#595556", "#2c2c30"],
+        ["#ffffff", "#ffffff"],
+        ["#a0c040", "#8fdc1e"],
+        ["#906060", "#c25a14"]
+      ]
+    },
+    "outline": {
+      "_005_pm0479_16_00_prefab#0": "#74c21c"
+    },
+    "colour": {
+      "_006_pm0479_16_00_prefab#0": "#74c21c"
+    },
+    "opaque": ["pm0479_16_00_BodyHinoarashi00"],
+    "shiny": {
+      "swap": null,
+      "outline": {
+        "_005_pm0479_16_00_prefab#0": "#ecc8a8"
+      },
+      "colour": {
+        "_006_pm0479_16_00_prefab#0": "#ecc8a8"
+      }
+    },
+    "why": "the file is the shiny one, so its colours are changed back; its plasma was a veil over it"
+  },
+  "10016": {
+    "smooth": true,
+    "turn": -1.1,
+    "why": "the file looks to another side"
+  },
+  "10022": {
+    "clip": "pm0646_13_00_00000_defaultwait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10023": {
+    "clip": "pm0646_12_00_00000_defaultwait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10035": {
+    "colour": {
+      "Object_9#0": "#ff7a18",
+      "Object_10#0": "#ffd23c"
+    },
+    "why": "its flame had no colour"
+  },
+  "10037": {
+    "arms": {
+      "down": 25,
+      "forward": 25,
+      "elbow": 60
+    },
+    "why": "stood with its arms spread"
+  },
+  "10039": {
+    "turn": -0.25,
+    "move": {
+      "TopN_1": [0.7, -2.19, 1.7],
+      "TopN_3": [0.7, -2.19, 1.7]
+    },
+    "why": "the file looks to another side; its baby floated over its shoulder"
+  },
+  "10040": {
+    "arms": 30,
+    "why": "stood with its arms spread"
+  },
+  "10041": {
+    "bones": {
+      "Spine1": [-25, 0, 0],
+      "Spine2": [-30, 0, 0],
+      "PG_Neck": [25, 0, 0],
+      "Head": [30, 0, 0],
+      "Tail1": [0, -25, 0],
+      "Tail2": [0, -35, 0],
+      "Tail3": [0, -30, 0],
+      "Tail4": [0, 55, 0],
+      "Tail5": [0, 35, 0],
+      "L_Mustache1": [-9.6, -1, -11.4],
+      "R_Mustache1": [-9.6, 1, 11.4],
+      "L_Mustache2": [-7.7, -0.6, -9.1],
+      "R_Mustache2": [-7.7, 0.6, 9.1]
+    },
+    "why": "its body was straight as a pole"
+  },
+  "10043": {
+    "arms": 55,
+    "why": "stood with its arms spread"
+  },
+  "10044": {
+    "arms": 50,
+    "why": "stood with its arms spread"
+  },
+  "10046": {
+    "clip": "pm0212_51_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10047": {
+    "arms": {
+      "down": 20,
+      "elbow": 60
+    },
+    "why": "stood with its arms spread"
+  },
+  "10049": {
+    "arms": 45,
+    "why": "stood with its arms spread"
+  },
+  "10050": {
+    "arms": 50,
+    "why": "stood with its arms spread"
+  },
+  "10051": {
+    "arms": 40,
+    "why": "stood with its arms spread"
+  },
+  "10052": {
+    "arms": 55,
+    "bones": {
+      "L_ear1": [0, 0, -50],
+      "R_ear1": [0, 0, 50],
+      "L_ear2": [0, 0, -20],
+      "R_ear2": [0, 0, 20]
+    },
+    "why": "stood with its arms spread and its locks straight"
+  },
+  "10053": {
+    "arms": 55,
+    "why": "stood with its arms spread"
+  },
+  "10054": {
+    "arms": 40,
+    "why": "stood with its arms spread"
+  },
+  "10056": {
+    "arms": 25,
+    "why": "stood with its arms spread"
+  },
+  "10058": {
+    "arms": 45,
+    "why": "stood with its arms spread"
+  },
+  "10059": {
+    "arms": 60,
+    "why": "stood with its arms spread"
+  },
+  "10060": {
+    "arms": 45,
+    "why": "stood with its arms spread"
+  },
+  "10062": {
+    "whole": [-30, 0, 0],
+    "why": "it flew flat, and from the front only its nose was seen"
+  },
+  "10063": {
+    "whole": [-22, 0, 0],
+    "why": "it flew flat, and from the front only its nose was seen"
+  },
+  "10064": {
+    "arms": 45,
+    "why": "stood with its arms spread"
+  },
+  "10065": {
+    "arms": 50,
+    "why": "stood with its arms spread"
+  },
+  "10068": {
+    "arms": 45,
+    "why": "stood with its arms spread"
+  },
+  "10069": {
+    "arms": 45,
+    "why": "stood with its arms spread"
+  },
+  "10072": {
+    "turn": 0.6,
+    "bones": {
+      "Tail": [0, -15, 0],
+      "Tail2": [0, -30, 0],
+      "Tail3": [0, -30, 0],
+      "Tail4": [0, -25, 0]
+    },
+    "why": "its body was straight as a pole"
+  },
+  "10073": {
+    "bones": {
+      "Head_ex1": [25, 0, 0],
+      "Head_ex2": [50, 0, 0]
+    },
+    "why": "its crest hung under its feet, so it floated"
+  },
+  "10075": {
+    "turn": -1.571,
+    "remove": ["Object_14"],
+    "fade": {
+      "Object_12#0": 0.45
+    },
+    "why": "the file looks to another side; without the loose stones in front of it, and its veils were solid"
+  },
+  "10077": {
+    "whole": [-18, 0, 0],
+    "opaque": true,
+    "why": "it swam flat, and from the front only its mouth was seen"
+  },
+  "10079": {
+    "opaque": true,
+    "rest": true,
+    "chains": [
+      {
+        "part": "Object_6#0",
+        "bones": [
+          "LFeelerA01_055",
+          "LFeelerA02_056",
+          "LFeelerA03_057",
+          "LFeelerA04_058",
+          "LFeelerA05_059",
+          "LFeelerA06_060",
+          "LFeelerA07_061",
+          "LFeelerA08_062",
+          "LFeelerA09_063",
+          "LFeelerA10_064",
+          "LFeelerA11_065",
+          "LFeelerA12_066",
+          "LFeelerA13_067",
+          "LFeelerA14_068",
+          "LFeelerA15_069",
+          "LFeelerA16_070",
+          "LFeelerA17_071",
+          "LFeelerA18_072",
+          "LFeelerA19_073",
+          "LFeelerA20_074",
+          "LFeelerA21_075",
+          "LFeelerA22_076",
+          "LFeelerA23_077",
+          "LFeelerA24_078",
+          "LFeelerA25_079",
+          "LFeelerA26_080",
+          "LFeelerA27_081",
+          "LFeelerA28_082"
+        ]
+      },
+      {
+        "part": "Object_6#0",
+        "bones": [
+          "LFeelerB01_084",
+          "LFeelerB02_085",
+          "LFeelerB03_086",
+          "LFeelerB04_087",
+          "LFeelerB05_088",
+          "LFeelerB06_089",
+          "LFeelerB07_090",
+          "LFeelerB08_091",
+          "LFeelerB09_092",
+          "LFeelerB10_093",
+          "LFeelerB11_094",
+          "LFeelerB12_095",
+          "LFeelerB13_096",
+          "LFeelerB14_097",
+          "LFeelerB15_098"
+        ]
+      },
+      {
+        "part": "Object_6#0",
+        "bones": [
+          "RFeelerA01_099",
+          "RFeelerA02_0100",
+          "RFeelerA03_0101",
+          "RFeelerA04_0102",
+          "RFeelerA05_0103",
+          "RFeelerA06_00",
+          "RFeelerA07_0104",
+          "RFeelerA08_0105",
+          "RFeelerA09_0106",
+          "RFeelerA10_0107",
+          "RFeelerA11_0108",
+          "RFeelerA12_0109",
+          "RFeelerA13_0110",
+          "RFeelerA14_0111",
+          "RFeelerA15_0112",
+          "RFeelerA16_0113",
+          "RFeelerA17_0114",
+          "RFeelerA18_0115",
+          "RFeelerA19_0116",
+          "RFeelerA20_0117",
+          "RFeelerA21_0118",
+          "RFeelerA22_0119",
+          "RFeelerA23_0120",
+          "RFeelerA24_0121",
+          "RFeelerA25_0122",
+          "RFeelerA26_0123",
+          "RFeelerA27_0124",
+          "RFeelerA28_0125"
+        ]
+      },
+      {
+        "part": "Object_6#0",
+        "bones": [
+          "RFeelerB01_0127",
+          "RFeelerB02_0128",
+          "RFeelerB03_0129",
+          "RFeelerB04_0130",
+          "RFeelerB05_0131",
+          "RFeelerB06_0132",
+          "RFeelerB07_0133",
+          "RFeelerB08_0134",
+          "RFeelerB09_0135",
+          "RFeelerB10_0136",
+          "RFeelerB11_0137",
+          "RFeelerB12_0138",
+          "RFeelerB13_0139",
+          "RFeelerB14_0140",
+          "RFeelerB15_0141"
+        ]
+      }
+    ],
+    "whole": [90, 0, 0],
+    "glow": {
+      "Object_6#0": "#3a2c00"
+    },
+    "colour": {
+      "Object_6#0": "#ffe866"
+    },
+    "bones": {
+      "Spine1_039": [-45, 0, 0],
+      "Spine2_040": [-25, 0, 0],
+      "Neck1_051": [30, 0, 0],
+      "Neck2_052": [35, 0, 0],
+      "Tail01_06": [-35, 0, 0],
+      "Tail02_07": [-30, 0, 0],
+      "Tail03_08": [15, 30, 0],
+      "Tail04_09": [25, 25, 0],
+      "Tail05_010": [30, 0, 0],
+      "Tail06_011": [30, -30, 0],
+      "Tail07_012": [30, -40, 0],
+      "Tail08_013": [15, -30, 0],
+      "Tail09_014": [-25, 0, 0],
+      "Tail10_015": [-30, 0, 0],
+      "LFeelerA01_055": [-22, -14, 0],
+      "LFeelerA02_056": [-22, -14, 0],
+      "LFeelerA03_057": [-22, -14, 0],
+      "LFeelerA04_058": [16, -14, 0],
+      "LFeelerA05_059": [16, 8, 0],
+      "LFeelerA06_060": [16, 8, 0],
+      "LFeelerA07_061": [16, 8, 0],
+      "LFeelerA08_062": [16, 8, 0],
+      "LFeelerA09_063": [16, 8, 0],
+      "LFeelerA10_064": [16, 8, 0],
+      "LFeelerA11_065": [16, 8, 0],
+      "LFeelerA12_066": [16, 8, 0],
+      "LFeelerA13_067": [16, 8, 0],
+      "LFeelerA14_068": [16, 8, 0],
+      "LFeelerA15_069": [-16, 8, 0],
+      "LFeelerA16_070": [-16, 8, 0],
+      "LFeelerA17_071": [-16, -6, 0],
+      "LFeelerA18_072": [-16, -6, 0],
+      "LFeelerA19_073": [-16, -6, 0],
+      "LFeelerA20_074": [-16, -6, 0],
+      "LFeelerA21_075": [-16, -6, 0],
+      "LFeelerA22_076": [-16, -6, 0],
+      "LFeelerA23_077": [-16, -6, 0],
+      "LFeelerA24_078": [-16, -6, 0],
+      "LFeelerA25_079": [-16, -6, 0],
+      "LFeelerA26_080": [-16, -6, 0],
+      "LFeelerA27_081": [-16, -6, 0],
+      "LFeelerA28_082": [-16, -6, 0],
+      "LFeelerA29_083": [-16, -6, 0],
+      "LFeelerB01_084": [18, -10, 0],
+      "LFeelerB02_085": [18, -10, 0],
+      "LFeelerB03_086": [18, -10, 0],
+      "LFeelerB04_087": [18, -10, 0],
+      "LFeelerB05_088": [-16, -10, 0],
+      "LFeelerB06_089": [-16, 9, 0],
+      "LFeelerB07_090": [-16, 9, 0],
+      "LFeelerB08_091": [-16, 9, 0],
+      "LFeelerB09_092": [-16, 9, 0],
+      "LFeelerB10_093": [14, 9, 0],
+      "LFeelerB11_094": [14, 9, 0],
+      "LFeelerB12_095": [14, 9, 0],
+      "LFeelerB13_096": [14, 9, 0],
+      "LFeelerB14_097": [14, 9, 0],
+      "LFeelerB15_098": [14, 9, 0],
+      "RFeelerA01_099": [-22, 14, 0],
+      "RFeelerA02_0100": [-22, 14, 0],
+      "RFeelerA03_0101": [-22, 14, 0],
+      "RFeelerA04_0102": [16, 14, 0],
+      "RFeelerA05_0103": [16, -8, 0],
+      "RFeelerA06_00": [16, -8, 0],
+      "RFeelerA07_0104": [16, -8, 0],
+      "RFeelerA08_0105": [16, -8, 0],
+      "RFeelerA09_0106": [16, -8, 0],
+      "RFeelerA10_0107": [16, -8, 0],
+      "RFeelerA11_0108": [16, -8, 0],
+      "RFeelerA12_0109": [16, -8, 0],
+      "RFeelerA13_0110": [16, -8, 0],
+      "RFeelerA14_0111": [16, -8, 0],
+      "RFeelerA15_0112": [-16, -8, 0],
+      "RFeelerA16_0113": [-16, -8, 0],
+      "RFeelerA17_0114": [-16, 6, 0],
+      "RFeelerA18_0115": [-16, 6, 0],
+      "RFeelerA19_0116": [-16, 6, 0],
+      "RFeelerA20_0117": [-16, 6, 0],
+      "RFeelerA21_0118": [-16, 6, 0],
+      "RFeelerA22_0119": [-16, 6, 0],
+      "RFeelerA23_0120": [-16, 6, 0],
+      "RFeelerA24_0121": [-16, 6, 0],
+      "RFeelerA25_0122": [-16, 6, 0],
+      "RFeelerA26_0123": [-16, 6, 0],
+      "RFeelerA27_0124": [-16, 6, 0],
+      "RFeelerA28_0125": [-16, 6, 0],
+      "RFeelerA29_0126": [-16, 6, 0],
+      "RFeelerB01_0127": [18, 10, 0],
+      "RFeelerB02_0128": [18, 10, 0],
+      "RFeelerB03_0129": [18, 10, 0],
+      "RFeelerB04_0130": [18, 10, 0],
+      "RFeelerB05_0131": [-16, 10, 0],
+      "RFeelerB06_0132": [-16, -9, 0],
+      "RFeelerB07_0133": [-16, -9, 0],
+      "RFeelerB08_0134": [-16, -9, 0],
+      "RFeelerB09_0135": [-16, -9, 0],
+      "RFeelerB10_0136": [14, -9, 0],
+      "RFeelerB11_0137": [14, -9, 0],
+      "RFeelerB12_0138": [14, -9, 0],
+      "RFeelerB13_0139": [14, -9, 0],
+      "RFeelerB14_0140": [14, -9, 0],
+      "RFeelerB15_0141": [14, -9, 0]
+    },
+    "shiny": false,
+    "why": "its body was straight as a pole; its shiny file is a figure on a stand: left out"
+  },
+  "10086": {
+    "remove": [
+      "Object_69",
+      "Object_71",
+      "Object_25",
+      "Object_27",
+      "Object_33",
+      "Object_35",
+      "Object_41",
+      "Object_43",
+      "Object_49",
+      "Object_51",
+      "Object_57",
+      "Object_59",
+      "Object_65",
+      "Object_67"
+    ],
+    "colour": {
+      "Object_21#0": "#ccd5ff",
+      "Object_23#0": "#ccd5ff",
+      "Object_29#0": "#ccd5ff",
+      "Object_31#0": "#ccd5ff",
+      "Object_37#0": "#ccd5ff",
+      "Object_39#0": "#ccd5ff",
+      "Object_45#0": "#ccd5ff",
+      "Object_47#0": "#ccd5ff",
+      "Object_53#0": "#ccd5ff",
+      "Object_55#0": "#ccd5ff",
+      "Object_61#0": "#ccd5ff",
+      "Object_63#0": "#ccd5ff"
+    },
+    "move": {
+      "left_arm_a_01_11": [10, 20, -6],
+      "right_arm_a_01_21": [-10, 20, -6],
+      "left_arm_b_01_31": [7.5, 13, -6],
+      "right_arm_b_01_41": [-7.5, 13, -6],
+      "left_arm_c_01_51": [1.5, 6, -5],
+      "right_arm_c_01_61": [-1.5, 6, -5]
+    },
+    "bones": {
+      "left_arm_a_01_11": [-70, 0, -25],
+      "right_arm_a_01_21": [-70, 0, 25],
+      "left_arm_b_01_31": [-20, 35, 0],
+      "right_arm_b_01_41": [-20, -35, 0],
+      "left_arm_c_01_51": [25, 35, 0],
+      "right_arm_c_01_61": [25, -35, 0],
+      "tail_03_128": [25, 0, 0],
+      "tail_04_127": [25, 0, 0],
+      "tail_05_126": [20, 0, 0]
+    },
+    "why": "its six hands lay on the floor, without colour"
+  },
+  "10088": {
+    "arms": 55,
+    "bones": {
+      "LEar3_20": [0, 0, -75],
+      "REar3_34": [0, 0, 75]
+    },
+    "why": "stood with its arms spread and its ears straight"
+  },
+  "10089": {
+    "whole": [-18, 0, 0],
+    "why": "it flew flat, and from the front only its nose was seen"
+  },
+  "10091": {
+    "turn": 3.1416,
+    "freeze": {
+      "clip": "rattata awlk",
+      "at": 0.1
+    },
+    "why": "the file looks to another side; its waiting clip turns its back"
+  },
+  "10100": {
+    "paint": {
+      "pm0026_00_11_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#14285c'/><ellipse cx='50' cy='50' rx='32' ry='34' fill='#2a7fe4'/><path d='M22 62Q50 74 78 62Q70 88 50 88Q30 88 22 62Z' fill='#ffe27a'/><ellipse cx='50' cy='50' rx='13' ry='17' fill='#14285c'/><ellipse cx='54' cy='31' rx='19' ry='15' fill='#fff'/>"
+      }
+    },
+    "curl": {
+      "from": [0.18, -0.25],
+      "radius": 0.4,
+      "up": 110,
+      "wide": 0.05
+    },
+    "why": "its eyes had lost their picture; its tail was straight as a pole"
+  },
+  "10103": {
+    "smooth": true,
+    "why": "its face showed flat triangles"
+  },
+  "10105": {
+    "swap": {
+      "pm0050_61_BodySkin#0": [
+        ["#b8957b", "#c97431"],
+        ["#e8b8d8", "#ff7f93"],
+        ["#303030", "#1a1a1a"],
+        ["#ffffff", "#ffffff"]
+      ],
+      "pm0050_61_BodySkin#1": [
+        ["#b8957b", "#c97431"],
+        ["#e8b8d8", "#ff7f93"],
+        ["#eee88c", "#fbe56a"]
+      ]
+    },
+    "why": "its colours were pale"
+  },
+  "10106": {
+    "paint": {
+      "pm0051_00_11_ashleyeye_mesh_shape_lod1_eye_a#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#151010'/><ellipse cx='50' cy='26' rx='9' ry='13' fill='#fff'/>"
+      }
+    },
+    "why": "its eyes had lost their picture"
+  },
+  "10107": {
+    "smooth": true,
+    "limbs": {
+      "from": 5,
+      "at": 18,
+      "y": [15.5, 20.5],
+      "soft": 3,
+      "down": 50
+    },
+    "why": "stood with its arms spread; the file is among the shiny ones, with the normal colours"
+  },
+  "10108": {
+    "paint": {
+      "pm0053_00_11_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><ellipse cx='54' cy='50' rx='6' ry='17' fill='#111318'/><ellipse cx='54' cy='50' rx='1.8' ry='9' fill='#fff'/>"
+      }
+    },
+    "curl": {
+      "from": [0.79, -0.45],
+      "radius": 0.35,
+      "up": 85,
+      "wide": 0.1
+    },
+    "why": "its eyes had lost their picture"
+  },
+  "10112": {
+    "paint": {
+      "pm0088_00_11_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><circle cx='54' cy='50' r='7' fill='#111'/>"
+      }
+    },
+    "why": "its eyes had lost their picture"
+  },
+  "10114": {
+    "opaque": true,
+    "uncolour": true,
+    "why": "saved as transparent without being so"
+  },
+  "10115": {
+    "arms": {
+      "down": 35,
+      "forward": 65
+    },
+    "move": {
+      "FeelerA1_36": [0, 0.82, -0.35]
+    },
+    "why": "stood with its arms spread, and its bone on the floor"
+  },
+  "10117": {
+    "swap": {
+      "Object_84#0": [
+        ["#3b4a48", "#1c62c4"],
+        ["#2f2f42", "#23232f"],
+        ["#6cc8ea", "#6cc8ea"],
+        ["#f0ecc4", "#f0ecc4"],
+        ["#c0403c", "#c0403c"],
+        ["#e4e8f0", "#e4e8f0"],
+        ["#0c0c10", "#0c0c10"]
+      ],
+      "Object_81#0": [
+        ["#2f2f42", "#2f2f42"],
+        ["#ffffff", "#ffffff"]
+      ]
+    },
+    "arms": {
+      "down": 50,
+      "left": ["Left arm_027", "Left elbow_028", "Left wrist_029"],
+      "right": ["Right arm_042", "Right elbow_043", "Right wrist_044"]
+    },
+    "shiny": {
+      "swap": null
+    },
+    "why": "stood with its arms spread; the file is the shiny one, so its colours are changed back"
+  },
+  "10120": {
+    "clip": "pm0770_13_00_00000_defaultwait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10126": {
+    "arms": 60,
+    "shiny": {
+      "arms": null,
+      "limbs": {
+        "from": 70,
+        "at": 425,
+        "y": [375, 475],
+        "soft": 50,
+        "down": 60
+      }
+    },
+    "why": "stood with its arms spread"
+  },
+  "10127": {
+    "pieces": [
+      [-3, -0.3, -0.6],
+      [3, 0.45, 2]
+    ],
+    "why": "a row of small fish lay under it"
+  },
+  "10155": {
+    "fade": {
+      "Object_20#0": 0.2
+    },
+    "swap": {
+      "Object_7#0": [
+        ["#90906f", "#f3ecd0"],
+        ["#d0a030", "#ffc31c"],
+        ["#c09020", "#ffb400"],
+        ["#808060", "#e2d8b4"]
+      ]
+    },
+    "shiny": {
+      "swap": null
+    },
+    "why": "its colours were dark; waiting clip of the game",
+    "clip": "pm0865_12_00_00000_defaultwait01_loop"
+  },
+  "10156": {
+    "fade": {
+      "Object_30#0": 0.2
+    },
+    "why": "its face was behind a black glass; waiting clip of the game",
+    "clip": "pm0865_13_00_20000_defaultwait01_loop"
+  },
+  "10157": {
+    "exclude": "a toy made of blocks, not its model"
+  },
+  "10161": {
+    "paint": {
+      "pm0052_00_31_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#1c1a18'/><ellipse cx='50' cy='50' rx='30' ry='41' fill='#ffd21c'/><ellipse cx='53' cy='50' rx='7' ry='21' fill='#1c1a18'/><ellipse cx='53' cy='50' rx='2.6' ry='14' fill='#fff'/>"
+      }
+    },
+    "limbs": {
+      "from": 0.085,
+      "at": 0.18,
+      "y": [0.155, 0.2],
+      "soft": 0.04,
+      "down": 50
+    },
+    "why": "its eyes had lost their picture; stood with its arms spread"
+  },
+  "10164": {
+    "paint": {
+      "pm0079_00_31_body_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><circle cx='27' cy='26' r='2.8' fill='#111'/>"
+      }
+    },
+    "why": "its eyes had lost their picture"
+  },
+  "10165": {
+    "paint": {
+      "pm0080_00_31_body_b_mesh_shape_lod1_l_eye_b#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><circle cx='56' cy='50' r='6' fill='#111'/>"
+      }
+    },
+    "why": "its eyes had lost their picture"
+  },
+  "10169": {
+    "paint": {
+      "pm0144_00_31_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#7fe6ff'/>"
+      }
+    },
+    "curl": {
+      "from": [0.36, -0.45],
+      "radius": 1.2,
+      "up": 62,
+      "tilt": 25,
+      "wide": 0.25
+    },
+    "why": "its eyes had lost their picture; its tail hung under its feet, so it floated"
+  },
+  "10170": {
+    "clip": "Armature|Armature|pm0145_00_31_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10172": {
+    "paint": {
+      "Object_4#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><ellipse cx='55' cy='40' rx='7' ry='17' fill='#111'/><ellipse cx='55' cy='40' rx='2' ry='8' fill='#fff'/>"
+      }
+    },
+    "pieces": [
+      [-0.12, -0.2, 0.3],
+      [0.12, 0.4, 0.9]
+    ],
+    "why": "its eyes had lost their picture; a drop hung under its feet, so it floated"
+  },
+  "10174": {
+    "turn": 1.571,
+    "paint": {
+      "Cube.007_Material.001_0#0": "<path d='M91.6 36.4L90.8 37.6L93.1 39.9' fill='none' stroke='#e6e6e6' stroke-width='.9'/><path d='M93 40.4L90.3 41.1L92.4 42.4L89.8 42.6L91 43.8' fill='none' stroke='#121109' stroke-width='1.1'/><rect x='80.2' y='48.5' width='3' height='1.75' fill='#e6e6e6'/>"
+    },
+    "why": "the file looks to another side; someone had scribbled on its face"
+  },
+  "10175": {
+    "clip": "Armature|Armature|pm0264_00_31_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10181": {
+    "clip": "pm0770_11_00_00000_defaultwait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10185": {
+    "clip": "pm0975_12_00_00000_defaultwait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10190": {
+    "exclude": "a coarse toy without the colours nor the hand of Eternamax"
+  },
+  "10193": {
+    "remove": ["Object_27", "Object_29"],
+    "shiny": {},
+    "why": "without the lance of an attack, that floated next to it; waiting clip of the game",
+    "clip": "pm0986_12_00_00000_defaultwait01_loop"
+  },
+  "10194": {
+    "opaque": true,
+    "remove": ["pm0898_13_00_ReinsSkin"],
+    "shiny": {
+      "opaque": null,
+      "remove": ["Object_24"]
+    },
+    "why": "saved as transparent without being so; without its reins, straight as a pole"
+  },
+  "10195": {
+    "fit": 0.4,
+    "chains": [
+      {
+        "part": "pm0003_81_00_BodyDSkin#0",
+        "bones": [
+          "LTail01",
+          "LTail02",
+          "LTail03",
+          "LTail04",
+          "LTail05",
+          "LTail06",
+          "LTail07",
+          "LTail08",
+          "LTail09",
+          "LTail10",
+          "LTail11",
+          "LTail12"
+        ]
+      },
+      {
+        "part": "pm0003_81_00_BodyDSkin#0",
+        "bones": [
+          "RTail01",
+          "RTail02",
+          "RTail03",
+          "RTail04",
+          "RTail05",
+          "RTail06",
+          "RTail07",
+          "RTail08",
+          "RTail09",
+          "RTail10",
+          "RTail11",
+          "RTail12"
+        ]
+      }
+    ],
+    "bones": {
+      "FeelerA2": [11.5, 0.4, -3.5],
+      "FeelerA3": [17.2, 0.8, -5.2],
+      "FeelerA4": [15.3, 0.6, -4.6],
+      "FeelerB2": [7, 0.6, -9.7],
+      "FeelerB3": [10.5, 1.3, -14.5],
+      "FeelerB4": [9.3, 1.1, -12.9],
+      "FeelerC2": [0, 0, -12],
+      "FeelerC3": [0, 0, -18],
+      "FeelerC4": [0, 0, -16],
+      "FeelerD2": [-7, -0.6, -9.7],
+      "FeelerD3": [-10.5, -1.3, -14.5],
+      "FeelerD4": [-9.3, -1.1, -12.9],
+      "FeelerE2": [-11.5, -0.4, -3.5],
+      "FeelerE3": [-17.2, -0.8, -5.2],
+      "FeelerE4": [-15.3, -0.6, -4.6],
+      "FeelerF2": [-11.5, 0.4, 3.5],
+      "FeelerF3": [-17.2, 0.8, 5.2],
+      "FeelerF4": [-15.3, 0.6, 4.6],
+      "FeelerG2": [-7, 0.6, 9.7],
+      "FeelerG3": [-10.5, 1.3, 14.5],
+      "FeelerG4": [-9.3, 1.1, 12.9],
+      "FeelerH2": [0, 0, 12],
+      "FeelerH3": [0, 0, 18],
+      "FeelerH4": [0, 0, 16],
+      "FeelerI2": [7, -0.6, 9.7],
+      "FeelerI3": [10.5, -1.3, 14.5],
+      "FeelerI4": [9.3, -1.1, 12.9],
+      "FeelerJ2": [11.5, -0.4, 3.5],
+      "FeelerJ3": [17.2, -0.8, 5.2],
+      "FeelerJ4": [15.3, -0.6, 4.6],
+      "LTail03": [0, 0, -20],
+      "LTail04": [0, 0, -30],
+      "LTail05": [0, 0, -30],
+      "LTail06": [0, 0, -35],
+      "LTail07": [0, 0, -35],
+      "LTail08": [0, 0, -25],
+      "LTail09": [0, 0, 10],
+      "LTail10": [0, 0, 30],
+      "LTail11": [0, 0, 30],
+      "LTail12": [0, 0, 20],
+      "RTail03": [0, 0, 20],
+      "RTail04": [0, 0, 30],
+      "RTail05": [0, 0, 30],
+      "RTail06": [0, 0, 35],
+      "RTail07": [0, 0, 35],
+      "RTail08": [0, 0, 25],
+      "RTail09": [0, 0, -10],
+      "RTail10": [0, 0, -30],
+      "RTail11": [0, 0, -30],
+      "RTail12": [0, 0, -20]
+    },
+    "why": "its petals were flat and its vines two poles"
+  },
+  "10197": {
+    "paint": {
+      "pm0009_81_00_BodySkin#0": {
+        "under": "#7ff0dc"
+      }
+    },
+    "why": "its eyes were holes"
+  },
+  "10199": {
+    "curl": {
+      "from": [50, -70],
+      "radius": 110,
+      "up": 50,
+      "wide": 5
+    },
+    "why": "its tail went away from it"
+  },
+  "10200": {
+    "remove": ["pm0052_81_00_TailBSkin", "pm0052_81_00_TailCSkin"],
+    "arms": {
+      "down": -50,
+      "left": ["LArm1", "LForeArm1", "LHand"],
+      "right": ["RArm1", "RForeArm1", "RHand"]
+    },
+    "why": "stood with its arms spread; the game shows one of its three tails at a time"
+  },
+  "10201": {
+    "fit": 0.3,
+    "bones": {
+      "LArm": [0, 0, -50],
+      "RArm": [0, 0, 50],
+      "LForeArm": [-50, 0, 0],
+      "RForeArm": [-50, 0, 0],
+      "LArm2": [0, 0, 10],
+      "RArm2": [0, 0, -10],
+      "LForeArm2": [0, 0, 80],
+      "RForeArm2": [0, 0, -80]
+    },
+    "why": "stood with its arms spread"
+  },
+  "10204": {
+    "fade": {
+      "pm0131_81_00_ScoreASkin#0": 1,
+      "pm0131_81_00_ScoreBSkin#0": 1,
+      "pm0131_81_00_shineASkin#0": 1,
+      "pm0131_81_00_shineBSkin#0": 1,
+      "pm0131_81_00_shineCSkin#0": 1
+    },
+    "why": "its staff of music was a solid ring, with squares for its sparks"
+  },
+  "10216": {
+    "uncolour": true,
+    "whole": [90, 0, 0],
+    "swap": {
+      "Object_199#0": [
+        ["#429867", "#8e1330"],
+        ["#8a9266", "#e3953f"],
+        ["#e4e08c", "#f2d95a"],
+        ["#f0a95c", "#f2c08a"],
+        ["#eecf7c", "#f0c890"],
+        ["#b04a5a", "#8e1330"],
+        ["#a02848", "#7c1030"]
+      ],
+      "Object_201#0": [
+        ["#8a9266", "#e8a04a"],
+        ["#b04a5a", "#7c1030"],
+        ["#e4a868", "#eab070"],
+        ["#e4e08c", "#f0d860"],
+        ["#7a2430", "#5c1420"]
+      ]
+    },
+    "remove": ["Object_209"],
+    "bones": {
+      "Tail1_024": [40, 0, 0],
+      "Tail4_027": [15, 0, 0],
+      "Tail7_030": [15, 0, 0]
+    },
+    "why": "the file lies on its side and has the colours of the shiny one, changed back"
+  },
+  "10217": {
+    "uncolour": true,
+    "whole": [90, 0, 0],
+    "swap": {
+      "Object_199#0": [
+        ["#429867", "#8e1330"],
+        ["#8a9266", "#e3953f"],
+        ["#e4e08c", "#f2d95a"],
+        ["#f0a95c", "#f2c08a"],
+        ["#eecf7c", "#f0c890"],
+        ["#b04a5a", "#8e1330"],
+        ["#a02848", "#7c1030"]
+      ],
+      "Object_201#0": [
+        ["#8a9266", "#e8a04a"],
+        ["#b04a5a", "#7c1030"],
+        ["#e4a868", "#eab070"],
+        ["#e4e08c", "#f0d860"],
+        ["#7a2430", "#5c1420"]
+      ]
+    },
+    "remove": ["Object_209"],
+    "bones": {
+      "Tail1_024": [40, 0, 0],
+      "Tail4_027": [15, 0, 0],
+      "Tail7_030": [15, 0, 0]
+    },
+    "why": "the file lies on its side and has the colours of the shiny one, changed back"
+  },
+  "10229": {
+    "clip": "Armature|Armature|pm0058_00_41_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10230": {
+    "clip": "Armature|Armature|pm0059_00_41_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10231": {
+    "turn": 3.1416,
+    "swap": {
+      "Object_12#0": [
+        ["#c04020", "#ee6a1a"],
+        ["#e0b070", "#e0b070"],
+        ["#a0a0a0", "#c8c8c8"],
+        ["#000000", "#000000"]
+      ]
+    },
+    "why": "the file looks to another side, and was red instead of orange"
+  },
+  "10233": {
+    "uncolour": true,
+    "remove": ["Object_276"],
+    "turn": 0.9,
+    "why": "the file looks to another side; its flames were black, and one was on the floor; waiting clip of the game",
+    "clip": "Armature|Armature|pm0157_00_41_ba10_waitA01|Base Layer"
+  },
+  "10234": {
+    "opaque": true,
+    "why": "saved as transparent without being so; waiting clip of the game",
+    "clip": "Armature|Armature|Armature|pm0211_00_41_ba10_waitA01|Base Layer"
+  },
+  "10235": {
+    "paint": {
+      "pm0215_00_41_body_mesh_shape_body_a#0": "<ellipse cx='50' cy='24' rx='6.5' ry='7.5' fill='#ffc629'/><ellipse cx='50' cy='76.5' rx='5' ry='9' fill='#ffc629'/>",
+      "pm0215_00_41_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><ellipse cx='54' cy='50' rx='15' ry='24' fill='#170c12'/><ellipse cx='54' cy='50' rx='11.5' ry='20' fill='#e8283a'/><ellipse cx='54' cy='50' rx='4.5' ry='13' fill='#170c12'/><ellipse cx='54' cy='50' rx='1.6' ry='7' fill='#fff'/>"
+      }
+    },
+    "limbs": {
+      "from": 0.07,
+      "at": 0.4,
+      "y": [0.3, 0.43],
+      "soft": 0.05,
+      "down": 50
+    },
+    "why": "its eyes had lost their picture; stood with its arms spread"
+  },
+  "10237": {
+    "paint": {
+      "Object_3#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#a8488f'/><ellipse cx='51' cy='50' rx='14' ry='30' fill='#f3cfe4'/><ellipse cx='51' cy='50' rx='7' ry='17' fill='#a8488f'/><ellipse cx='51' cy='60' rx='4' ry='6' fill='#fff'/>"
+      }
+    },
+    "limbs": {
+      "from": 0.06,
+      "at": 0.74,
+      "y": [0.7, 0.81],
+      "soft": 0.06,
+      "down": 35
+    },
+    "why": "its eyes had the green and blue of a mask; stood with its arms spread"
+  },
+  "10238": {
+    "clip": "Armature|Armature|pm0570_00_41_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10239": {
+    "uncolour": true,
+    "why": "it was black: the colours of its points are for an effect of the game; waiting clip of the game",
+    "clip": "Armature|Armature|pm0571_00_41_ba10_waitA01|Base Layer"
+  },
+  "10240": {
+    "opaque": true,
+    "why": "saved as transparent without being so; waiting clip of the game",
+    "clip": "Armature|Armature|Armature|pm0628_00_41_ba10_waitA01|Base Layer"
+  },
+  "10241": {
+    "colour": {
+      "Torus#0": "#b4b2c4"
+    },
+    "swap": {
+      "Object_7#0": [
+        ["#80cc78", "#3f7a68"],
+        ["#e0d0e0", "#e0d0e0"],
+        ["#403040", "#403040"]
+      ],
+      "Object_6#0": [
+        ["#b0b880", "#3f7a68"],
+        ["#e0d0e0", "#e0d0e0"],
+        ["#b0a0e0", "#b0a0e0"],
+        ["#706080", "#706080"]
+      ]
+    },
+    "why": "its shell was dark, and its green pale"
+  },
+  "10242": {
+    "clip": "Armature|Armature|pm0706_00_41_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10243": {
+    "clip": "Armature|Armature|pm0713_00_41_ba10_waitA01|Base Layer",
+    "why": "waiting clip of the game"
+  },
+  "10244": {
+    "remove": ["Object_317", "Object_319", "Object_305"],
+    "why": "without its arrows, that lay on the floor; waiting clip of the game",
+    "clip": "Armature|Armature|pm0724_00_41_ba10_waitA01|Base Layer"
+  },
+  "10249": {
+    "remove": ["Object_227"],
+    "why": "without the tail of an attack, straight as a pole; waiting clip of the game",
+    "clip": "Armature|Armature|pm0905_12_00_ba10_waitA01|Base Layer"
+  },
+  "10250": {
+    "paint": {
+      "pm0128_11_51_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><path d='M78 44L58 50L60 64L82 62Z' fill='#0b0b0c'/>"
+      }
+    },
+    "curl": {
+      "from": [0.92, -0.55],
+      "radius": 0.7,
+      "up": 50
+    },
+    "why": "its eyes had lost their picture; its tails were straight as a pole"
+  },
+  "10251": {
+    "paint": {
+      "pm0128_12_51_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><path d='M78 44L58 50L60 64L82 62Z' fill='#0b0b0c'/>"
+      }
+    },
+    "curl": {
+      "from": [0.93, -0.55],
+      "radius": 0.6,
+      "up": 80,
+      "wide": 0.2
+    },
+    "why": "its eyes had lost their picture; its tail was straight as a pole"
+  },
+  "10252": {
+    "paint": {
+      "pm0128_13_51_eye_mesh_shape_l_eye#0": {
+        "alone": true,
+        "draw": "<rect width='100' height='100' fill='#fff'/><path d='M78 44L58 50L60 64L82 62Z' fill='#0b0b0c'/>"
+      }
+    },
+    "curl": {
+      "from": [0.93, -0.6],
+      "radius": 0.7,
+      "up": 60,
+      "wide": 0.15
+    },
+    "why": "its eyes had lost their picture; its tail was straight as a pole"
+  },
+  "10254": {
+    "opaque": true,
+    "why": "saved as transparent without being so; waiting clip of the game",
+    "clip": "Origin|Origin|Origin|pm0916_01_00_ba10_waitA01|Base Layer"
+  },
+  "10263": {
+    "clip": "pm1080_12_00|pm1080_12_00_00000_defaultwait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10283": {
+    "clip": "pm0160_51_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10284": {
+    "clip": "pm0227_51_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10287": {
+    "remove": ["pm0530_51_00_body_b_mesh_body_a_00_0"],
+    "why": "without the drill of an attack, that stood next to it; waiting clip of the game",
+    "clip": "pm0530_51_00|pm0530_51_00_00001_battlewait01_loop"
+  },
+  "10290": {
+    "clip": "pm0604_51_00|pm0604_51_00_10001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10292": {
+    "clip": "pm0722_51_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10293": {
+    "clip": "pm0719_51_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10294": {
+    "clip": "pm0725_51_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10296": {
+    "clip": "pm0714_51_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10297": {
+    "clip": "pm0727_51_00|pm0727_51_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10301": {
+    "clip": "pm0770_51_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10304": {
+    "clip": "pm0026_51_00|pm0026_51_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10305": {
+    "swap": {
+      "Object_255#0": [
+        ["#e87000", "#f59a10"],
+        ["#f0b000", "#ffcf10"],
+        ["#201000", "#201000"],
+        ["#000000", "#000000"],
+        ["#ffffff", "#ffffff"]
+      ]
+    },
+    "shiny": {
+      "swap": null
+    },
+    "why": "its yellow was red; waiting clip of the game",
+    "clip": "pm0026_52_00|pm0026_52_00_00001_battlewait01_loop"
+  },
+  "10309": {
+    "clip": "pm0445_52_00|pm0445_52_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10310": {
+    "clip": "pm0448_52_00|pm0448_52_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10312": {
+    "clip": "pm0491_51_00|pm0491_51_00_20001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  },
+  "10319": {
+    "clip": "pm0888_51_00|pm0888_51_00_00001_battlewait01_loop",
+    "why": "waiting clip of the game"
+  }
+}

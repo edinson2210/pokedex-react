@@ -4,18 +4,18 @@
 //   node scripts/models/sheets.mjs loops [ids]    six moments of the clips of models.json
 //   node scripts/models/sheets.mjs clips [ids]    six moments of the clip that looks like an idle
 //   node scripts/models/sheets.mjs sides [ids]    source from four sides
-// ids: 1,4,25-30. Options: --shiny for the shiny files, --all for every clip of the file, --size=400 for bigger
-// cells, --name=x to name the images.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+// ids: 1,4,25-30, or 10034 for a form, or --forms for all of them. Those go to .playwright-mcp/forms.
+// Options: --shiny for the shiny files, --all for every clip of the file, --size=400 for bigger cells,
+// --name=x to name the images.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CACHE, CDN, download, inParallel, listModels, readTree } from './source.mjs'
+import { isForm, readSet } from './forms.mjs'
+import { CACHE, CDN, download, inParallel, readTree } from './source.mjs'
 import { openStudio } from './studio.mjs'
 
 const root = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 const json = (path) => JSON.parse(readFileSync(root(path), 'utf8'))
-const FOLDER = root('.playwright-mcp/models')
-const DECISIONS = 'scripts/models/decisions.json'
 
 const words = process.argv.slice(2)
 const option = (name) =>
@@ -30,10 +30,9 @@ const wanted = list?.split(',').flatMap((part) => {
 const MOMENTS = [0, 0.17, 0.33, 0.5, 0.67, 0.83]
 const chosen = (id) => !wanted || wanted.includes(id)
 
-const models = listModels(await readTree())
-const names = new Map(json('public/data/index.json').map((one) => [one.id, one.name]))
-const decisions = existsSync(root(DECISIONS)) ? json(DECISIONS) : {}
-const label = (id) => `${id} ${names.get(id)}`
+const forms = option('forms') !== undefined || (wanted?.some(isForm) ?? false)
+const { models, info, decisions, book, folder } = readSet(await readTree(), forms)
+const label = (id) => `${id} ${info.get(id).name}`
 
 const cells = what === 'book' || what === 'loops' ? bookCells() : await sourceCells()
 const columns = { clips: 12, loops: 12 }[what] ?? 8
@@ -41,12 +40,12 @@ const size = Number(option('size') ?? { clips: 130, loops: 130, sides: 180 }[wha
 const perSheet = columns * Math.max(1, Math.floor(1250 / size))
 const title = option('name') ?? `${what}${kind === 'shiny' ? '-shiny' : ''}`
 
-mkdirSync(FOLDER, { recursive: true })
+mkdirSync(folder, { recursive: true })
 const studio = await openStudio({ source: CACHE, public: root('public') })
 try {
   for (let at = 0; at < cells.length; at += perSheet) {
     const { image, problems } = await studio.draw(cells.slice(at, at + perSheet), { columns, size })
-    const file = join(FOLDER, `${title}-${String(at / perSheet + 1).padStart(2, '0')}.jpg`)
+    const file = join(folder, `${title}-${String(at / perSheet + 1).padStart(2, '0')}.jpg`)
     writeFileSync(file, image)
     console.log(file, ...problems)
   }
@@ -77,8 +76,7 @@ async function sourceCells() {
 }
 
 function bookCells() {
-  const book = Object.entries(json('public/data/models.json'))
-  return book.flatMap(([id, { url, clip, turn, shiny }]) => {
+  return Object.entries(json(`public/${book}`)).flatMap(([id, { url, clip, turn, shiny }]) => {
     const shown = kind === 'shiny' ? shiny?.url : url
     if (!shown || !chosen(Number(id))) return []
     const remote = shown.startsWith(CDN)

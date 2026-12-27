@@ -5,16 +5,22 @@ import {
   clean,
   colourParts,
   contrastParts,
+  curl,
   cut,
   dropPieces,
+  fadeParts,
   findClip,
   freeze,
+  glowParts,
   keepClip,
   liftParts,
   makeOpaque,
+  outlineParts,
   removeParts,
   resizeIris,
+  refine,
   sampleTimes,
+  smooth,
   valueAt,
 } from './edit.mjs'
 
@@ -282,5 +288,141 @@ describe('resizeIris', () => {
   it('says when the part does not exist', () => {
     const { document } = eye()
     expect(() => resizeIris(document, { part: 'nose#0', from: [0, 0] })).toThrow('nose#0')
+  })
+})
+
+/** One triangle for each three corners, in order */
+function addTriangles(document, name, corners) {
+  const accessor = (type, array) => document.createAccessor().setType(type).setArray(array)
+  const primitive = document
+    .createPrimitive()
+    .setAttribute('POSITION', accessor('VEC3', new Float32Array(corners.flat())))
+    .setIndices(
+      accessor(
+        'SCALAR',
+        Uint16Array.from(corners, (_, n) => n),
+      ),
+    )
+    .setMaterial(document.createMaterial(name))
+  const node = document.createNode(name).setMesh(document.createMesh().addPrimitive(primitive))
+  document.getRoot().listScenes()[0].addChild(node)
+  return primitive
+}
+
+const pointsOf = (primitive) => {
+  const at = primitive.getAttribute('POSITION')
+  return Array.from({ length: at.getCount() }, (_, n) => at.getElement(n, []))
+}
+
+describe('refine', () => {
+  it('splits long sides, and leaves alone what has no depth', () => {
+    const document = newDocument()
+    const corners = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 0, -4],
+    ]
+    const tail = addTriangles(document, 'Tail', corners)
+    const depths = refine(document, tail, [0, 0, 4], 1)
+    expect(trianglesIn(tail)).toBeGreaterThan(4)
+    expect(pointsOf(tail).map(([, , z]) => Math.abs(z))).toEqual(depths)
+    const body = addTriangles(document, 'Body', corners)
+    refine(document, body, [null, null, null], 1)
+    expect(trianglesIn(body)).toBe(1)
+  })
+})
+
+describe('curl', () => {
+  it('lifts what is behind a point, and nothing else', () => {
+    const document = newDocument()
+    const tail = addTriangles(document, 'Tail', [
+      [0, 1, 0],
+      [0.1, 1, 0],
+      [0, 1, -10],
+    ])
+    const body = addTriangles(document, 'Body', [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 1, 1],
+    ])
+    const before = pointsOf(body)
+    curl(document, { from: [1, 0], radius: 1, up: 90 })
+    const tip = pointsOf(tail).reduce((high, one) => (one[1] > high[1] ? one : high))
+    // A quarter of a circle, and the rest straight up
+    expect(tip[1]).toBeCloseTo(1 + 1 + 10 - Math.PI / 2, 4)
+    expect(tip[2]).toBeCloseTo(-1, 4)
+    expect(pointsOf(body)).toEqual(before)
+  })
+})
+
+describe('looks of a part', () => {
+  const closed = [
+    [0, 0, 0],
+    [0, 1, 0],
+    [1, 0, 0],
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 0, 1],
+    [0, 0, 0],
+    [0, 0, 1],
+    [0, 1, 0],
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ]
+  const volume = (primitive) => {
+    const points = pointsOf(primitive)
+    const index = [...primitive.getIndices().getArray()]
+    let sum = 0
+    for (let n = 0; n < index.length; n += 3) {
+      const [a, b, c] = index.slice(n, n + 3).map((one) => points[one])
+      sum +=
+        a[0] * (b[1] * c[2] - b[2] * c[1]) +
+        a[1] * (b[2] * c[0] - b[0] * c[2]) +
+        a[2] * (b[0] * c[1] - b[1] * c[0])
+    }
+    return sum
+  }
+
+  it('leaves a shell with only its inner side, whatever side it had', () => {
+    for (const corners of [closed, closed.toReversed()]) {
+      const document = newDocument()
+      const shell = addTriangles(document, 'Plasma', corners)
+      outlineParts(document, { 'Plasma#0': '#ff0000' })
+      expect(volume(shell)).toBeLessThan(0)
+      expect(shell.getMaterial().getDoubleSided()).toBe(false)
+      expect(shell.getMaterial().getBaseColorFactor()).toEqual([1, 0, 0, 1])
+    }
+  })
+
+  it('fades and lights one part, not the others with its material', () => {
+    const document = newDocument()
+    const material = document.createMaterial('glass')
+    const [veil, body] = ['Veil', 'Body'].map((name) => addPart(document, name, [0], material))
+    fadeParts(document, { 'Veil#0': 0.5 })
+    glowParts(document, { 'Veil#0': '#ffffff' })
+    expect(veil.getMaterial().getAlphaMode()).toBe('BLEND')
+    expect(veil.getMaterial().getAlpha()).toBe(0.5)
+    expect(veil.getMaterial().getEmissiveFactor()).toEqual([1, 1, 1])
+    expect(body.getMaterial()).toBe(material)
+    expect(material.getAlphaMode()).toBe('OPAQUE')
+    expect(material.getEmissiveFactor()).toEqual([0, 0, 0])
+  })
+
+  it('gives the same normal to the points in the same place', () => {
+    const document = newDocument()
+    const roof = addTriangles(document, 'Roof', [
+      [0, 1, 0],
+      [0, 1, 1],
+      [1, 0, 0],
+      [0, 1, 0],
+      [-1, 0, 0],
+      [0, 1, 1],
+    ])
+    smooth(document)
+    const normal = roof.getAttribute('NORMAL')
+    const top = normal.getElement(0, [])
+    expect(normal.getElement(3, [])).toEqual(top)
+    ;[0, 1, 0].forEach((n, axis) => expect(top[axis]).toBeCloseTo(n, 5))
   })
 })

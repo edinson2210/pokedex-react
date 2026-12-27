@@ -1,6 +1,6 @@
 // Repairs the pictures of eyes: the only part of a model that everybody looks at.
 import sharp from 'sharp'
-import { Triangle, Vector2, Vector3 } from 'three'
+import { Color, SRGBColorSpace, Triangle, Vector2, Vector3 } from 'three'
 import { partNamed, removeParts } from './edit.mjs'
 
 /** The irises are painted with more points than their eyes, so those get as many */
@@ -242,5 +242,47 @@ export async function paint(document, parts) {
     if (under) image = sharp(await image.flatten({ background: under }).png().toBuffer())
     image = await image.composite([{ input }]).png().toBuffer()
     texture.setImage(image).setMimeType('image/png')
+  }
+}
+
+const bytesOf = (colour) => {
+  const { r, g, b } = new Color(colour).getRGB({ r: 0, g: 0, b: 0 }, SRGBColorSpace)
+  return [r, g, b].map((one) => one * 255)
+}
+const lightOf = (colour) => Math.max(1, Math.max(...colour))
+
+/**
+ * Changes some colours of the picture of a part, for files that have the ones of another version.
+ * pairs: [[old, new], ...]. Every point follows the pair it is nearest to, and keeps its own light and
+ * shade, so the colours that have to stay are given too, as [same, same].
+ */
+export async function swapColours(document, parts) {
+  const done = new Set()
+  for (const [part, pairs] of Object.entries(parts)) {
+    const texture = partNamed(document, part).getMaterial().getBaseColorTexture()
+    if (!texture) throw new Error(`${part} has no picture`)
+    // Parts share their picture
+    if (done.has(texture)) continue
+    done.add(texture)
+    const known = pairs.map((pair) => pair.map(bytesOf))
+    const picture = await readPicture(texture)
+    const { data } = picture
+    for (let n = 0; n < data.length; n += 4) {
+      const old = [data[n], data[n + 1], data[n + 2]]
+      const shares = known.map(([from]) => {
+        const away = from.reduce((sum, one, at) => sum + (one - old[at]) ** 2, 0)
+        return 1 / (away + 20) ** 3
+      })
+      const all = shares.reduce((sum, one) => sum + one, 0)
+      const by = [0, 0, 0]
+      known.forEach(([from, to], pair) => {
+        const shade = Math.min(1.3, lightOf(old) / lightOf(from))
+        to.forEach((one, at) => (by[at] += ((one - from[at]) * shade * shares[pair]) / all))
+      })
+      by.forEach(
+        (one, at) => (data[n + at] = Math.min(255, Math.max(0, Math.round(old[at] + one)))),
+      )
+    }
+    texture.setImage(await writePicture(picture)).setMimeType('image/png')
   }
 }
