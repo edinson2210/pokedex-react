@@ -21,99 +21,100 @@ export type PokemonTypeName =
 interface TypeTheme {
   label: string
   color: string
-  gradient: string
+  /** The colour as light in the dark room: readable as text there, and under dark ink */
+  light: string
 }
 
 export const TYPE_THEME: Record<PokemonTypeName, TypeTheme> = {
   normal: {
     label: 'Normal',
     color: '#A8A77A',
-    gradient: 'from-[#A8A77A] to-[#c6c6a7]',
+    light: '#c9c6b0',
   },
   fire: {
     label: 'Fuego',
     color: '#EE8130',
-    gradient: 'from-[#EE8130] to-[#f5ac78]',
+    light: '#ff8a3c',
   },
   water: {
     label: 'Agua',
     color: '#6390F0',
-    gradient: 'from-[#6390F0] to-[#98d8d8]',
+    light: '#6cb4ff',
   },
   electric: {
     label: 'Eléctrico',
     color: '#F7D02C',
-    gradient: 'from-[#F7D02C] to-[#fae078]',
+    light: '#ffd83d',
   },
   grass: {
     label: 'Planta',
     color: '#7AC74C',
-    gradient: 'from-[#7AC74C] to-[#a7db8d]',
+    light: '#8fdc5c',
   },
   ice: {
     label: 'Hielo',
     color: '#96D9D6',
-    gradient: 'from-[#96D9D6] to-[#bce6e6]',
+    light: '#8fe6e0',
   },
   fighting: {
     label: 'Lucha',
     color: '#C22E28',
-    gradient: 'from-[#C22E28] to-[#d67873]',
+    light: '#ff7a62',
   },
   poison: {
     label: 'Veneno',
     color: '#A33EA1',
-    gradient: 'from-[#A33EA1] to-[#c183c1]',
+    light: '#d07ae0',
   },
   ground: {
     label: 'Tierra',
     color: '#E2BF65',
-    gradient: 'from-[#E2BF65] to-[#ebd69d]',
+    light: '#e8bd6a',
   },
   flying: {
     label: 'Volador',
     color: '#A98FF3',
-    gradient: 'from-[#A98FF3] to-[#c6b7f5]',
+    light: '#b9a6ff',
   },
   psychic: {
     label: 'Psíquico',
     color: '#F95587',
-    gradient: 'from-[#F95587] to-[#fa92b2]',
+    light: '#ff7fa6',
   },
   bug: {
     label: 'Bicho',
     color: '#A6B91A',
-    gradient: 'from-[#A6B91A] to-[#c6d16e]',
+    light: '#c3d63f',
   },
   rock: {
     label: 'Roca',
     color: '#B6A136',
-    gradient: 'from-[#B6A136] to-[#d1c17d]',
+    light: '#d3bd6b',
   },
   ghost: {
     label: 'Fantasma',
     color: '#735797',
-    gradient: 'from-[#735797] to-[#a292bc]',
+    light: '#a98ae8',
   },
   dragon: {
     label: 'Dragón',
     color: '#6F35FC',
-    gradient: 'from-[#6F35FC] to-[#a27dfa]',
+    light: '#9184ff',
   },
   dark: {
     label: 'Siniestro',
     color: '#705746',
-    gradient: 'from-[#705746] to-[#a29288]',
+    light: '#c29a80',
   },
   steel: {
     label: 'Acero',
     color: '#B7B7CE',
-    gradient: 'from-[#B7B7CE] to-[#d1d1e0]',
+    light: '#bcc6dc',
   },
   fairy: {
     label: 'Hada',
     color: '#D685AD',
-    gradient: 'from-[#D685AD] to-[#f4bdc9]',
+    light: '#ffa3d1',
   },
 }
 

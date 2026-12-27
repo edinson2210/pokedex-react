@@ -1,0 +1,51 @@
+import type { DexEntry, DexForm } from '../../../data/types'
+import { Section } from '../Section'
+import { Stand } from '../Stand'
+import { TypeNames } from '../TypeNames'
+import { STAT_NAMES } from '../words'
+
+interface FormsProps {
+  entry: DexEntry
+  forms: DexForm[]
+  selected: DexForm | null
+  onSelect: (form: DexForm | null) => void
+}
+
+/** "Ataque +46, Defensa +33" */
+function changes(base: DexEntry['stats'], stats: DexEntry['stats']): string {
+  const words = stats.flatMap((value, index) => {
+    const change = value - base[index]
+    return change ? `${STAT_NAMES[index]} ${change > 0 ? '+' : '−'}${Math.abs(change)}` : []
+  })
+  return words.join(', ') || 'Las mismas estadísticas'
+}
+
+export function Forms({ entry, forms, selected, onSelect }: FormsProps) {
+  if (!forms.length) return null
+  const options = [null, ...forms]
+  return (
+    <Section
+      id="formas"
+      title="Formas"
+      lead="Elegí una y toda la ficha pasa a ser la suya. Las formas no tienen modelo 3D: se proyecta su imagen."
+    >
+      <ul className="forms" role="list">
+        {options.map((form) => {
+          const { id, types, stats } = form ?? entry
+          return (
+            <li key={id}>
+              <button type="button" aria-pressed={form === selected} onClick={() => onSelect(form)}>
+                <Stand id={id} types={types} />
+                <span className="step-name">{form?.name ?? entry.name}</span>
+                <TypeNames types={types} plain />
+                <span className="step-how">
+                  {form ? changes(entry.stats, stats) : 'La forma habitual'}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
+  )
+}

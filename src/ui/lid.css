@@ -1,0 +1,166 @@
+/* The front cover, right under the top of the device. Its upper edge follows the diagonal step. */
+.lid-scene {
+  --step: 34px;
+  --brand: 372px;
+  --top: 70px;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  /* Longer than the cover is wide, or it would come through the eye of the visitor */
+  perspective: 230vw;
+  perspective-origin: 50% 42%;
+}
+.lid-dark,
+.lid-door,
+.lid-plate,
+.lid-plate::before,
+.lid-shade {
+  /* Computed in each one, because the brand of the dark one starts further in */
+  --cover: polygon(
+    0 calc(var(--top) + var(--step)),
+    calc(var(--brand) - 40px) calc(var(--top) + var(--step)),
+    var(--brand) var(--top),
+    100% var(--top),
+    100% 100%,
+    0 100%
+  );
+  position: absolute;
+  inset: 0;
+}
+
+/* The screen is off while it is covered */
+.lid-dark {
+  inset: 0 var(--rail-right) var(--rail-bottom) var(--rail-left);
+  --brand: calc(372px - var(--rail-left));
+  clip-path: var(--cover);
+  background: #010206;
+  animation: lid-clear 0.8s 0.6s linear both;
+}
+
+/* Puts out the lens of the header, and lights it */
+.lid-lens {
+  position: absolute;
+  top: 17px;
+  left: 24px;
+  width: 66px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid transparent;
+  background: radial-gradient(circle at 40% 34%, #31506a, #142a3e 55%, #0a1724) padding-box;
+  animation: lid-clear 0.3s 0.12s ease-out both;
+}
+
+.lid-door {
+  transform-origin: var(--hinge) 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: lid-open 1.1s 0.38s cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+/* Its thickness, seen while it turns */
+.lid-door::after {
+  content: '';
+  position: absolute;
+  inset: var(--top) 0 0 auto;
+  width: 22px;
+  background: linear-gradient(90deg, #4a0006, #8f0310);
+  transform: rotateY(-90deg);
+  transform-origin: 100% 50%;
+}
+/* The light comes from above: the edge that looks up shines */
+.lid-plate {
+  clip-path: var(--cover);
+  background: #dd3444;
+}
+.lid-plate::before {
+  content: '';
+  clip-path: var(--cover);
+  background: linear-gradient(168deg, #c50616, var(--lacquer) 38%, #a0000d);
+  transform: translateY(2px);
+}
+/* A panel pressed into it */
+.lid-plate::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--top) + var(--step) + 56px) 72px 72px;
+  border-radius: 26px;
+  background: linear-gradient(168deg, #a9000e, #b30210);
+  box-shadow:
+    inset 0 4px 0 var(--lacquer-edge),
+    inset 4px 0 0 #85000b,
+    0 2px 0 #d6283a;
+}
+/* The ball on it, in the same lacquer: only the light draws it */
+.lid-ball {
+  position: absolute;
+  top: calc(50% + (var(--top) + var(--step) - 16px) / 2);
+  left: 50%;
+  width: min(34vh, 46vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(#85000b, #85000b) center / 100% 7px no-repeat;
+  box-shadow:
+    inset 0 0 0 7px #85000b,
+    inset 0 9px 0 #cf2536,
+    0 2px 0 #d6283a;
+}
+.lid-ball::after {
+  content: '';
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  background: #b0020f;
+  box-shadow:
+    0 0 0 7px #85000b,
+    0 9px 0 #d6283a,
+    inset 0 2px 0 #d6283a;
+}
+.lid-shade {
+  clip-path: var(--cover);
+  background: #120002;
+  animation: lid-shade 1.1s 0.38s cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+
+@keyframes lid-open {
+  to {
+    transform: rotateY(-86deg);
+  }
+}
+@keyframes lid-shade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.72;
+  }
+}
+@keyframes lid-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .lid-scene {
+    --step: 0px;
+    --brand: 40px;
+    --top: 116px;
+  }
+  .lid-dark {
+    --brand: 40px;
+  }
+  .lid-lens {
+    top: 9px;
+    left: 12px;
+    width: 40px;
+    border-width: 3px;
+  }
+  .lid-door::after {
+    width: 12px;
+  }
+  .lid-plate::after {
+    inset: calc(var(--top) + 28px) 26px 34px;
+    border-radius: 18px;
+  }
+}

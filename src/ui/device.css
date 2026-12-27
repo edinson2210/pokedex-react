@@ -1,0 +1,338 @@
+/* How much of each side of the window is body of the Pokedex */
+:root {
+  --rail-left: 40px;
+  --rail-right: 24px;
+  --rail-bottom: 26px;
+  --hinge: 18px;
+  --corner-in: 20px;
+  /* The wall between the lacquer and the sunken screen */
+  --wall: 4px;
+  --wall-lit: #d42a3b;
+}
+
+.device {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  view-transition-name: device;
+}
+
+/* The left side hangs lower and climbs through a diagonal, like the lid of the original */
+.device-shell {
+  --step: 34px;
+  --brand: 372px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 70px;
+  padding: 0 24px;
+}
+.device-shell::before,
+.device-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(var(--step) * -1);
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--step)),
+    var(--brand) calc(100% - var(--step)),
+    calc(var(--brand) - 40px) 100%,
+    0 100%
+  );
+  background: var(--lacquer);
+}
+.device-shell::before {
+  /* Only over the screen: at its sides there is no edge, the lacquer goes on */
+  right: calc(var(--rail-right) - var(--wall));
+  left: calc(var(--rail-left) - var(--wall));
+  --brand: calc(372px - var(--rail-left) + var(--wall));
+  background: var(--lacquer-edge);
+  transform: translateY(var(--wall));
+}
+
+.device-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(var(--brand) - 24px);
+  flex: none;
+  transform: translateY(15px);
+}
+.device-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.device-note {
+  margin-top: 6px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.device-lens {
+  width: 66px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  border: 5px solid #e9eef2;
+  background:
+    radial-gradient(circle at 34% 28%, #fff 0 7%, transparent 9%),
+    radial-gradient(circle at 40% 34%, #b8ecff, var(--holo) 34%, #1674c9 68%, #0b3f86);
+  box-shadow:
+    0 0 0 2px var(--lacquer-edge),
+    0 0 22px rgb(60 200 255 / 0.55);
+}
+.device-lamps {
+  display: flex;
+  gap: 9px;
+  align-self: flex-start;
+  margin: 6px 0 0 4px;
+}
+.device-lamps i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  color: #ff6a5e;
+  background: currentColor;
+  box-shadow:
+    0 0 0 2px var(--lacquer-edge),
+    0 0 10px currentColor;
+}
+.device-lamps i:nth-child(2) {
+  color: #ffd54a;
+}
+.device-lamps i:nth-child(3) {
+  color: #58e58a;
+}
+
+.device-controls {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.device-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  margin: 0 var(--rail-right) 0 var(--rail-left);
+  padding: 4px 16px 0 calc(396px - var(--rail-left));
+  background: var(--room);
+}
+
+/* The screen is sunk in the lacquer: its upper corners hang from the header and move with it */
+.device-corners {
+  position: absolute;
+  inset: 70px calc(var(--rail-right) - var(--wall)) auto calc(var(--rail-left) - var(--wall));
+  z-index: 1;
+  pointer-events: none;
+}
+.device-corners::before,
+.device-corners::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--corner-in);
+  aspect-ratio: 1;
+  border: var(--wall) solid;
+  border-color: var(--lacquer-edge) var(--wall-lit) transparent transparent;
+  border-width: var(--wall) var(--wall) 0 0;
+  border-radius: 0 var(--corner-in) 0 0;
+  box-shadow: 0 0 0 var(--corner-in) var(--lacquer);
+  clip-path: inset(0);
+}
+.device-corners::before {
+  top: 34px;
+  right: auto;
+  left: 0;
+  border-right-color: var(--lacquer-edge);
+  scale: -1 1;
+}
+
+/* The rest of the body, around the screen. Its own layer, so that scrolling never repaints it. */
+.device-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+  view-transition-name: device-frame;
+}
+.device-frame::before {
+  content: '';
+  position: absolute;
+  inset: -60px calc(var(--rail-right) - var(--wall)) calc(var(--rail-bottom) - var(--wall))
+    calc(var(--rail-left) - var(--wall));
+  border: var(--wall) solid;
+  /* The light comes from above and the left: those walls are in the shade, and the others shine */
+  border-color: transparent var(--wall-lit) var(--wall-lit) var(--lacquer-edge);
+  border-radius: 0 0 var(--corner-in) var(--corner-in);
+  box-shadow: 0 0 0 80px var(--lacquer);
+}
+/* The barrel of the hinge: three knuckles */
+.device-hinge {
+  position: absolute;
+  inset: 104px auto 0 0;
+  width: var(--hinge);
+  background:
+    linear-gradient(#3c0005, #3c0005) 0 0 / 100% 3px no-repeat,
+    linear-gradient(#3c0005, #3c0005) 0 33.3% / 100% 3px no-repeat,
+    linear-gradient(#3c0005, #3c0005) 0 66.6% / 100% 3px no-repeat,
+    linear-gradient(90deg, #8a000c, #dc2c3d 32%, #b80010 58%, #6e0009);
+  box-shadow: 2px 0 0 #7d000b;
+}
+/* Slots where the voice comes out */
+.device-speaker {
+  position: absolute;
+  right: 64px;
+  bottom: 8px;
+  width: 92px;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, #3c0005 0 4px, transparent 4px 11px);
+  border-radius: 2px;
+}
+
+/* Choosing a Pokemon goes into the screen. The frame stays under the header, as in the page. */
+::view-transition-group(device-frame) {
+  z-index: 1;
+}
+::view-transition-group(device) {
+  z-index: 2;
+}
+::view-transition-old(device-frame):only-child {
+  animation: frame-away 0.32s var(--ease) both;
+}
+::view-transition-new(device-frame):only-child {
+  animation: frame-back 0.38s var(--ease) both;
+}
+@keyframes frame-back {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes frame-away {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* Places to go, in the strip under the lacquer or on top of the data */
+.strip {
+  flex: 1;
+  min-width: 0;
+}
+.strip > div {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.strip button {
+  position: relative;
+  min-height: 46px;
+  padding: 0 11px;
+  color: var(--data-dim);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.strip button::after {
+  content: '';
+  position: absolute;
+  inset: auto 11px 5px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--holo);
+  box-shadow: 0 0 12px var(--holo);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.strip button[aria-current],
+.strip button:hover,
+.strip button:active {
+  color: #fff;
+}
+.strip button[aria-current] {
+  font-weight: 600;
+}
+.strip button[aria-current]::after {
+  opacity: 1;
+}
+.strip button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --rail-left: 6px;
+    --rail-right: 6px;
+    --rail-bottom: 0px;
+    --hinge: 0px;
+    --corner-in: 14px;
+    --wall: 2px;
+  }
+  /* The screen goes on under the bars of the browser, which come and go */
+  .device-frame::before {
+    bottom: -60px;
+  }
+  .device-hinge,
+  .device-speaker {
+    display: none;
+  }
+  .device-corners {
+    top: 116px;
+  }
+  .device-corners::before {
+    top: 0;
+  }
+  .device-note {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+  .device {
+    top: -56px;
+  }
+  .device-shell {
+    --step: 0px;
+    display: block;
+    height: 116px;
+    padding: 0 12px;
+  }
+  .device-brand {
+    width: auto;
+    height: 58px;
+    gap: 10px;
+    transform: none;
+  }
+  .device-title {
+    font-size: 24px;
+  }
+  .device-lens {
+    width: 40px;
+    border-width: 3px;
+  }
+  .device-lamps {
+    align-self: center;
+    margin: 0 4px 0 auto;
+  }
+  .device-strip {
+    min-height: 50px;
+    padding: 3px 0 0;
+  }
+}

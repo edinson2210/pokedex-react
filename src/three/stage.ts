@@ -1,0 +1,364 @@
+import { Color, MathUtils, NeutralToneMapping, PMREMGenerator, Vector3, WebGLRenderer } from 'three'
+import type { Scene, WebGLRenderTarget } from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { TYPE_THEME } from '../lib/pokemonTypes'
+import { Cache } from './cache'
+import { disposeFigure, figureKey, projectorScale, setTransparent } from './figure'
+import type { Figure } from './figure'
+import { createModelLoader } from './models'
+import { loadPicture } from './picture'
+import { Pipeline } from './pipeline'
+import { PROJECTOR_BLOOM, PROJECTOR_LIFT, createProjector } from './projector'
+import { PixelBudget, TOP_RATIO, pickQuality } from './quality'
+import { Rig, mixShots } from './rig'
+import type { Shot } from './rig'
+import { Sequence } from './sequence'
+import type { Stage, Subject, World } from './types'
+import { disposeTree, pixels, time } from './worlds/kit'
+import { loadWorld, worldFor } from './worlds'
+
+/** There is no WebGL here. The page has to show the subject some other way. */
+export class StageUnavailable extends Error {
+  override readonly name = 'StageUnavailable'
+}
+
+const MODELS_KEPT = 4
+const WORLDS_KEPT = 2
+const { lerp } = MathUtils
+const ease = (t: number) => t * t * (3 - 2 * t)
+
+interface Shown {
+  key: string
+  figure: Figure
+  color: Color
+}
+interface Place {
+  key: string
+  world: World
+}
+
+/**
+ * The 3D stage, on a canvas that the page has already sized with CSS (its attributes are managed
+ * here). `frame` takes fractions of the canvas from its centre: x to the right, y down.
+ * @throws {StageUnavailable} without WebGL 2
+ */
+export function createStage(canvas: HTMLCanvasElement): Stage {
+  const renderer = createRenderer(canvas)
+  const quality = pickQuality({
+    side: Math.min(screen.width, screen.height),
+    cores: navigator.hardwareConcurrency || 8,
+    memory: 'deviceMemory' in navigator ? Number(navigator.deviceMemory) : undefined,
+    gpu: gpuName(renderer),
+  })
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const budget = new PixelBudget()
+  const pipeline = new Pipeline(renderer, quality)
+  const rig = new Rig(canvas)
+  const projector = createProjector(quality)
+  const models = createModelLoader()
+  let environment = createEnvironment(renderer)
+  projector.scene.environment = environment.texture
+
+  const figures = new Cache<Figure>(MODELS_KEPT, disposeFigure)
+  const worlds = new Cache<World>(WORLDS_KEPT, (world) => world.dispose())
+  /** Being compiled: must not be disposed even if nobody wants them any more */
+  const preparing = new Map<string, number>()
+
+  const sequence = new Sequence<Subject, Shown, Place>({
+    same: (a, b) => figureKey(a) === figureKey(b),
+    async figure(subject) {
+      const key = figureKey(subject)
+      const figure = await figures.get(key, () => loadFigure(subject))
+      return { key, figure, color: glow(subject) }
+    },
+    async world(subject) {
+      const key = worldFor(subject.types[0] ?? 'normal')
+      const world = await worlds.get(key, async () => (await loadWorld(key))(quality))
+      world.scene.environment = environment.texture
+      return { key, world }
+    },
+    prepare,
+  })
+
+  async function loadFigure(subject: Subject): Promise<Figure> {
+    if (!subject.model) return loadPicture(subject)
+    try {
+      return await models.load(subject, subject.model)
+    } catch (error) {
+      console.warn(`The model of ${subject.id} failed, showing its picture`, error)
+      return loadPicture(subject)
+    }
+  }
+
+  async function prepare(shown: Shown, place: Place | null): Promise<void> {
+    const keys = [shown.key, place?.key ?? '']
+    for (const key of keys) preparing.set(key, (preparing.get(key) ?? 0) + 1)
+    try {
+      const { figure } = shown
+      const { camera } = rig
+      const scenes = place ? [projector.scene, place.world.scene] : [projector.scene]
+      const jobs: Promise<void>[] = []
+      for (const scene of scenes) {
+        for (const hologram of scene === projector.scene ? [true, false] : [false]) {
+          setTransparent(figure, hologram)
+          scene.add(figure.root)
+          jobs.push(pipeline.compile(scene, camera))
+        }
+      }
+      figure.root.removeFromParent()
+      await Promise.all(jobs)
+      if (disposed) return
+      for (const scene of scenes) {
+        scene.add(figure.root)
+        pipeline.warm(scene, camera)
+      }
+      figure.root.removeFromParent()
+    } finally {
+      for (const key of keys) preparing.set(key, (preparing.get(key) ?? 1) - 1)
+    }
+  }
+
+  let disposed = false
+  let paused = false
+  let last = 0
+  let resting = 0
+  let width = 0
+  let height = 0
+  let resized = true
+  const sizes = new ResizeObserver(() => (resized = true))
+  sizes.observe(canvas)
+
+  // Clearing the canvas and drawing have to happen in the same frame, or it blinks
+  function applySize(): void {
+    if (!resized) return
+    resized = false
+    width = Math.max(1, canvas.clientWidth)
+    height = Math.max(1, canvas.clientHeight)
+    const ratio = Math.min(devicePixelRatio, TOP_RATIO[quality]) * budget.scale
+    pixels.value = ratio
+    renderer.setPixelRatio(ratio)
+    renderer.setSize(width, height, false)
+    pipeline.setSize(canvas.width, canvas.height)
+  }
+
+  let onScreen: Shown | null = null
+  const feet = new Vector3()
+
+  function loop(now: number): void {
+    const real = last ? (now - last) / 1000 : 0
+    last = now
+    // A slow frame makes everything slower instead of jumping
+    const delta = Math.min(real, 0.05)
+    const calm = motion.matches
+    applySize()
+    if (!calm) time.value += delta
+    sequence.tick(delta, calm)
+
+    // From here on, only what the sequence says is on screen counts
+    const shown = sequence.figure
+    const world = sequence.world?.world ?? null
+    const { track } = sequence
+    const open = world ? ease(track.open) : 0
+    if (shown !== onScreen) {
+      onScreen?.figure.root.removeFromParent()
+      onScreen = shown
+      if (!shown) {
+        rig.reset()
+        trim()
+      }
+    }
+
+    const base = lerp(PROJECTOR_LIFT, world?.lift ?? 0, open)
+    rig.update(shotFor(shown?.figure ?? null, world, open), width, height, delta, calm)
+    if (shown) pose(shown.figure, base, world, open, delta, calm)
+
+    const scanning = shown !== null && track.colour > 0 && track.colour < 1
+    projector.update(
+      calm ? 0 : delta,
+      shown ? track.presence : 0,
+      scanning ? shown.figure.hologram.uSweep.value : null,
+    )
+    if (world && open > 0 && !calm) world.tick?.(time.value, delta)
+
+    const { camera } = rig
+    const bloom = lerp(PROJECTOR_BLOOM, world?.bloom ?? 0, open)
+    if (shown && world && open > 0 && open < 1) {
+      feet.set(0, base, 0)
+      pipeline.drawOpening(
+        {
+          projector: projector.scene,
+          world: world.scene,
+          enter: (scene) => enter(scene, shown.figure),
+          open,
+          color: shown.color,
+          feet,
+        },
+        camera,
+        bloom + Math.sin(open * Math.PI) * 0.15,
+      )
+    } else {
+      const scene = world && open === 1 ? world.scene : projector.scene
+      if (shown) enter(scene, shown.figure)
+      pipeline.draw(scene, camera, bloom)
+    }
+
+    if (sequence.still) {
+      resting += real
+      if (resting > 2) pipeline.rest()
+      // Openings draw twice and loads block: only steady frames say how fast this device is
+      if (resting > 0.5 && budget.sample(real)) resized = true
+    } else resting = 0
+  }
+
+  function pose(
+    figure: Figure,
+    base: number,
+    world: World | null,
+    open: number,
+    delta: number,
+    calm: boolean,
+  ): void {
+    const { root, hologram, height: tall, turn, mixer } = figure
+    const { track } = sequence
+    const t = time.value
+    const scale = lerp(projectorScale(figure), 1, open)
+    root.position.y = base + (calm ? 0 : Math.sin(t * 1.3) * lerp(0.05, world?.float ?? 0, open))
+    root.rotation.y = turn === null ? rig.azimuth : turn
+    if (turn !== null && !calm) root.rotation.y += Math.sin(t * 0.35) * 0.3 * (1 - open)
+    root.scale.setScalar(scale)
+    if (!calm) {
+      if (mixer) mixer.update(delta)
+      else {
+        const breath = Math.sin(t * 2)
+        root.scale.multiply(
+          breathing.set(1 + breath * 0.004, 1 + breath * 0.012, 1 + breath * 0.004),
+        )
+      }
+    }
+    const hologramOn = track.colour < 1
+    hologram.uOn.value = hologramOn ? 1 : 0
+    hologram.uShow.value = track.presence
+    // Starts and ends just out of the subject, whatever its height
+    const reach = tall * scale + 0.3
+    hologram.uSweep.value = root.position.y - 0.12 + ease(track.colour) * reach
+    setTransparent(figure, hologramOn)
+  }
+
+  function trim(): void {
+    const busy = new Set([...preparing].filter(([, n]) => n > 0).map(([key]) => key))
+    figures.trim(busy)
+    worlds.trim(busy)
+  }
+
+  const restore = () => {
+    environment = createEnvironment(renderer)
+    projector.scene.environment = environment.texture
+    const world = sequence.world?.world
+    if (world) world.scene.environment = environment.texture
+  }
+  canvas.addEventListener('webglcontextrestored', restore)
+  renderer.setAnimationLoop(loop)
+
+  return {
+    show: (subject, options) =>
+      disposed ? Promise.resolve() : sequence.show(subject, options?.stopAt, options?.lead),
+    go: (phase) => sequence.go(phase),
+    scroll: (progress) => {
+      rig.scroll = progress
+    },
+    frame: (offset) => rig.frame(offset),
+    pause(value) {
+      if (disposed || value === paused) return
+      paused = value
+      last = 0
+      renderer.setAnimationLoop(value ? null : loop)
+    },
+    onPhase: (listener) => sequence.onPhase(listener),
+    dispose() {
+      if (disposed) return
+      disposed = true
+      renderer.setAnimationLoop(null)
+      sizes.disconnect()
+      canvas.removeEventListener('webglcontextrestored', restore)
+      sequence.dispose()
+      onScreen?.figure.root.removeFromParent()
+      figures.clear()
+      worlds.clear()
+      rig.dispose()
+      projector.dispose()
+      models.dispose()
+      pipeline.dispose()
+      environment.dispose()
+      // The canvas may get another stage, with the same context: leave it as new
+      renderer.resetState()
+      renderer.dispose()
+    },
+  }
+}
+
+const breathing = new Vector3()
+
+function enter(scene: Scene, { root }: Figure): void {
+  if (root.parent !== scene) scene.add(root)
+}
+
+function shotFor(figure: Figure | null, world: World | null, open: number): Shot {
+  // It has to fit the projector (radius 1.8), not only the subject
+  const projected: Shot = {
+    y: 0.95,
+    distance: 8.25,
+    elevation: 0.103,
+    azimuth: 0.061,
+    wide: 3.5,
+    high: 0,
+  }
+  if (!figure || !world || open === 0) return projected
+  return mixShots(
+    projected,
+    {
+      y: Math.max(0.9, world.lift + figure.height / 2),
+      distance: 6.4,
+      elevation: 0.055,
+      azimuth: 0.078,
+      wide: figure.wide,
+      high: figure.height,
+    },
+    open,
+  )
+}
+
+/** The colour of its type, saturated: it is light, not paint */
+function glow({ types }: Subject): Color {
+  const color = new Color(TYPE_THEME[types[0] ?? 'normal'].color)
+  const hsl = { h: 0, s: 0, l: 0 }
+  color.getHSL(hsl)
+  return color.setHSL(hsl.h, Math.min(1, hsl.s * 1.5), Math.min(0.58, hsl.l))
+}
+
+function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
+  let renderer: WebGLRenderer
+  try {
+    renderer = new WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  } catch (cause) {
+    throw new StageUnavailable('WebGL 2 is not available', { cause })
+  }
+  renderer.toneMapping = NeutralToneMapping
+  renderer.shadowMap.enabled = true
+  return renderer
+}
+
+function gpuName(renderer: WebGLRenderer): string {
+  const gl = renderer.getContext()
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
+}
+
+/** Neutral studio reflections */
+function createEnvironment(renderer: WebGLRenderer): WebGLRenderTarget {
+  const generator = new PMREMGenerator(renderer)
+  const room = new RoomEnvironment()
+  const target = generator.fromScene(room, 0.04)
+  disposeTree(room)
+  generator.dispose()
+  return target
+}

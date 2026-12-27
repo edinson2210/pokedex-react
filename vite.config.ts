@@ -15,9 +15,9 @@ export default defineConfig({
         lang: 'es',
         name: 'Pokédex',
         short_name: 'Pokédex',
-        description: 'Pokédex personal con datos de la PokéAPI',
-        theme_color: '#0b1020',
-        background_color: '#0b1020',
+        description: 'Los 1025 Pokémon en 3D, cada uno en su mundo',
+        theme_color: '#b80010',
+        background_color: '#05080f',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -32,27 +32,56 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Los sprites/artwork de PokeAPI se sirven desde GitHub raw y son
-        // inmutables por id — cachearlos en runtime evita re-descargarlos
-        // cada vez que se revisita un Pokémon ya visto, incluso sin red.
+        // Solo el programa se guarda al instalar. Los datos, los modelos y las imagenes se guardan a
+        // medida que se ven: todo junto pesa mas de 40 MB.
+        globPatterns: ['**/*.{js,css,html,svg}'],
+        // three copia su propio decodificador en assets; el que se usa es el de /draco
+        globIgnores: ['draco/**', 'assets/draco*', 'models/**', 'data/**'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/.*/,
-            handler: 'CacheFirst',
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/data/'),
+            handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'pokemon-sprites',
-              expiration: { maxEntries: 2000, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheName: 'dex-data',
+              expiration: { maxEntries: 1100, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
             },
           },
           {
-            urlPattern: /^https:\/\/pokeapi\.co\/api\/v2\/.*/,
-            handler: 'NetworkFirst',
+            urlPattern: ({ url, sameOrigin }) =>
+              (sameOrigin && /^\/(models|draco)\//.test(url.pathname)) ||
+              url.href.startsWith('https://cdn.jsdelivr.net/gh/Pokemon-3D-api/'),
+            handler: 'CacheFirst',
             options: {
-              cacheName: 'pokeapi-data',
-              expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheName: 'dex-models',
+              expiration: {
+                maxEntries: 150,
+                maxAgeSeconds: 60 * 60 * 24 * 60,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: { statuses: [200] },
             },
+          },
+          {
+            // Solo respuestas con CORS: el holograma lee la misma imagen como textura, y una guardada
+            // sin CORS haria fallar ese pedido.
+            urlPattern: /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'dex-pictures',
+              expiration: {
+                maxEntries: 1500,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'dex-fonts', cacheableResponse: { statuses: [0, 200] } },
           },
         ],
       },

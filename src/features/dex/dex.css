@@ -1,0 +1,634 @@
+/* Controls in the lacquer */
+.dex-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 440px;
+  min-width: 0;
+  height: 46px;
+  border-radius: 6px;
+  background: var(--well);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.5);
+}
+.dex-search > .icon {
+  position: absolute;
+  left: 13px;
+  pointer-events: none;
+}
+.dex-search input {
+  width: 100%;
+  height: 100%;
+  padding: 0 48px 0 45px;
+  border-radius: inherit;
+  background: none;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 500;
+}
+.dex-search input::placeholder {
+  color: var(--data-dim);
+  opacity: 1;
+}
+.dex-search input::-webkit-search-cancel-button {
+  display: none;
+}
+/* On the lacquer the blue ring would not stand out */
+.device-shell :focus-visible {
+  outline-color: #fff;
+}
+.dex-search input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.dex-search button,
+.dex-search kbd {
+  position: absolute;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: var(--data-dim);
+  font: inherit;
+  font-weight: 600;
+}
+.dex-search kbd {
+  pointer-events: none;
+}
+.dex-search input:focus ~ kbd {
+  display: none;
+}
+@media (pointer: coarse) {
+  .dex-search kbd {
+    display: none;
+  }
+}
+.dex-toggle {
+  min-height: 46px;
+}
+.dex-count {
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--holo);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 24px;
+}
+
+/* What is filtering, in the strip under the lacquer */
+.dex-active {
+  flex: 1;
+  min-width: 0;
+}
+.dex-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 11px;
+}
+.dex-active strong {
+  margin-right: 6px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dex-active .control {
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+}
+.dex-active .icon {
+  width: 17px;
+  height: 17px;
+}
+.dex-clear {
+  position: sticky;
+  right: -11px;
+  min-height: 46px;
+  padding: 0 11px 0 8px;
+  background: var(--room);
+  box-shadow: -10px 0 10px var(--room);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dex-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.dex-sort label {
+  margin-right: 4px;
+  color: var(--data-dim);
+  font-size: 16px;
+}
+.dex-sort select {
+  min-height: 44px;
+}
+.dex-sort button {
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+}
+
+/* Filters */
+.dex-filters {
+  display: grid;
+  gap: 22px;
+}
+.dex-filters legend {
+  margin-bottom: 9px;
+  color: var(--data-dim);
+  font-size: 16px;
+}
+.dex-filters fieldset > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.dex-filters .dex-filter-types > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+}
+.dex-type {
+  justify-content: flex-start;
+  padding: 0 7px 0 8px;
+}
+.dex-type::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--light);
+}
+.dex-type[aria-pressed='true'],
+.dex-type[aria-pressed='true']:hover {
+  background: var(--light);
+}
+.dex-type[aria-pressed='true']::before {
+  background: var(--ink);
+}
+.dex-panel {
+  position: sticky;
+  top: 122px;
+  z-index: 15;
+  margin: 0 var(--rail-right) 0 var(--rail-left);
+  padding: 18px 24px 22px;
+  background: #081220;
+  border-bottom: 1px solid rgb(60 200 255 / 0.35);
+}
+.dex-panel .dex-filters {
+  grid-template-columns: 2.3fr 1.2fr 0.75fr;
+  gap: 36px;
+  max-width: 1712px;
+  margin: 0 auto;
+}
+.dex-panel .dex-sort {
+  display: none;
+}
+
+.dex-sheet {
+  width: 100%;
+  max-width: none;
+  max-height: min(88dvh, 760px);
+  margin: auto 0 0;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: #081220;
+  color: var(--data);
+  transition: transform 0.24s var(--ease);
+  @starting-style {
+    transform: translateY(100%);
+  }
+}
+.dex-sheet::backdrop {
+  background: rgb(2 4 10 / 0.72);
+}
+.dex-sheet-body {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.dex-sheet-head,
+.dex-sheet-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+.dex-sheet-head {
+  justify-content: space-between;
+}
+.dex-sheet-head h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.dex-sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 18px;
+}
+.dex-sheet .control {
+  min-height: 44px;
+}
+.dex-sheet-foot {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: var(--well);
+}
+.dex-sheet-foot .control {
+  min-height: 48px;
+}
+.dex-sheet-foot .control:disabled {
+  opacity: 0.45;
+}
+.dex-sheet-foot .main {
+  flex: 1;
+}
+
+/* The list */
+.dex-main {
+  max-width: 1760px;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 0 calc(var(--rail-right) + 16px) var(--rail-bottom) calc(var(--rail-left) + 16px);
+}
+.dex-main:focus {
+  outline: none;
+}
+/* What to do the first time, and how to see the ones that are missing */
+.dex-aside {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 46px;
+  padding: 0 14px;
+  color: var(--data);
+  font-size: 17px;
+}
+/* The headings bring their own air */
+.dex-aside[data-headed] {
+  margin-bottom: -42px;
+}
+.dex-aside button {
+  flex: none;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--data-dim);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgb(156 195 212 / 0.5);
+  text-underline-offset: 5px;
+  transition: color 0.15s;
+}
+.dex-aside button:hover {
+  color: #fff;
+}
+.dex-frame {
+  position: relative;
+  overflow-anchor: none;
+}
+.dex-heading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 0 14px 22px;
+  color: #fff;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.dex-heading span {
+  color: var(--data-dim);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.dex-cell {
+  position: absolute;
+  contain: layout style;
+}
+.dex-cell:focus {
+  outline: none;
+}
+.dex-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  margin: 0 auto;
+  border-radius: 10px;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+}
+.dex-stand {
+  position: relative;
+  display: block;
+  width: var(--image);
+  height: calc(var(--image) + 16px);
+}
+.dex-stand > span {
+  position: absolute;
+  display: block;
+}
+/* Ellipse of light on the floor: the first type fills it, the second one draws the rim */
+.dex-disc {
+  inset: auto 3% 0;
+  height: 27%;
+  opacity: 0.86;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light, var(--holo)) 78%, transparent) 0,
+    color-mix(in srgb, var(--light, var(--holo)) 30%, transparent) 62%,
+    transparent 64% 72%,
+    var(--rim, var(--holo)) 74% 77%,
+    transparent 79%
+  );
+  transition: opacity 0.18s var(--ease);
+}
+.dex-disc[data-rare]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, transparent 86%, var(--rim) 88% 90%, transparent 92%);
+}
+.dex-beam {
+  inset: 12% 0 13%;
+  opacity: 0.24;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+  background: linear-gradient(0deg, var(--light), transparent);
+  transition: opacity 0.18s var(--ease);
+}
+.dex-image {
+  position: absolute;
+  inset: 0 0 auto;
+  width: var(--image);
+  height: var(--image);
+  object-fit: contain;
+  opacity: 0;
+  transition:
+    opacity 0.18s linear,
+    transform 0.18s var(--ease);
+}
+.dex-image[data-shown] {
+  opacity: 1;
+}
+[data-look='unknown'] .dex-image {
+  opacity: 0;
+}
+.dex-window {
+  inset: 0 0 auto;
+  height: var(--image);
+}
+.dex-shape {
+  inset: 0 0 auto;
+  height: var(--image);
+  background: var(--shape);
+  mask: center / contain no-repeat;
+  transition: transform 0.18s var(--ease);
+}
+[data-look='unknown'] .dex-disc {
+  opacity: 0.5;
+}
+[data-look='unknown'] .dex-beam {
+  opacity: 0.16;
+}
+
+/* Registered: a line goes up from the projector and leaves its colours behind. Two opposite moves,
+   the window and its picture, uncover it without repainting. */
+.dex-cell {
+  --fill: cubic-bezier(0.45, 0, 0.3, 1);
+}
+.dex-window[data-filling] {
+  overflow: hidden;
+  animation: dex-fill 0.9s var(--fill) both;
+}
+.dex-window[data-filling] .dex-image {
+  transition: none;
+  animation: dex-fill-back 0.9s var(--fill) both;
+}
+.dex-scan {
+  inset: 0 4% auto;
+  height: var(--image);
+  border-top: 2px solid #c9f1ff;
+  animation:
+    dex-fill 0.9s var(--fill) both,
+    dex-scan 0.9s linear both;
+}
+[data-filling] :is(.dex-disc, .dex-beam, .dex-name, .dex-types) {
+  animation: dex-arrive 0.5s 0.45s both;
+}
+@keyframes dex-fill {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dex-fill-back {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes dex-scan {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+}
+/* Something is about to be projected: a body of light with scan lines */
+.dex-ghost {
+  inset: 24% 26% 14%;
+  background:
+    repeating-linear-gradient(0deg, var(--room) 0 1px, transparent 1px 5px),
+    radial-gradient(closest-side, rgb(60 200 255 / 0.62), rgb(60 200 255 / 0.3)) top / 58% 48%
+      no-repeat,
+    radial-gradient(closest-side, rgb(60 200 255 / 0.55), rgb(60 200 255 / 0.24)) bottom / 100% 66%
+      no-repeat;
+  border-radius: 46% 46% 40% 40%;
+  mask-image:
+    radial-gradient(closest-side, #000 96%, transparent),
+    radial-gradient(closest-side, #000 96%, transparent);
+  mask-size:
+    58% 48%,
+    100% 66%;
+  mask-position: top, bottom;
+  mask-repeat: no-repeat;
+  opacity: 0.55;
+}
+.dex-lost {
+  inset: auto 0 34%;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dex-number {
+  margin-top: 6px;
+  color: var(--data-dim);
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.dex-number b {
+  margin-left: 9px;
+  color: #fff;
+  font-weight: 700;
+}
+/* Registered, when the colours do not tell it */
+.dex-mark {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #d9f5ff 0 14%, var(--holo) 40%, #1674c9);
+}
+/* Where its name will be written */
+.dex-blank {
+  width: calc(var(--letters) * 11px);
+  height: 2px;
+  margin: 13px 0;
+  border-radius: 1px;
+  background: rgb(60 200 255 / 0.32);
+}
+.dex-name {
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.dex-types {
+  display: flex;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.dex-link:active :is(.dex-image, .dex-shape) {
+  transform: scale(0.96);
+}
+.dex-link:focus-visible {
+  outline-offset: 4px;
+}
+.dex-link:focus-visible .dex-disc {
+  opacity: 1;
+}
+.dex-link:focus-visible .dex-beam {
+  opacity: 0.4;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dex-link:hover .dex-disc {
+    opacity: 1;
+  }
+  .dex-link:hover .dex-beam {
+    opacity: 0.4;
+  }
+  .dex-link:hover :is(.dex-image, .dex-shape) {
+    transform: translateY(-9px);
+  }
+  .dex-link:active :is(.dex-image, .dex-shape) {
+    transform: translateY(-3px) scale(0.97);
+  }
+}
+
+.dex-loading {
+  --image: 200px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(224px, 1fr));
+  gap: 60px 0;
+  justify-items: center;
+  padding-top: 128px;
+  animation: dex-arrive 0.4s 0.15s both;
+}
+@keyframes dex-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .dex-search {
+    max-width: none;
+  }
+  .dex-main {
+    padding: 0 12px;
+  }
+  .dex-aside {
+    gap: 16px;
+    padding: 0 8px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .dex-aside[data-headed] {
+    margin-bottom: -58px;
+  }
+  .dex-heading {
+    gap: 12px;
+    padding: 0 8px 14px;
+    font-size: 44px;
+  }
+  .dex-heading span {
+    font-size: 16px;
+  }
+  .dex-name {
+    font-size: 20px;
+  }
+  .dex-loading {
+    --image: 164px;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    padding-top: 92px;
+  }
+}
+/* Where the headings are lower: see gridMetrics in window.ts */
+@media (max-width: 639px) {
+  .dex-aside[data-headed] {
+    margin-bottom: -28px;
+  }
+}
+/* The regions need the room more than the label, which the list of orders explains */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .device-strip .dex-sort label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 379px) {
+  .dex-aside {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .dex-number b {
+    margin-left: 5px;
+  }
+  .dex-number:has(b) {
+    font-size: 14px;
+  }
+  .dex-types {
+    gap: 7px;
+    font-size: 14px;
+  }
+}
