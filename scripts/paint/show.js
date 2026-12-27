@@ -43,7 +43,7 @@ const [x, y, z, size, way] = q.get('face').split(',')
 draw(
   4,
   new T.Vector3(+x, +y, +z),
-  way === 'top' ? new T.Vector3(0.15, 1, -0.75) : new T.Vector3(0.22, 0.1, 1),
+  way === 'top' ? new T.Vector3(0.15, 1, z < 0 ? -0.75 : 0.75) : new T.Vector3(0.22, 0.1, 1),
   size * 2.4,
 )
 window.done = true

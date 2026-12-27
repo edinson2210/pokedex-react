@@ -63,6 +63,37 @@ export const line = (x, y, points, wide, soft = 0.0015) => {
   return 1 - step(wide - soft, wide + soft, near)
 }
 
+/**
+ * Paints an eye over a colour, seen flat at x, y. Sizes are half widths and half heights.
+ * at: its middle. white, iris, pupil: [size x, size y, colour, shift x, shift y], any may be missing.
+ * light: [shift x, shift y, size]. lid: what stays closed, as a function of x and y from its middle.
+ */
+export function eye(color, x, y, { at, white, iris, pupil, light, lid, edge }) {
+  const [u, v] = [x - at[0], y - at[1]]
+  if (lid?.(u, v)) return color
+  let painted = color
+  if (edge)
+    painted = mix(
+      painted,
+      edge[1],
+      oval(u, v, 0, 0, white[0] + edge[0], white[1] + edge[0], edge[0] / 3),
+    )
+  const inside = white ? oval(u, v, 0, 0, white[0], white[1], white[1] / 12) : 1
+  if (white) painted = mix(painted, white[2] ?? '#ffffff', inside)
+  for (const layer of [iris, pupil]) {
+    if (!layer) continue
+    const [w, h, paint, dx = 0, dy = 0] = layer
+    painted = mix(painted, paint, oval(u, v, dx, dy, w, h, h / 10) * inside)
+  }
+  if (light)
+    painted = mix(
+      painted,
+      '#ffffff',
+      oval(u, v, light[0], light[1], light[2], light[2] * 1.25, light[2] / 5) * inside,
+    )
+  return painted
+}
+
 /** Bends what sticks out beyond `from` along x in an arc of this radius, down and a little back */
 export function droop(p, n, { from, level, radius, back = 0 }) {
   const far = Math.abs(p.x) - from

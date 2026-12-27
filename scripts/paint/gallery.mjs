@@ -33,5 +33,5 @@ export default async (page) => {
   })
     .composite(cells)
     .jpeg({ quality: 90 })
-    .toFile('.playwright-mcp/paint/gallery.jpg')
+    .toFile(`.playwright-mcp/paint/${process.env.OUT ?? 'gallery'}.jpg`)
 }
