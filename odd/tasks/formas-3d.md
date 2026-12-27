@@ -18,7 +18,7 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 - [x] T1 (S2, S4) Look at every existing form model, fix, pose and compress: `scripts/models/`, `public/models/forms/`, `public/data/form-models.json`. Worker.
 - [x] T2 (S3, S4) Pilot: paint the colourless models of Gengar, Snorlax and Eevee gigamax. `scripts/paint/`. By the parent.
 - [ ] T3 (S2) The app shows them. After the game (`quien-es.md`), which touches the same files.
-- [ ] T4 (S3) The rest of the missing ones, if the owner likes the pilot.
+- [x] T4 (S3) The rest of the missing ones, if the owner likes the pilot.
 
 ## Log
 
@@ -34,3 +34,4 @@ Megas, gigamax, regional and other forms in 3D, and the species that have no mod
 - **L10** T4: the first 24 of the 69 species painted (446 to 882) and checked on sheets. `whole` in a pose moves what hangs from a bone; `mirror` copies a part to the other side. Less faithful: Runerigus (its shadow is left out, loose stones), Grapploct (standing).
 - **L11** (owner) "Está genial el juego. Esperemos las formas y sale todo junto. Ok?" The game is approved; it is published together with the forms in 3D.
 - **L12** T4: 24 more species painted (883 to 963), checked on sheets. 21 left (964 to 1025). A recipe may give `turn` for the app (Inteleon gigamax shows its back: value to come from T3).
+- **L13** T4: the last 21 species painted (964 to 1025) and checked on sheets: all 1025 species have a model now. Several files come taken apart for their attacks (Iron Bundle, Scovillain, Wugtrio, Rabsca, Pecharunt...): the recipes put them together.
