@@ -4,7 +4,6 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { audio } from '../../lib/audio'
 import { createSwitch } from '../../lib/switch'
 import { voice } from '../quiz/voice'
-import { canPlayCries } from './cries'
 
 /** Milliseconds between the cry and the words */
 const BREATH = 250
@@ -112,7 +111,14 @@ export function listenForPresses() {
     nothing.volume = 0
     mouth.speak(nothing)
   }
-  for (const kind of ['pointerup', 'keydown']) window.addEventListener(kind, press, true)
+  // Not every browser counts the same ones as a press
+  for (const kind of ['pointerup', 'touchend', 'click', 'keydown']) {
+    window.addEventListener(kind, press, true)
+  }
+  // It would go on speaking in the pocket
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hush()
+  })
 }
 
 interface Announced {
@@ -138,7 +144,7 @@ export function useAnnouncer({ form, species, words, arrived }: Announced) {
   })
   useEffect(() => {
     if (!on) return
-    if (canPlayCries()) voice.preload(form)
+    voice.preload(form)
     voice.preloadWords(form)
   }, [on, form])
 
@@ -151,7 +157,7 @@ export function useAnnouncer({ form, species, words, arrived }: Announced) {
     const announce = async () => {
       await voice.awake()
       if (mine !== order) return
-      if (canPlayCries()) await cry(form, species).catch(() => {})
+      await cry(form, species).catch(() => {})
       if (mine !== order) return
       pause = window.setTimeout(() => {
         if (mine === order) void tell(form, latest.current)

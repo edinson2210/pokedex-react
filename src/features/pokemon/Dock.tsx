@@ -4,7 +4,6 @@ import type { DexEntry } from '../../data/types'
 import { Icon } from '../../ui/Icon'
 import { voice } from '../quiz/voice'
 import { cry, hush } from './announcer'
-import { canPlayCries } from './cries'
 import type { Mode } from './useStage'
 
 interface DockProps {
@@ -74,9 +73,7 @@ function Turn({ to, direction }: { to: DexEntry; direction: 'left' | 'right' }) 
 }
 
 function Cry({ form, species }: { form: number; species: number }) {
-  const [able] = useState(canPlayCries)
   const [state, setState] = useState<'quiet' | 'playing' | 'failed'>('quiet')
-  if (!able) return null
 
   const play = async () => {
     hush()

@@ -23,6 +23,11 @@
     Cache-Control = "public, max-age=2592000"
 
 [[headers]]
+  for = "/cries/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
   for = "/draco/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"

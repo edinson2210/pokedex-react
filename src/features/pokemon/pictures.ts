@@ -4,7 +4,6 @@ import type { Subject } from '../../three/types'
 
 const ICONS = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
 const SPRITES = `${ICONS}/other`
-const CRIES = 'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest'
 
 /** Best first. The id can be of a species or of a form. */
 export const picturesOf = (id: number, shiny = false): [string, string] => {
@@ -15,7 +14,8 @@ export const picturesOf = (id: number, shiny = false): [string, string] => {
 /** The one of the games, 96 pixels wide and hardly a kilobyte */
 export const iconOf = (id: number) => `${ICONS}/${id}.png`
 
-export const cryOf = (id: number) => `${CRIES}/${id}.ogg`
+/** Ours, in a format that every phone can play: the ones of PokeAPI are not for iPhones before 18.4 */
+export const cryOf = (id: number) => `/cries/${id}.mp3`
 /** Made by scripts/voice, one for each species and each form */
 export const voiceOf = (id: number) => `/voices/${id}.mp3`
 

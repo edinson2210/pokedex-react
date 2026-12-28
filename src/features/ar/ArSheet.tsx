@@ -7,7 +7,6 @@ import type { ArFile } from '../../three/ar/arFile'
 import { isHuge, realScale, startScale } from '../../three/ar/arSize'
 import type { Subject } from '../../three/types'
 import { Icon } from '../../ui/Icon'
-import { canPlayCries } from '../pokemon/cries'
 import { picturesOf } from '../pokemon/pictures'
 import { stageHost } from '../pokemon/stageHost'
 import { voice } from '../quiz/voice'
@@ -161,10 +160,8 @@ function Camera(props: ArSheetProps) {
   useEffect(() => {
     let gone = false
     let mine: Ar | null = null
-    const sounds = canPlayCries()
-    if (sounds) voice.preload(subject.id)
+    voice.preload(subject.id)
     const cry = async () => {
-      if (!sounds) return
       // Some forms have no cry of their own: the games use the one of the species
       for (const id of new Set([subject.id, species])) {
         try {
@@ -224,7 +221,7 @@ function Camera(props: ArSheetProps) {
   const start = async () => {
     const mine = ar.current
     if (!mine || step !== 'ready') return
-    if (canPlayCries()) voice.wake()
+    voice.wake()
     setNote('')
     setStep('opening')
     try {

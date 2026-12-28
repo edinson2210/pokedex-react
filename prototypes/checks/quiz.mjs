@@ -435,16 +435,6 @@ const PARTS = {
     await page.choose((await page.round()).answer)
     await page.until(OPEN, 12)
     same(await page.evaluate('window.cries'), 0, 'With the sound off, cries heard')
-    await page.inject(`HTMLMediaElement.prototype.canPlayType = () => ''`)
-    await page.forget()
-    await page.open('/quien-es')
-    await page.until(READY)
-    const switches = await page.evaluate(
-      `document.querySelectorAll('[aria-label="Sonido"]').length`,
-    )
-    same(switches, 0, 'Without ogg, sound switches')
-    same(await page.evaluate(`document.querySelectorAll('.quiz-clue').length`), 1, 'Clues')
-    await page.inject()
   },
 
   /** Without movement it is told at once */

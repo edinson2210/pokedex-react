@@ -11,7 +11,6 @@ import { useDex } from '../dex/useDex'
 import { wayBack } from '../dex/place'
 import { useMusic } from '../music/music'
 import { CornerLid } from '../pokemon/CornerLid'
-import { canPlayCries } from '../pokemon/cries'
 import { useData } from '../pokemon/useData'
 import { register } from '../register/useRegister'
 import { ALL, askClue, choose, goOn, isOver, makeGame, makePool } from './game'
@@ -73,7 +72,6 @@ function Quiz({ entries, models }: { entries: DexEntry[]; models: ModelBook }) {
   const { region, sound, streak, best } = useSyncExternalStore(memory.subscribe, memory.read)
   const { state } = useLocation()
   const way = useNavigationType()
-  const [audible] = useState(canPlayCries)
   const [choosing, setChoosing] = useState(false)
   const byId = useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries])
 
@@ -124,21 +122,19 @@ function Quiz({ entries, models }: { entries: DexEntry[]; models: ModelBook }) {
           {region === ALL && <span className="quiz-place is-short">Todas</span>}
           <Icon name="down" />
         </button>
-        {audible && (
-          <button
-            type="button"
-            className="control"
-            aria-pressed={sound}
-            aria-label="Sonido"
-            title={sound ? 'Silenciar' : 'Activar el sonido'}
-            onClick={() => {
-              if (sound) voice.hush()
-              memory.setSound(!sound)
-            }}
-          >
-            <Icon name={sound ? 'sound' : 'muted'} />
-          </button>
-        )}
+        <button
+          type="button"
+          className="control"
+          aria-pressed={sound}
+          aria-label="Sonido"
+          title={sound ? 'Silenciar' : 'Activar el sonido'}
+          onClick={() => {
+            if (sound) voice.hush()
+            memory.setSound(!sound)
+          }}
+        >
+          <Icon name={sound ? 'sound' : 'muted'} />
+        </button>
       </div>
       {over ? (
         <Summary game={game} byId={byId} best={best} onAgain={() => restart(region)} />
@@ -146,7 +142,7 @@ function Quiz({ entries, models }: { entries: DexEntry[]; models: ModelBook }) {
         <Round
           game={game}
           byId={byId}
-          sound={audible && sound}
+          sound={sound}
           streak={streak}
           total={entries.length}
           onClue={(clue: Clue) => setGame(askClue(game, clue))}

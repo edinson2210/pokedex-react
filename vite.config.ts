@@ -43,6 +43,7 @@ export default defineConfig({
           'models/**',
           'data/**',
           'voices/**',
+          'cries/**',
           'assets/{ArSheet,arSession,arFile,arSize}-*',
         ],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
@@ -100,13 +101,14 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/voices/'),
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /^\/(voices|cries)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'dex-voices',
-              // Unos 50 KB cada una
+              // Unos 50 KB cada voz y 10 cada grito
               expiration: {
-                maxEntries: 400,
+                maxEntries: 800,
                 maxAgeSeconds: 60 * 60 * 24 * 60,
                 purgeOnQuotaError: true,
               },
