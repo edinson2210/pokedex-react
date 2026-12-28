@@ -15,7 +15,7 @@ The Pokedex speaks with a recorded voice, that also tells the description. Branc
 - [x] T1 (S1, S3, S4) `scripts/voice`: `lines.mjs`, `record.mjs` and `pack.mjs`. 1318 recordings in `public/voices`.
 - [x] T2 (S2) All of them at -16 LUFS: the service leaves them at -34.
 - [x] T3 (S4, S5) The app: `announcer.ts`, `voice.ts`, the button beside the kind of Pokemon, kept without connection.
-- [ ] T4 Publish, with the OK of the owner.
+- [x] T4 Published, with the OK of the owner: "Si. Publicalo".
 
 ## Log
 
