@@ -18,7 +18,7 @@ The Pokedex speaks, and has music. Branch `feat/sonido` (worktree `../pokedex-fi
 - [x] T2 (S3) A theme to hear, in two dresses: console and orchestra. The owner chose the console.
 - [x] T3 (S3, S6) `src/features/music`: a song for each region, one for the game, one for the comparator and the teams.
 - [x] T4 (S5) `scripts/data/said.txt`, how to read each of the 1025 names, and `public/data/said.json`.
-- [ ] T5 Publish, when the owner has heard it.
+- [x] T5 Published.
 
 ## Log
 
@@ -29,3 +29,4 @@ The Pokedex speaks, and has music. Branch `feat/sonido` (worktree `../pokedex-fi
 - **L5** T3: the app plays the notes itself, so there are no files to download; the script in Python is gone. Quiet, and quieter under a cry or the voice; it stops when the page is hidden. Checks: `prototypes/checks/songs.mjs` (levels, silences) and the part `music` of `sound.mjs` (which song where, the button over nothing in 8 sizes).
 - **L6** T4: written by ear, name by name, for a voice that reads Spanish. The names of forms are only corrected where they contain the one of the species.
 - **L7** The check of the game found that the first cry was lost when its own press was the one that woke the sound up; `audio.context()` mends it. `quiz`, `compare`, `teams`, `sound` and `songs` pass.
+- **L8** (owner) "Me encanta. Publica todo y con esto cerramos pues ya no hay nada pendiente."
