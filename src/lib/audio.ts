@@ -12,6 +12,9 @@ export const audio = {
   /** Null while sounds cannot be heard */
   running: () => (context?.state === 'running' ? context : null),
 
+  /** Also while it wakes up: what starts then is heard as soon as it can. Null before `wake`. */
+  context: () => context,
+
   wake() {
     if (!context) {
       context = new AudioContext()

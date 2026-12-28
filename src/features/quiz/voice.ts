@@ -53,7 +53,8 @@ export const voice = {
     voice.hush()
     const mine = turn
     const cry = await load(id)
-    const context = audio.running()
+    // The press that wakes it up can be the one that asks for the cry
+    const context = audio.context()
     if (mine !== turn || !context) return
     const source = context.createBufferSource()
     const gain = context.createGain()
