@@ -16,6 +16,8 @@ export const picturesOf = (id: number, shiny = false): [string, string] => {
 export const iconOf = (id: number) => `${ICONS}/${id}.png`
 
 export const cryOf = (id: number) => `${CRIES}/${id}.ogg`
+/** Made by scripts/voice, one for each species and each form */
+export const voiceOf = (id: number) => `/voices/${id}.mp3`
 
 const reaches = (url: string) => {
   const image = new Image()

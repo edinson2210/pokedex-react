@@ -23,11 +23,12 @@ import { ArDoor } from '../ar/ArDoor'
 import { doorTo } from '../compare/address'
 import { doorTo as doorToTeams } from '../teams/address'
 import { useMusic } from '../music/music'
+import { voice } from '../quiz/voice'
 import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
 import { register, useRegister } from '../register/useRegister'
-import { sound, spoken, useAnnouncer, useSound } from './announcer'
+import { hush, sound, spoken, tell, useAnnouncer, useSound, useTelling } from './announcer'
 import { draughtOf, floats, isGiant, isLong, turned } from './bodies'
 import { CornerLid } from './CornerLid'
 import { Dock } from './Dock'
@@ -230,7 +231,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
     const search = form ? { forma: form.slug } : undefined
     setSearch(search, { replace: true, preventScrollReset: true, state })
   }
-  const voice = open ? 'world' : 'hologram'
+  const tone = open ? 'world' : 'hologram'
   const back = wayBack()
 
   const note = missing
@@ -242,10 +243,12 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
         : null
   const arrived = open || (mode === 'hologram' && phase === 'hologram')
   const where = open ? (still ? 'a color' : 'en su mundo') : 'en holograma'
-  const words = spoken(full, detail?.genus, name, said.data?.[id])
+  // What is told of the species is not of its forms
+  const words = spoken(full, view.form ? undefined : detail?.genus, name, said.data?.[id])
   useAnnouncer({ form: view.id, species: id, words, arrived })
   useMusic(entry.gen)
   const audible = useSound()
+  const telling = useTelling()
   const status = note ?? (arrived ? `${full}${shiny ? ' shiny' : ''}, ${where}` : '')
 
   const sections = [
@@ -265,7 +268,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       ref={page}
       className="poke"
       style={light}
-      data-voice={voice}
+      data-voice={tone}
       data-mode={mode}
       data-phase={phase}
       data-still={still || undefined}
@@ -322,11 +325,25 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
               </Link>
             </div>
             <h1 ref={heading} tabIndex={-1}>
-              <span key={`${id} ${voice}`}>{name}</span>
+              <span key={`${id} ${tone}`}>{name}</span>
             </h1>
             <p className="poke-genus">
               {detail?.genus ?? 'Pokémon'}
               {entry.rarity && `, ${RARITY[entry.rarity]}`}
+              <button
+                type="button"
+                className="poke-tell"
+                data-playing={telling || undefined}
+                aria-label={telling ? 'Callar' : 'Escuchar quién es'}
+                title={telling ? 'Callar' : 'Escuchar quién es'}
+                onClick={() => {
+                  if (telling) return hush()
+                  voice.wake()
+                  void tell(view.id, words)
+                }}
+              >
+                <Icon name={telling ? 'stop' : 'play'} />
+              </button>
             </p>
             {view.form && <p className="poke-form">{view.form.name}</p>}
             <div className="poke-kind">

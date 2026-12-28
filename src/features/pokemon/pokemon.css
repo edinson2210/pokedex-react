@@ -300,6 +300,27 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   object-fit: contain;
   transition: transform 0.2s var(--ease);
 }
+/* Says it again. As tall as a finger, without making its line taller. */
+.poke-tell {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px 0 -12px 2px;
+  vertical-align: middle;
+  color: var(--light);
+}
+.poke-tell .icon {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #0a0e18;
+  filter: none;
+}
+.poke-tell:hover .icon {
+  background: #232a3c;
+}
 .poke-text {
   max-width: 40ch;
   min-height: 3em;
@@ -612,6 +633,7 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   background: #0a0e18;
   color: #fff;
 }
+.poke-tell[data-playing] .icon,
 .round[data-playing] .icon {
   animation: cry 0.5s var(--ease) infinite alternate;
 }

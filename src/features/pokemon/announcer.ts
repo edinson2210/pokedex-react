@@ -1,5 +1,5 @@
-// The Pokedex says who it is: its cry when its body is formed, and then its name with the voice of
-// the phone. Browsers are silent until the first press: whoever arrives by a link hears it then.
+// The Pokedex says who it is: its cry when its body is formed, and then its recorded voice, or the
+// one of the phone when the recording does not come. Browsers are silent until the first press: whoever arrives by a link hears it then.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { audio } from '../../lib/audio'
 import { createSwitch } from '../../lib/switch'
@@ -62,9 +62,40 @@ export async function cry(form: number, species: number): Promise<void> {
   throw trouble
 }
 
+/** Changes with each order: what was going to be said is not wanted any more */
+let order = 0
+
 export function hush() {
+  order++
   voice.hush()
   speech()?.cancel()
+  if (telling) setTelling(false)
+}
+
+const listeners = new Set<() => void>()
+let telling = false
+function setTelling(now: boolean) {
+  telling = now
+  for (const listener of listeners) listener()
+}
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+/** The recording is sounding */
+export const useTelling = () => useSyncExternalStore(subscribe, () => telling)
+
+/** Who it is. `words` are for the voice of the phone, if the recording cannot be heard. */
+export async function tell(form: number, words: string): Promise<void> {
+  hush()
+  const mine = order
+  setTelling(true)
+  try {
+    await voice.say(form)
+  } catch {
+    if (mine === order) say(words)
+  }
+  if (mine === order) setTelling(false)
 }
 
 /** Safari only lets speak to who has spoken in a press */
@@ -106,28 +137,29 @@ export function useAnnouncer({ form, species, words, arrived }: Announced) {
     latest.current = words
   })
   useEffect(() => {
-    if (on && canPlayCries()) voice.preload(form)
+    if (!on) return
+    if (canPlayCries()) voice.preload(form)
+    voice.preloadWords(form)
   }, [on, form])
 
   useEffect(() => {
     if (!arrived || said.current === form) return
     said.current = form
     if (!sound.read()) return
-    let gone = false
+    const mine = order
     let pause = 0
     const announce = async () => {
       await voice.awake()
-      if (gone) return
+      if (mine !== order) return
       if (canPlayCries()) await cry(form, species).catch(() => {})
-      if (gone) return
-      pause = window.setTimeout(() => say(latest.current), BREATH)
+      if (mine !== order) return
+      pause = window.setTimeout(() => {
+        if (mine === order) void tell(form, latest.current)
+      }, BREATH)
     }
     void announce()
     // Going back to a hologram does not silence it, so this is not the end of the effect
-    stops.current = () => {
-      gone = true
-      window.clearTimeout(pause)
-    }
+    stops.current = () => window.clearTimeout(pause)
   }, [arrived, form, species])
 
   // Another one comes, or the page is left

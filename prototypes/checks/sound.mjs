@@ -13,10 +13,28 @@ const same = (a, b, what) =>
 
 /** Writes down each cry and each sentence, without a sound */
 const LISTEN = `window.heard = []
+  window.urls = new WeakMap()
+  const { arrayBuffer } = Response.prototype
+  Response.prototype.arrayBuffer = async function () {
+    const bytes = await arrayBuffer.call(this)
+    window.urls.set(bytes, this.url)
+    return bytes
+  }
+  const { decodeAudioData } = BaseAudioContext.prototype
+  BaseAudioContext.prototype.decodeAudioData = async function (bytes) {
+    const url = window.urls.get(bytes)
+    const buffer = await decodeAudioData.call(this, bytes)
+    window.urls.set(buffer, url)
+    return buffer
+  }
   const { start } = AudioBufferSourceNode.prototype
   AudioBufferSourceNode.prototype.start = function (...args) {
-    // The drums of the music are shorter
-    if (this.buffer?.duration > 0.2) window.heard.push(this.context.state === 'running' ? 'cry' : 'mute cry')
+// The drums of the music come from no file
+    const url = window.urls.get(this.buffer)
+    if (url) {
+      const who = url.includes('/voices/') ? 'voice ' + parseInt(url.split('/').pop()) : 'cry'
+      window.heard.push(this.context.state === 'running' ? who : 'mute ' + who)
+    }
     return start.apply(this, args)
   }
   const { setTargetAtTime } = AudioParam.prototype
@@ -48,9 +66,9 @@ const PARTS = {
   async enter(app) {
     await app.open('/')
     await app.press('a[href="/pokemon/charizard"], a[href="/pokemon/bulbasaur"]')
-    await app.says(['cry', 'Bálbasor. Pokémon Semilla.'])
+    await app.says(['cry', 'voice 1'])
     await app.click('.dock .is-right')
-    await app.says(['cry', 'Bálbasor. Pokémon Semilla.', 'cry', 'Áivisor. Pokémon Semilla.'])
+    await app.says(['cry', 'voice 1', 'cry', 'voice 2'])
     // Light and back is the same visit
     await app.click('.dock-mode button:first-child')
     await app.wait(2500)
@@ -60,13 +78,13 @@ const PARTS = {
     same((await app.heard()).length, 4, 'It said it again without leaving')
     // Somebody known sounds again
     await app.click('.dock .is-left')
-    await app.says((all) => all.length === 6 && all[5].startsWith('Bálbasor'))
+    await app.says((all) => all.length === 6 && all[5] === 'voice 1')
     // And coming in from the list again too
     await app.click('.lid a')
     await app.until(`!!document.querySelector('.dex-game')`)
     await app.wait(800)
     await app.press('a[href="/pokemon/bulbasaur"]')
-    await app.says((all) => all.length === 8 && all[7].startsWith('Bálbasor'))
+    await app.says((all) => all.length === 8 && all[7] === 'voice 1')
   },
 
   /** By a link the browser is silent: it sounds with the first press */
@@ -76,7 +94,7 @@ const PARTS = {
     await app.wait(1500)
     same(await app.heard(), [], 'Before any press')
     await app.press('.poke-genus')
-    await app.says((all) => all[0] === 'cry' && /^Píkachu.*Hoenn\. Pokémon Ratón\.$/.test(all[1]))
+    await app.says(['cry', 'voice 10095'])
   },
 
   /** Going fast, only the last one speaks */
@@ -87,11 +105,47 @@ const PARTS = {
       await app.click('.dock .is-right')
       await app.wait(250)
     }
-    await app.says((all) => all.at(-1)?.startsWith('Chárizard'))
-    check(
-      !(await app.heard()).some((one) => /^(Áivisor|Vénusor|Chármander)/.test(one)),
-      'One that left spoke',
-    )
+    await app.says((all) => all.at(-1) === 'voice 6')
+    check(!(await app.heard()).some((one) => /^voice [2-4]$/.test(one)), 'One that left spoke')
+  },
+
+  /** The button says it again and silences it, also with the switch off. Without its recording,
+   * the phone speaks: the species with what it is, the forms only with their name. */
+  async tell(app) {
+    const button = (name) =>
+      app.until(`document.querySelector('.poke-tell').ariaLabel === '${name}'`)
+    await app.open('/pokemon/bulbasaur')
+    await app.press('.poke-sound')
+    await app.until(WORLD)
+    await app.press('.poke-tell')
+    await app.says(['voice 1'])
+    await button('Callar')
+    await app.press('.poke-tell')
+    await button('Escuchar quién es')
+    // To its end
+    await app.press('.poke-tell')
+    await app.says(['voice 1', 'voice 1'])
+    await button('Callar')
+    await app.until(`document.querySelector('.poke-tell').ariaLabel === 'Escuchar quién es'`, 25)
+    // The cry takes its place
+    await app.press('.poke-tell')
+    await button('Callar')
+    await app.press('[aria-label="Escuchar su grito"]')
+    await app.says(['voice 1', 'voice 1', 'voice 1', 'cry'])
+    await app.wait(2500)
+    same((await app.heard()).length, 4, 'It went on after the cry')
+
+    await app.send('Network.enable')
+    await app.send('Network.setBlockedURLs', { urls: ['*/voices/*'] })
+    await app.open('/pokemon/ivysaur')
+    await app.press('.poke-tell')
+    await app.says(['Áivisor. Pokémon Semilla.'])
+    await app.open('/pokemon/charizard?forma=charizard-mega-x')
+    await app.until(WORLD)
+    await app.press('.poke-tell')
+    await app.says(['Mega-Chárizard X.'])
+    await app.send('Network.setBlockedURLs', { urls: [] })
+    await app.press('.poke-sound')
   },
 
   /** The switch silences it, is remembered, and the button of the cry still works */

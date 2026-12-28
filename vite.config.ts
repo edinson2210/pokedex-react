@@ -42,6 +42,7 @@ export default defineConfig({
           'assets/draco*',
           'models/**',
           'data/**',
+          'voices/**',
           'assets/{ArSheet,arSession,arFile,arSize}-*',
         ],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
@@ -93,6 +94,20 @@ export default defineConfig({
                 // Con las formas son unas 1300 grandes, mas las chicas de los botones, de 1 KB
                 maxEntries: 1800,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/voices/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'dex-voices',
+              // Unos 50 KB cada una
+              expiration: {
+                maxEntries: 400,
+                maxAgeSeconds: 60 * 60 * 24 * 60,
                 purgeOnQuotaError: true,
               },
               cacheableResponse: { statuses: [200] },

@@ -11,6 +11,8 @@ const PATHS = {
   music:
     'M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
   quiet: 'M9 17.5V9m0-3.5 10-2v9M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM4 4l16 16',
+  play: 'M8 5.5v13l10.5-6.5L8 5.5Z',
+  stop: 'M7 7h10v10H7V7Z',
   /** Somebody who speaks, and who does not */
   talk: 'M4 5h16v11h-8.5L7 20v-4H4V5Zm4.5 5.5v.01m3.5-.01v.01m3.5-.01v.01',
   hush: 'M4 5h16v11h-8.5L7 20v-4H4V5Zm5.5 3 5 5m0-5-5 5',

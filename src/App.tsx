@@ -14,7 +14,8 @@ function App() {
         </p>
         <p>
           Datos e imágenes de <a href="https://pokeapi.co/">PokéAPI</a>. Modelos 3D del proyecto{' '}
-          <a href="https://github.com/Pokemon-3D-api/assets">Pokémon 3D API</a>.
+          <a href="https://github.com/Pokemon-3D-api/assets">Pokémon 3D API</a>. Voz generada con{' '}
+          <a href="https://fish.audio/">Fish Audio</a>.
         </p>
       </footer>
     </>
