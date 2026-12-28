@@ -121,6 +121,18 @@
   min-width: 0;
 }
 
+.device-controls .device-music {
+  flex: none;
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+}
+/* Being on is the usual */
+.device-controls .device-music[aria-pressed='true'] {
+  background: var(--well);
+  color: var(--data);
+}
+
 .device-strip {
   display: flex;
   align-items: center;

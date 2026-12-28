@@ -15,8 +15,24 @@ const same = (a, b, what) =>
 const LISTEN = `window.heard = []
   const { start } = AudioBufferSourceNode.prototype
   AudioBufferSourceNode.prototype.start = function (...args) {
-    window.heard.push(this.context.state === 'running' ? 'cry' : 'mute cry')
+    // The drums of the music are shorter
+    if (this.buffer?.duration > 0.2) window.heard.push(this.context.state === 'running' ? 'cry' : 'mute cry')
     return start.apply(this, args)
+  }
+  const { setTargetAtTime } = AudioParam.prototype
+  window.levels = []
+  AudioParam.prototype.setTargetAtTime = function (value, when, slow) {
+    if (slow === 0.06 || slow === 0.5) window.levels.push(+value.toFixed(3))
+    return setTargetAtTime.call(this, value, when, slow)
+  }
+  // The tempo tells the songs apart: the melody comes back after three quarters of a beat
+  window.songs = []
+  const { createDelay } = BaseAudioContext.prototype
+  BaseAudioContext.prototype.createDelay = function (...args) {
+    const made = createDelay.apply(this, args)
+    window.delays = (window.delays ?? 0) + 1
+    if (window.delays % 2) queueMicrotask(() => window.songs.push(Math.round(45 / made.delayTime.value)))
+    return made
   }
   const mouth = Object.getPrototypeOf(speechSynthesis)
   mouth.speak = (words) => { if (words.text.trim()) window.heard.push(words.text) }
@@ -32,9 +48,9 @@ const PARTS = {
   async enter(app) {
     await app.open('/')
     await app.press('a[href="/pokemon/charizard"], a[href="/pokemon/bulbasaur"]')
-    await app.says(['cry', 'Bulbasaur. Pokémon Semilla.'])
+    await app.says(['cry', 'Bálbasor. Pokémon Semilla.'])
     await app.click('.dock .is-right')
-    await app.says(['cry', 'Bulbasaur. Pokémon Semilla.', 'cry', 'Ivysaur. Pokémon Semilla.'])
+    await app.says(['cry', 'Bálbasor. Pokémon Semilla.', 'cry', 'Áivisor. Pokémon Semilla.'])
     // Light and back is the same visit
     await app.click('.dock-mode button:first-child')
     await app.wait(2500)
@@ -44,13 +60,13 @@ const PARTS = {
     same((await app.heard()).length, 4, 'It said it again without leaving')
     // Somebody known sounds again
     await app.click('.dock .is-left')
-    await app.says((all) => all.length === 6 && all[5].startsWith('Bulbasaur'))
+    await app.says((all) => all.length === 6 && all[5].startsWith('Bálbasor'))
     // And coming in from the list again too
     await app.click('.lid a')
     await app.until(`!!document.querySelector('.dex-game')`)
     await app.wait(800)
     await app.press('a[href="/pokemon/bulbasaur"]')
-    await app.says((all) => all.length === 8 && all[7].startsWith('Bulbasaur'))
+    await app.says((all) => all.length === 8 && all[7].startsWith('Bálbasor'))
   },
 
   /** By a link the browser is silent: it sounds with the first press */
@@ -60,7 +76,7 @@ const PARTS = {
     await app.wait(1500)
     same(await app.heard(), [], 'Before any press')
     await app.press('.poke-genus')
-    await app.says((all) => all[0] === 'cry' && /^Pikachu.*Hoenn\. Pokémon Ratón\.$/.test(all[1]))
+    await app.says((all) => all[0] === 'cry' && /^Píkachu.*Hoenn\. Pokémon Ratón\.$/.test(all[1]))
   },
 
   /** Going fast, only the last one speaks */
@@ -71,9 +87,9 @@ const PARTS = {
       await app.click('.dock .is-right')
       await app.wait(250)
     }
-    await app.says((all) => all.at(-1)?.startsWith('Charizard'))
+    await app.says((all) => all.at(-1)?.startsWith('Chárizard'))
     check(
-      !(await app.heard()).some((one) => /^(Ivysaur|Venusaur|Charmander)/.test(one)),
+      !(await app.heard()).some((one) => /^(Áivisor|Vénusor|Chármander)/.test(one)),
       'One that left spoke',
     )
   },
@@ -124,6 +140,96 @@ const PARTS = {
     )
     check(box[0] >= 44 && box[1] >= 44 && box[2] >= 0, `The switch is badly placed: ${box}`)
     await app.press('.poke-sound')
+  },
+
+  /** Each region has its own, a cry makes it give way, and it can be turned off */
+  async music(app) {
+    const songs = () => app.evaluate('window.songs')
+    const plays = async (wanted, what) => {
+      for (let i = 0; i < 60 && (await songs()).join() !== wanted.join(); i++) await app.wait(200)
+      same(await songs(), wanted, what)
+    }
+    await app.open('/pokemon/bulbasaur')
+    await app.wait(1500)
+    same(await songs(), [], 'Before any press')
+    await app.press('.poke-genus')
+    await plays([112], 'Kanto')
+    await app.says((all) => all.length === 2)
+    const levels = await app.evaluate('window.levels')
+    check(levels.includes(0.03) && levels.includes(0.15), `It does not give way: ${levels}`)
+    await app.click('.lid a')
+    await app.until(`!!document.querySelector('.dex-game')`)
+    await app.wait(1000)
+    // Walking the list to another region, somebody of it, and back: the same music all the way
+    await app.evaluate(
+      `[...document.querySelectorAll('.device-strip button, .device-strip a')].find((one) => one.textContent === 'Johto').click()`,
+    )
+    await plays([112, 94], 'Johto, by the list')
+    await app.wait(1000)
+    await app.evaluate(
+      `[...document.querySelectorAll('a[href^="/pokemon/"]')].find((one) => one.getBoundingClientRect().top > 300).click()`,
+    )
+    await app.until(WORLD)
+    await app.click('.lid a')
+    await app.until(`!!document.querySelector('.dex-game')`)
+    await app.wait(3000)
+    same(await songs(), [112, 94], 'Johto, and back to the list')
+    await app.click('.dex-game')
+    await plays([112, 94, 138], 'The game')
+    await app.press('.music-button')
+    await app.click('.lid a')
+    await app.until(`!!document.querySelector('.dex-game')`)
+    await app.wait(2500)
+    same(await songs(), [112, 94, 138], 'Turned off')
+    await app.press('.music-button')
+    await plays([112, 94, 138, 94], 'On again')
+    const bad = []
+    for (const path of [
+      '/',
+      '/quien-es',
+      '/comparar',
+      '/equipos',
+      '/equipos/nuevo',
+      '/pokemon/charizard',
+    ]) {
+      await app.open(path)
+      for (const [width, height] of [
+        [412, 890],
+        [360, 740],
+        [320, 640],
+        [768, 1024],
+        [890, 412],
+        [740, 360],
+        [1024, 768],
+        [1440, 860],
+      ]) {
+        await app.send('Emulation.setDeviceMetricsOverride', {
+          width,
+          height,
+          deviceScaleFactor: 1,
+          mobile: width < 900,
+        })
+        await app.wait(700)
+        const under = await app.evaluate(`(() => {
+          const button = document.querySelector('.music-button')
+          const mine = button.getBoundingClientRect()
+          const all = [...document.querySelectorAll('a, button, input, h1, h2, .poke-number, .news[data-on]')].filter((one) => {
+            if (one === button || one.closest('.skip, .credits, .dex-main, .sr-only')) return false
+            // The words, line by line: a title is as wide as its place
+            const words = document.createRange()
+            words.selectNodeContents(one)
+            return [...(one.matches('h1, h2') ? words : one).getClientRects()].some((box) => box.width &&
+              Math.min(box.right, mine.right) - Math.max(box.left, mine.left) > 1 &&
+              Math.min(box.bottom, mine.bottom) - Math.max(box.top, mine.top) > 1)
+          }).map((one) => one.className || one.textContent)
+          if (mine.left < 0 || mine.right > innerWidth || mine.width < 44) all.push('the edge')
+          if (document.documentElement.scrollWidth > innerWidth) all.push('the page is wider')
+          return all
+        })()`)
+        if (under.length) bad.push(`${path} ${width} x ${height}: ${under}`)
+      }
+    }
+    same(bad, [], 'The music is over others')
   },
 }
 

@@ -574,7 +574,40 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     right: 12px;
   }
 }
+/* The music, under the lid, where every stage is empty */
+.lid-music {
+  position: absolute;
+  top: 100px;
+  left: 16px;
+  z-index: 4;
+}
+@media (max-width: 899px) {
+  .lid-music {
+    top: 70px;
+    left: 12px;
+  }
+}
+/* Lying down there is nothing free under the lid, but there is beside it */
+@media (max-width: 899px) and (max-height: 500px) {
+  .lid-music {
+    top: 4px;
+    left: 190px;
+  }
+}
+/* Here the name can be there: it goes with the other one that is about sound */
+.poke .lid-music {
+  top: 16px;
+  right: 72px;
+  left: auto;
+}
+@media (max-width: 899px) and (min-height: 501px) {
+  .poke .lid-music {
+    top: 188px;
+    right: 12px;
+  }
+}
 /* Being on is the usual: it does not call for attention */
+.lid-music[aria-pressed='true'],
 .poke .poke-sound[aria-pressed='true'] {
   background: #0a0e18;
   color: #fff;

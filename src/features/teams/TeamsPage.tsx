@@ -16,6 +16,7 @@ import { freeName, sixOf } from './teams'
 import type { Members, Team } from './teams'
 import { isSomebody, useMembers } from './useMembers'
 import { teams, useTeams } from './useTeams'
+import { useMusic } from '../music/music'
 import './teams.css'
 
 /** The visitor is about to open one */
@@ -23,6 +24,7 @@ const preloadTeam = () => void import('./TeamPage').catch(() => {})
 
 /** All the teams of this device. Coming from a Pokemon, it asks which one it joins. */
 export function TeamsPage() {
+  useMusic('home')
   const { entries, failed, retry } = useDex()
   const { teams: all, trouble, damaged } = useTeams()
   const [search] = useSearchParams()

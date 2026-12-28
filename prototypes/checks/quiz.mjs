@@ -24,7 +24,7 @@ const OVER = `!!document.querySelector('.quiz-summary')`
 /** Counts the cries that sound */
 const LISTEN = `window.cries = 0
   const { start } = AudioBufferSourceNode.prototype
-  AudioBufferSourceNode.prototype.start = function (...args) { window.cries++; return start.apply(this, args) }`
+  AudioBufferSourceNode.prototype.start = function (...args) { if (this.buffer?.duration > 0.2) window.cries++; return start.apply(this, args) }`
 
 function driver(page) {
   const { evaluate, until, wait, send } = page

@@ -11,6 +11,7 @@ import type { Contender } from '../compare/contender'
 import { Picker } from '../compare/Picker'
 import { useFrame } from '../compare/usePair'
 import { useDex } from '../dex/useDex'
+import { useMusic } from '../music/music'
 import { CornerLid } from '../pokemon/CornerLid'
 import { Share } from '../pokemon/Dock'
 import { News } from '../pokemon/News'
@@ -41,6 +42,7 @@ const NO_MODELS: ModelBook = {}
 
 /** One of the saved teams, a new one, or the one that a link brings. */
 export function TeamPage() {
+  useMusic('home')
   const { id } = useParams()
   const { entries, failed, retry } = useDex()
   useLayoutEffect(() => {

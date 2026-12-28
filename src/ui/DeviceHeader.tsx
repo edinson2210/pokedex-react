@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { MusicButton } from '../features/music/MusicButton'
 import './device.css'
 
 interface DeviceHeaderProps {
@@ -32,7 +33,12 @@ export function DeviceHeader({ title, note, children, strip }: DeviceHeaderProps
               <i />
             </span>
           </div>
-          {children && <div className="device-controls">{children}</div>}
+          {children && (
+            <div className="device-controls">
+              {children}
+              <MusicButton className="control device-music" />
+            </div>
+          )}
         </div>
         <span className="device-corners" aria-hidden="true" />
         {strip && <div className="device-strip">{strip}</div>}

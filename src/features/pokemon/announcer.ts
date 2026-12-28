@@ -1,48 +1,23 @@
 // The Pokedex says who it is: its cry when its body is formed, and then its name with the voice of
 // the phone. Browsers are silent until the first press: whoever arrives by a link hears it then.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { audio } from '../../lib/audio'
+import { createSwitch } from '../../lib/switch'
 import { voice } from '../quiz/voice'
 import { canPlayCries } from './cries'
 
-const KEY = 'pokedex-sound'
 /** Milliseconds between the cry and the words */
 const BREATH = 250
+/** Some phones never say that they ended: the music does not wait for more than this */
+const LONGEST = 6000
 
-type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
-
-/** Whether it speaks by itself. The storage comes from a function because naming it can throw. */
-export function createSwitch(storage: () => Storage) {
-  const listeners = new Set<() => void>()
-  let on = true
-  try {
-    on = storage().getItem(KEY) !== 'off'
-  } catch {
-    // Blocked: it lasts the visit
-  }
-  return {
-    read: () => on,
-    subscribe(listener: () => void) {
-      listeners.add(listener)
-      return () => void listeners.delete(listener)
-    },
-    set(next: boolean) {
-      on = next
-      try {
-        storage().setItem(KEY, next ? 'on' : 'off')
-      } catch {
-        // Blocked or full
-      }
-      for (const listener of listeners) listener()
-    },
-  }
-}
-
-export const sound = createSwitch(() => window.localStorage)
+export const sound = createSwitch('pokedex-sound', () => window.localStorage)
 export const useSound = () => useSyncExternalStore(sound.subscribe, sound.read)
 
-export function spoken(name: string, genus?: string): string {
-  const said = name.replace('♀', ' hembra').replace('♂', ' macho')
-  return [said, genus].flatMap((part) => (part ? `${part}.` : [])).join(' ')
+/** `said` is how to write a name for a voice that reads Spanish: most of them are English */
+export function spoken(full: string, genus?: string, name = '', said = name): string {
+  const heard = full.replace(name, said).replace('♀', ' hembra').replace('♂', ' macho')
+  return [heard, genus].flatMap((part) => (part ? `${part}.` : [])).join(' ')
 }
 
 /** From the best one on. Android writes them with a low line. */
@@ -67,6 +42,9 @@ function say(text: string) {
   const words = new SpeechSynthesisUtterance(text)
   words.lang = chosen?.lang.replace('_', '-') ?? 'es-MX'
   if (chosen) words.voice = chosen
+  const end = audio.talk()
+  words.onend = words.onerror = end
+  window.setTimeout(end, LONGEST)
   mouth.cancel()
   mouth.speak(words)
 }

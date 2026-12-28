@@ -16,6 +16,7 @@ html[data-stage] :is(.quiz-pad, .quiz-sheet) {
 .quiz-notice {
   padding-top: 120px;
 }
+.quiz .lid-music,
 .quiz .lid {
   position: fixed;
 }

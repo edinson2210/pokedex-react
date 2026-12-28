@@ -6,6 +6,7 @@ import { DeviceHeader } from '../../ui/DeviceHeader'
 import { useMedia, usePageTitle } from '../../ui/hooks'
 import { Icon } from '../../ui/Icon'
 import { Notice } from '../../ui/Notice'
+import { useMusic } from '../music/music'
 import { register, useRegister } from '../register/useRegister'
 import { DexGrid } from './DexGrid'
 import { FilterPanel } from './FilterPanel'
@@ -92,8 +93,8 @@ function useSeen() {
   return { seen: shown, all, none: !seen.size }
 }
 
-function useDelayed<T>(value: T, delay: number): T {
-  const [late, setLate] = useState(value)
+function useDelayed<T>(value: T, delay: number, first = value): T {
+  const [late, setLate] = useState(first)
   useEffect(() => {
     const timer = window.setTimeout(() => setLate(value), delay)
     return () => window.clearTimeout(timer)
@@ -128,6 +129,11 @@ function Dex({ entries, visit, place }: DexProps) {
     [byRegion, found],
   )
   const grid = useGridWindow({ counts, headings: byRegion, visit, fallback: place })
+
+  // Whoever only passes by a region does not change the music. A search keeps the last one.
+  // Before it goes to its place the list is at the top, so nothing is said of the start either.
+  const region = useDelayed(byRegion ? grid.section + 1 : null, 1500, null)
+  useMusic(region)
 
   const change = (next: DexQuery) => {
     setQuery(next)

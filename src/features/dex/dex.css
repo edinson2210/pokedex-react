@@ -168,9 +168,13 @@
     display: none;
   }
 }
-@media (max-width: 1239px) {
+/* Their names leave the room to the search: the pictures are enough */
+@media (max-width: 1439px) {
   .dex-game.is-duo {
     padding: 0 5px;
+  }
+  .is-duo .dex-game-name {
+    display: none;
   }
 }
 /* Two small screens leave its room to how many are registered */

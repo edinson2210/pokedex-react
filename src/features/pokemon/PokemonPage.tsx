@@ -8,7 +8,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom'
-import { loadAbilities, loadDetail, loadModels, loadMoves } from '../../data/load'
+import { loadAbilities, loadDetail, loadModels, loadMoves, loadSaid } from '../../data/load'
 import type { DexEntry, DexForm, ModelBook } from '../../data/types'
 import type { Subject } from '../../three/types'
 import { TYPE_THEME } from '../../lib/pokemonTypes'
@@ -22,6 +22,7 @@ import { StripNav } from '../../ui/StripNav'
 import { ArDoor } from '../ar/ArDoor'
 import { doorTo } from '../compare/address'
 import { doorTo as doorToTeams } from '../teams/address'
+import { useMusic } from '../music/music'
 import { keepSubject, wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
 import { lookOf } from '../dex/looks'
@@ -127,6 +128,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
   const abilityBook = useData('abilities', loadAbilities)
   const moveBook = useData('moves', loadMoves)
   const models = useData('model book', loadModels)
+  const said = useData('said', loadSaid)
 
   const view = useMemo(() => viewOf(entry, detail, asked), [entry, detail, asked])
   const shiny = shinyOf === view.id
@@ -240,7 +242,9 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
         : null
   const arrived = open || (mode === 'hologram' && phase === 'hologram')
   const where = open ? (still ? 'a color' : 'en su mundo') : 'en holograma'
-  useAnnouncer({ form: view.id, species: id, words: spoken(full, detail?.genus), arrived })
+  const words = spoken(full, detail?.genus, name, said.data?.[id])
+  useAnnouncer({ form: view.id, species: id, words, arrived })
+  useMusic(entry.gen)
   const audible = useSound()
   const status = note ?? (arrived ? `${full}${shiny ? ' shiny' : ''}, ${where}` : '')
 

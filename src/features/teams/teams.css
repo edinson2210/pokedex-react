@@ -6,6 +6,14 @@ html[data-stage] :is(.team-name, .team-slots, .team-undo, .team-mate) {
   margin: 84px 40px 14px;
 }
 /* The scene goes on under the words that ask who comes */
+/* With nobody yet, the words are under the lid and the corner of the photo is free */
+@media (max-width: 899px) {
+  .team:has(.team-none) .lid-music {
+    top: 4px;
+    right: 10px;
+    left: auto;
+  }
+}
 .team-none {
   position: absolute;
   inset: 0;

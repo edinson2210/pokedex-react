@@ -52,6 +52,8 @@ const load = <T>(name: string) => once(name, () => read<T>(name))
 
 export const loadIndex = () => load<DexEntry[]>('index.json')
 export const loadDetail = (id: number) => load<DexDetail>(`p/${id}.json`)
+/** How a Spanish voice has to read the names that are not read as written, by species */
+export const loadSaid = () => load<Record<string, string>>('said.json')
 export const loadMoves = () => load<MoveBook>('moves.json')
 export const loadAbilities = () => load<AbilityBook>('abilities.json')
 

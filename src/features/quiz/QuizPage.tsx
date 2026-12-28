@@ -9,6 +9,7 @@ import { Icon } from '../../ui/Icon'
 import { Notice } from '../../ui/Notice'
 import { useDex } from '../dex/useDex'
 import { wayBack } from '../dex/place'
+import { useMusic } from '../music/music'
 import { CornerLid } from '../pokemon/CornerLid'
 import { canPlayCries } from '../pokemon/cries'
 import { useData } from '../pokemon/useData'
@@ -31,6 +32,7 @@ const loadBook = () => loadModels().catch((): ModelBook => ({}))
 
 export function QuizPage() {
   usePageTitle('¿Quién es ese Pokémon? · Pokédex')
+  useMusic('game')
   const { entries, failed, retry } = useDex()
   const { data: models } = useData('models', loadBook)
 

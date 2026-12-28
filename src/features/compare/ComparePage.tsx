@@ -10,6 +10,7 @@ import { Icon } from '../../ui/Icon'
 import { Notice } from '../../ui/Notice'
 import { wayBack } from '../dex/place'
 import { useDex } from '../dex/useDex'
+import { useMusic } from '../music/music'
 import { CornerLid } from '../pokemon/CornerLid'
 import { Share } from '../pokemon/Dock'
 import { News } from '../pokemon/News'
@@ -43,6 +44,7 @@ export interface CameFrom {
 }
 
 export function ComparePage() {
+  useMusic('home')
   const { entries, failed, retry } = useDex()
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })

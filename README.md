@@ -12,6 +12,8 @@ Sitio: https://pokedexedi.netlify.app
 - **Comparador**: dos Pokémon lado a lado en 3D, a escala real, en el mundo del primero. La cámara va del más chico al gigante, y abajo están los números y quién tiene ventaja por tipo.
 - **Equipos**: hasta seis, parados juntos en 3D para la foto. Dice contra qué tipos es fuerte o débil y quién lo ayudaría. Cada uno se guarda con su nombre en el aparato y se comparte con un enlace.
 - **Formas**: megas, Gigamax, regionales y demás, a mano en la primera pantalla. La mayoría en 3D. Los Gigamax crecen al abrirse su mundo, con sus nubes rojas girando encima.
+- **Sonido**: al formarse el cuerpo suena su grito y la voz del teléfono dice quién es. Los nombres en inglés tienen escrita su pronunciación (`scripts/data/said.txt`).
+- **Música**: un tema original por región, uno para el juego y otro para comparar y armar equipos, con sonido de consola clásica. La página los toca en el momento: no hay archivos de audio.
 - **Ver en tu casa**: en celulares y tablets, el Pokémon aparece en el piso con la cámara, a tamaño real (los enormes, primero en miniatura). Android usa WebXR en Chrome; iPhone, su propio visor.
 - **Sin modelo 3D**: las especies y formas que no tienen se proyectan con su imagen, y la ficha lo dice.
 - **Sin conexión**: lo que ya viste queda guardado.
