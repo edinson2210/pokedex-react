@@ -12,6 +12,7 @@ import { loadAbilities, loadDetail, loadModels, loadMoves, loadSaid } from '../.
 import type { DexEntry, DexForm, ModelBook } from '../../data/types'
 import type { Subject } from '../../three/types'
 import { TYPE_THEME } from '../../lib/pokemonTypes'
+import { useLetters } from '../../lib/letters'
 import { dexNumber } from '../../lib/text'
 import { DeviceHeader } from '../../ui/DeviceHeader'
 import { usePageTitle } from '../../ui/hooks'
@@ -46,6 +47,7 @@ import { Places } from './sections/Places'
 import { Stats } from './sections/Stats'
 import { Texts } from './sections/Texts'
 import { findSpecies } from './slug'
+import { Section } from './Section'
 import { Stand } from './Stand'
 import { TypeNames } from './TypeNames'
 import { preload, useData } from './useData'
@@ -249,6 +251,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
   useMusic(entry.gen)
   const audible = useSound()
   const telling = useTelling()
+  const letters = useLetters()
   const status = note ?? (arrived ? `${full}${shiny ? ' shiny' : ''}, ${where}` : '')
 
   const sections = [
@@ -272,6 +275,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
       data-mode={mode}
       data-phase={phase}
       data-still={still || undefined}
+      data-waiting={!letters || (!detail && !failed) || undefined}
     >
       <div className="poke-backdrop" aria-hidden="true" />
       {shows !== null && (
@@ -325,7 +329,7 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
               </Link>
             </div>
             <h1 ref={heading} tabIndex={-1}>
-              <span key={`${id} ${tone}`}>{name}</span>
+              <span key={id}>{name}</span>
             </h1>
             <p className="poke-genus">
               {detail?.genus ?? 'Pokémon'}
@@ -378,7 +382,11 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
                 <dd>{kilos(view.weight)}</dd>
               </div>
             </dl>
-            <button type="button" className="poke-down" onClick={() => goTo('estadisticas')}>
+            <button
+              type="button"
+              className="poke-down"
+              onClick={() => goTo(leads() ? 'descripcion' : 'estadisticas')}
+            >
               Ver sus datos
               <Icon name="down" />
             </button>
@@ -410,6 +418,11 @@ function Pokemon({ entry, entries, asked }: PokemonProps) {
         <div className="poke-data">
           <SectionNav key={`${id} ${sections.length}`} sections={sections} />
           <div className="sheet">
+            {detail && (
+              <Section id="descripcion" title="Descripción" className="poke-lead">
+                <p>{introduction(detail.texts)}</p>
+              </Section>
+            )}
             <Stats entries={entries} stats={view.stats} />
             <Defences types={view.types} abilities={view.abilities} book={abilityBook.data} />
             {abilityBook.data && <Abilities abilities={view.abilities} book={abilityBook.data} />}
@@ -473,6 +486,9 @@ function toStage() {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' })
 }
+
+/** Where the first screen has no room for what it says, the data starts with it. */
+const leads = () => !!document.getElementById('descripcion')?.offsetHeight
 
 /** Scrolls to a section and leaves the focus on its title. */
 function goTo(id: string) {

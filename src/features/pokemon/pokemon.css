@@ -40,14 +40,14 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   }
 }
 
-/* Two voices: the Pokedex while it projects, and the world once it is open */
+/* One voice from the start: when the world opens only the colours change, and nothing moves */
 .poke {
-  --voice: 'Chakra Petch', system-ui, sans-serif;
+  --voice: 'Bricolage Grotesque', system-ui, sans-serif;
   --text: #d9f5ff;
   --soft: #a9cbd9;
-  --corner: 6px;
-  --title: 700;
-  --title-width: 100%;
+  --corner: 22px;
+  --title: 800;
+  --title-width: 78%;
   --paper: color-mix(in oklab, #05070e 85%, var(--light));
   --raised: color-mix(in oklab, #05070e 72%, var(--light));
   position: relative;
@@ -55,17 +55,12 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   color: var(--text);
   font-family: var(--voice);
 }
-/* What is being read keeps its voice while another projection takes its steps */
+/* What is being read keeps its colour while another projection takes its steps */
 .poke[data-voice='world'],
 .poke[data-mode='world'] .poke-data {
-  --voice: 'Bricolage Grotesque', system-ui, sans-serif;
   --text: #fff;
   --soft: #c9ced8;
-  --corner: 22px;
-  --title: 800;
-  --title-width: 78%;
   color: var(--text);
-  font-family: var(--voice);
 }
 .poke button,
 .poke select {
@@ -189,23 +184,18 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   }
 }
 .poke h1 {
-  --size: min(clamp(52px, 5.9vw, 100px), calc(36vw / var(--letters) * 1.55));
+  --size: min(clamp(56px, 7.8vw, 132px), calc(36vw / var(--letters) * 2.25));
   display: flex;
   align-items: flex-end;
-  /* The same for both voices, so that the text below does not move when they change */
+  /* The same for long and short names */
   height: clamp(60px, 7.2vw, 124px);
   margin: 4px 0 12px;
   font-size: var(--size);
   font-weight: var(--title);
   font-stretch: var(--title-width);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.poke[data-voice='world'] h1 {
-  --size: min(clamp(56px, 7.8vw, 132px), calc(36vw / var(--letters) * 2.25));
   line-height: 0.92;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .poke h1:focus,
 .poke h2:focus {
@@ -569,7 +559,7 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     border-radius 0.3s var(--ease),
     transform 0.15s var(--ease);
 }
-.poke[data-voice='world'] .round {
+.poke .round {
   border-radius: 24px;
 }
 .round:hover {
@@ -1509,12 +1499,9 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     margin: -24px 0 5px;
   }
   .poke h1 {
-    --size: min(50px, calc((100vw - 40px) / var(--letters) * 1.55));
+    --size: min(62px, calc((100vw - 40px) / var(--letters) * 2.25));
     height: 54px;
     margin: 0 0 6px;
-  }
-  .poke[data-voice='world'] h1 {
-    --size: min(62px, calc((100vw - 40px) / var(--letters) * 2.25));
   }
   .poke-number,
   .poke-genus,
@@ -1535,16 +1522,13 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   .poke-size {
     margin-top: 10px;
   }
-  /* The forms take the place of the words, which are also in Textos, and not of the Pokemon */
+  /* On phones that are not tall the forms take the place of the words, which open the data then */
   .rail {
     gap: 7px;
     margin: 14px 0 12px;
   }
   .rail button {
     flex-basis: 58px;
-  }
-  .rail ~ .poke-text {
-    display: none;
   }
   .poke-size dt {
     font-size: 15px;
@@ -1805,6 +1789,44 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     font-size: 14px;
   }
 }
+/* What it says of itself opens the data where the first screen has no room for it */
+.poke-lead {
+  display: none;
+}
+.poke-lead p {
+  max-width: 40ch;
+  margin-top: 20px;
+  font-size: 21px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (max-width: 899px) and (max-height: 859px) {
+  .rail ~ .poke-text {
+    display: none;
+  }
+  .poke:has(.rail) .poke-lead {
+    display: block;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .poke .poke-lead {
+    display: block;
+  }
+}
+/* Its place depends on what is still to come: it shows whole, unless it takes too long */
+.poke[data-waiting] :is(.poke-info, .dock-mode) {
+  animation: arrive 0.2s 0.9s both;
+}
+.poke-info,
+.dock-mode {
+  animation: arrive 0.2s;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Low windows, such as a phone lying down: the words at the left, the Pokemon in the rest, and its
    buttons under and beside it. Follows LOW and TAKEN in placement.ts. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -1861,12 +1883,9 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     width: 44px;
   }
   .poke h1 {
-    --size: min(38px, calc((40vw - 28px) / var(--letters) * 1.55));
+    --size: min(48px, calc((40vw - 28px) / var(--letters) * 2.25));
     height: 42px;
     margin: 0 0 2px;
-  }
-  .poke[data-voice='world'] h1 {
-    --size: min(48px, calc((40vw - 28px) / var(--letters) * 2.25));
   }
   .poke-number,
   .poke-genus,

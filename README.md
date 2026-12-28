@@ -57,7 +57,7 @@ node scripts/voice/pack.mjs                      # las deja parejas de volumen
 | `src/data` | Tipos y carga de los datos generados |
 | `scripts` | Generadores de datos y modelos |
 
-`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome; `forms.mjs`, `quiz.mjs`, `compare.mjs`, `teams.mjs` y `ar.mjs` fallan solos si algo anda mal. Quién flota, quién es gigante y a quién se lo mide de largo está en `src/features/pokemon/bodies.ts`.
+`/prototypes/stage/` en el servidor local muestra la escena sola, para trabajar en los mundos. `prototypes/checks` recorre la app cuadro por cuadro en Chrome; `forms.mjs`, `quiz.mjs`, `compare.mjs`, `teams.mjs`, `sound.mjs`, `still.mjs` y `ar.mjs` fallan solos si algo anda mal. Quién flota, quién es gigante y a quién se lo mide de largo está en `src/features/pokemon/bodies.ts`.
 
 ## Créditos
 
