@@ -290,19 +290,27 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   object-fit: contain;
   transition: transform 0.2s var(--ease);
 }
-/* Says it again. As tall as a finger, without making its line taller. */
+/* Says it again. As tall as a finger, without making its line taller. What is left over goes up:
+   under it is the door to see it in a house. */
 .poke-tell {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 44px;
-  height: 44px;
-  margin: -12px 0 -12px 2px;
+  height: 28px;
+  top: -2px;
+  margin: -8px 0 -8px 2px;
   vertical-align: middle;
   color: var(--light);
 }
+.poke-tell::before {
+  content: '';
+  position: absolute;
+  inset: -16px 0 0;
+}
 .poke-tell .icon {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 5px;
   border-radius: 50%;
   background: #0a0e18;
@@ -1754,6 +1762,12 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     font-size: 19px;
   }
 }
+/* A weight that nobody knows would run into the way to the data */
+@media (max-width: 409px) {
+  .poke-size .is-unknown {
+    display: none;
+  }
+}
 @media (max-width: 379px) {
   .evolution[data-shape]:not([data-shape='many']) {
     --image: 104px;
@@ -1769,10 +1783,6 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
   }
   .poke-size {
     gap: 18px;
-  }
-  /* A weight that nobody knows would run into the way to the data */
-  .poke-size .is-unknown {
-    display: none;
   }
   .evolution[data-shape='split'] .paths .step-how,
   .forms .step-how {
@@ -1893,6 +1903,15 @@ html[data-stage] :is(a, button, select, label, .sheet, .poke-strip, .turns, .cre
     margin: 0;
     font-size: 15px;
     line-height: 1.3;
+  }
+  .poke-tell {
+    top: -4px;
+    height: 22px;
+  }
+  .poke-tell .icon {
+    width: 22px;
+    height: 22px;
+    padding: 3px;
   }
   .poke-info .types {
     gap: 6px;
